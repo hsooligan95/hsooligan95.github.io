@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Andrew Hsu - agent platform projects</title>
-<meta name="description" content="Fifteen open-source projects that form one platform layer for AI agents: govern the tools, gate the changes, execute safely, meter the cost, trace everything.">
+<meta name="description" content="AgentTrace - the black box for AI agents: a hash-chained, tamper-evident record that proves what an agent did. Plus the fifteen-project platform it records.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090b'/%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23f0a13c' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,6 +18,9 @@
     </div>
     <nav class="topnav">
       <a href="#fleet">Fleet</a>
+      <a href="#journey">The drill</a>
+      <a href="#stations">Producers</a>
+      <a href="#different">Different</a>
       <a href="#run">Ops feed</a>
       <a href="#tamper">Tamper test</a>
       <a href="#projects">Projects</a>
@@ -31,12 +34,13 @@
   <!-- ============ HERO / FLEET GRAPH ============ -->
   <section id="fleet" class="hero">
     <div class="hero-head">
-      <h1>One platform, fifteen parts.</h1>
-      <p class="lede">The projects below are not a list - they are one system. Agents run on it,
-      a gateway governs their tools, canaries gate their changes, an execution shell keeps
-      remediation reversible, a ledger meters the cost, and a hash-chained trace store records
-      all of it. Click any node - or take the walkthrough and watch the parts hand work to
-      each other.</p>
+      <h1>The black box for AI agents.</h1>
+      <p class="lede">Tracing tools are security cameras - they help <em>you</em> watch an agent
+      and debug it. AgentTrace is the flight recorder and the evidence locker: one trace ID
+      follows work across six agents into a single hash-chained record, with decisions captured
+      at the moment they are made, built to be handed to an auditor and proven unaltered.
+      Flip one byte and verification fails at that exact event. Below is the platform it
+      records - fifteen projects, one system. Click any node, or take the walkthrough.</p>
       <button id="tour-btn" class="btn-amber tour-btn" type="button">Walk me through it</button>
     </div>
 
@@ -57,6 +61,91 @@
       <p class="prov-line">Adapters plug in underneath. The governance, trace, and cost layers above them don't change.</p>
       <p class="prov-note">Today's adapters are AWS - agentcore-port (Bedrock runtime
       contract), blast-radius (mock execution). The separation is the point: nothing above the adapter layer names a cloud.</p>
+    </div>
+  </section>
+
+
+  <!-- ============ THE DRILL - SCROLL JOURNEY ============ -->
+  <section id="journey" class="journey-sec">
+    <div class="sec-head">
+      <h2>One run, no cuts</h2>
+      <span class="sec-tag">scroll - the scroll is the camera</span>
+    </div>
+    <p class="sec-sub">One scripted drill, flown in drill order. Six producers work under a
+    single trace ID and land in one AgentTrace store: 117 events, one chain. Scroll and the
+    run happens around you - a promotion blocked, a poisoned result flagged, an agent killed
+    mid-flight and rolled back, a grounded answer, the cost, the proof.</p>
+
+    <div class="journey" id="journey-track">
+      <div class="journey-sticky">
+        <div class="j-top mono"><span id="j-producer">AGENT-CANARY</span><span id="j-seq">SEQ 001 / 117</span></div>
+        <div class="j-word" id="j-word">BLOCKED.</div>
+        <div class="j-scene">
+          <div class="j-steps" id="j-steps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="j-ticks" id="j-ticks" aria-hidden="true"></div>
+        </div>
+        <div class="j-copybox">
+          <p id="j-copy"></p>
+          <p class="j-decision mono" id="j-decision"></p>
+        </div>
+        <div class="j-chain mono">CHAIN OK - 117 / 117 VERIFIED</div>
+      </div>
+    </div>
+    <noscript><p class="sec-sub">The journey animates with JavaScript; the beats are: BLOCKED (agent-canary), FLAGGED (agent-gate), KILLED and ROLLED BACK (blast-radius), ANSWERED (factory-floor-agent), COSTED (agent-ledger), PROVEN (agent-chaos + the store).</p></noscript>
+  </section>
+
+  <!-- ============ PRODUCER STATIONS ============ -->
+  <section id="stations" class="panel">
+    <div class="sec-head">
+      <h2>The six producers</h2>
+      <span class="sec-tag">one trace ID - six programs - one timeline</span>
+    </div>
+    <p class="sec-sub">Every event in the drill above came from one of these six programs.
+    Each emits into the same store under the same trace ID - propagated by the producers
+    themselves while the work happens, never stitched together afterwards.</p>
+    <div class="station-rows">
+      <div class="station-row"><span class="st-name mono">agent-canary</span><span class="st-events"><b>2</b> events</span><span class="st-decision mono">BLOCK</span><span class="st-what">Promotion gate. Shadow-runs a candidate agent version against the current one over a golden suite; blocks promotion on regression.</span><a class="st-link mono" href="https://github.com/hsooligan95/agent-canary">repo</a></div>
+      <div class="station-row"><span class="st-name mono">agent-gate</span><span class="st-events"><b>7</b> events</span><span class="st-decision mono">FLAGGED</span><span class="st-what">Security gateway. Per-agent tool allowlists and policy decisions; screens tool results for prompt injection and PII before the agent sees them.</span><a class="st-link mono" href="https://github.com/hsooligan95/agent-gate">repo</a></div>
+      <div class="station-row"><span class="st-name mono">blast-radius</span><span class="st-events"><b>46</b> events</span><span class="st-decision mono">ROLLED BACK</span><span class="st-what">Remediation agent. Reviewable plan, human approval, checkpointed execution that survives kill -9, verification, automatic rollback.</span><a class="st-link mono" href="https://github.com/hsooligan95/blast-radius">repo</a></div>
+      <div class="station-row"><span class="st-name mono">factory-floor-agent</span><span class="st-events"><b>7</b> events</span><span class="st-decision mono">ANSWERED</span><span class="st-what">Grounded QA agent. Answers only from retrieved passages, with citations; its groundedness checker emits the decision record - and it abstains when the evidence is not there.</span><a class="st-link mono" href="https://github.com/hsooligan95/factory-floor-agent">repo</a></div>
+      <div class="station-row"><span class="st-name mono">agent-ledger</span><span class="st-events"><b>42</b> events</span><span class="st-decision mono">$0.57313</span><span class="st-what">Cost ledger. Per-run cost attribution joined into this trace by the producer's own external-ID stamp - the drill's cost line is real ledger accounting for that run.</span><a class="st-link mono" href="https://github.com/hsooligan95/agent-ledger">repo</a></div>
+      <div class="station-row"><span class="st-name mono">agent-chaos</span><span class="st-events"><b>13</b> events</span><span class="st-decision mono">100% -&gt; 0%</span><span class="st-what">Chaos matrix. Injects tool timeouts, poisoned results and prompt injection; silent-failure rate with defenses off vs on.</span><a class="st-link mono" href="https://github.com/hsooligan95/agent-chaos">repo</a></div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT MAKES THIS DIFFERENT ============ -->
+  <section id="different" class="panel">
+    <div class="sec-head">
+      <h2>What makes this different</h2>
+      <span class="sec-tag">observability shows - AgentTrace proves</span>
+    </div>
+    <p class="sec-sub">Langfuse, LangSmith and Arize Phoenix are excellent at what they are
+    for: watching an agent live so you can debug it. That is a different job from producing
+    a record an outsider can verify. The split, honestly:</p>
+    <div class="diff-table" role="table" aria-label="Tracing platforms compared with AgentTrace">
+      <div class="diff-row diff-head" role="row"><span></span><span>Tracing platforms</span><span>AgentTrace</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Purpose</span><span>Debug: watch live, find the break, replay, fix</span><span>Prove: produce a record an outsider can verify</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Record integrity</span><span>Normal database rows - editable by anyone with access</span><span>Append-only hash chain, plus signed chain heads anchored in an external log witnessed by git history</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Tamper response</span><span>None - an edited trace looks like a trace</span><span>Verification fails at the exact tampered event: a byte flip at seq 8 is caught at seq 8</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Decisions</span><span>LLM self-report - the model narrates its own reasoning</span><span>Decision records emitted only by the code that decided, carrying the values that decided it</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Retention</span><span>Sampled; expires on plan limits</span><span>Every event, kept - an audit record with holes is not an audit record</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Redaction</span><span>Mostly client-side masking hooks; server-side is an enterprise feature</span><span>At capture, before the event is written - and the scrub itself is recorded, without the values</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Compliance export</span><span>Admin audit logs: who clicked what in the tool</span><span>NIST 800-53 / AI RMF evidence packs generated from the verified export, with gaps declared explicitly (ato-in-a-box)</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Scope</span><span>One framework's agents, instrumented with that vendor's SDK</span><span>One trace ID propagated at runtime across six heterogeneous producers - Python and TypeScript, LangGraph and hand-rolled</span></div>
+    </div>
+    <div class="honest-box">
+      <b>Honest limits.</b> AgentTrace is not the only tamper-evident agent record, and it
+      claims to be neither first nor only: AEVS (Fetch.ai) sells signed receipts for tool
+      calls, OpenBox advertises verifiable audit evidence, and Tracekit is a 2026 open-source
+      tamper-evident auditor. The claim is the specific combination - hash chain, signed
+      externally-anchored heads, fenced decision records, redaction at capture, NIST evidence
+      packs from the same verified export - working in one runnable system and re-proven
+      nightly in CI. Two more caveats, in the open: on the 2026-12-04 nightly run the chain
+      verified but its head was <em>not</em> signed (the signing key was not set in that CI
+      environment, and the status file says so); and the drill runs scripted agents against a
+      mock cloud - it proves the mechanism end to end, not production volume. For day-to-day
+      debugging and evals, Langfuse or Phoenix is the better tool. AgentTrace deliberately
+      refuses to grow those features.
     </div>
   </section>
 
@@ -121,7 +210,7 @@
       <h2>The tamper test</h2>
       <span class="sec-tag">live check - runs in your browser</span>
     </div>
-    <p class="sec-sub">Every event in the store is hash-chained: each carries the previous event's SHA-256,
+    <p class="sec-sub">The finale of the journey above: try to cheat the record yourself. Every event in the store is hash-chained: each carries the previous event's SHA-256,
     and its own hash covers its content. Below are the first 8 events of the same drill store, exactly as
     recorded. Pick one, change any character in it, and re-verify - the chain breaks at that exact event.
     The verification on this page is the real algorithm (the same canonical JSON + SHA-256 the Python and

@@ -42,7 +42,7 @@ with sync_playwright() as pw:
           page.evaluate("window.PROJECTS.length === 15 && "
                         "!window.PROJECTS.some(p => p.id.toLowerCase().includes('pulumi'))"))
     check("headline counts fifteen",
-          page.locator(".hero-head h1").inner_text() == "One platform, fifteen parts.")
+          page.locator(".hero-head h1").inner_text() == "The black box for AI agents.")
 
     # ---------- providers strip ----------
     check("providers strip shows 4 provider chips",

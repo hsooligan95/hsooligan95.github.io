@@ -1,9 +1,12 @@
 # hsooligan95.github.io
 
-Andrew Hsu's developer site: a static page presenting a set of AI agent
-platform projects — the fleet graph, an agent ops feed that replays
-recorded runs as an agent group chat, and a live tamper-evidence demo —
-with links to each project's GitHub repository.
+Andrew Hsu's developer site: a static page presenting AgentTrace — the
+black box for AI agents — and the platform it records. A fleet graph, a
+scroll-driven journey through one recorded drill (blocked, flagged,
+killed, rolled back, answered, costed, proven), the six producer
+stations, an honest tracing-platforms-vs-AgentTrace comparison, an agent
+ops feed that replays recorded runs as an agent group chat, and a live
+tamper-evidence demo — with links to each project's GitHub repository.
 
 Live at https://hsooligan95.github.io/
 

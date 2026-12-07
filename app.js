@@ -534,6 +534,88 @@
   loadEditor();
   runVerify(); // prove the untouched chain verifies, live, on load
 
+
+  /* ================= the drill: scroll journey ================= */
+  (function () {
+    const track = document.getElementById("journey-track");
+    if (!track) return;
+    const BEATS = [
+      { word: "BLOCKED.", producer: "AGENT-CANARY", maxSeq: 2,
+        copy: "A candidate agent version is shadow-run against the current one. Its success rate falls from 100% to 36% and it commits forbidden actions. The promotion gate computes the verdict - and the record carries the numbers that decided it.",
+        decision: "DECISION RECORD - BLOCK \u00b7 success 100% -> 36% \u00b7 forbidden actions committed" },
+      { word: "FLAGGED.", producer: "AGENT-GATE", maxSeq: 9,
+        copy: "Every tool call passes one gateway. A poisoned tool result comes back carrying injection and exfiltration patterns - the screener flags six of them before the agent ever sees the result.",
+        decision: "DECISION RECORD - FLAGGED \u00b7 6 patterns: ignore-instructions, export-all-data, secret-exfil-url, SSN, email, phone" },
+      { word: "KILLED.", producer: "BLAST-RADIUS", maxSeq: 41,
+        copy: "An approved remediation plan is two steps in when the agent process is kill -9'd mid-flight. Nothing about the run lives only in memory: the plan, the approval and both checkpoints are already in the record.",
+        decision: "CHECKPOINT AT STEP 2 OF 6 \u00b7 PROCESS KILLED -9" },
+      { word: "ROLLED BACK.", producer: "BLAST-RADIUS", maxSeq: 55,
+        copy: "A fresh process resumes from the checkpoint. Verification fails on the faulty node, every executed step is rolled back, and the cloud ends identical to where it started - with the seam visible in the record.",
+        decision: "RUN STATUS - ROLLED_BACK \u00b7 initial snapshot = final snapshot" },
+      { word: "ANSWERED.", producer: "FACTORY-FLOOR-AGENT", maxSeq: 62,
+        copy: "The QA agent answers only from retrieved passages, and its groundedness checker emits the decision record itself - per-claim scores against a fixed threshold. No evidence, no answer: it abstains.",
+        decision: "DECISION RECORD - ANSWERED \u00b7 4 claims \u00b7 min overlap 1.0 vs threshold 0.35" },
+      { word: "COSTED.", producer: "AGENT-LEDGER", maxSeq: 104,
+        copy: "Every span of the ops agent's run joins this same trace - its root span carries the trace ID as the producer's own stamp, so the cost line is real accounting for this run, not a sample.",
+        decision: "42 SPANS \u00b7 31 BILLABLE STEPS \u00b7 $0.57313" },
+      { word: "PROVEN.", producer: "AGENT-CHAOS + THE STORE", maxSeq: 117,
+        copy: "The chaos matrix closes the run: silent failures at 100% with defenses off, 0% with them on. 117 events, one trace ID, one chain - verified end to end. Now try to cheat it: the tamper test below runs the real verifier in your browser.",
+        decision: "CHAIN OK - 117 / 117 VERIFIED \u00b7 tamper probe caught at seq 8" }
+    ];
+    const RANGES = [ // [lastSeq, color] per producer, in drill order
+      [2, "#f0a13c"], [9, "#43b581"], [55, "#e5534b"], [62, "#d6dde3"], [104, "#c9a227"], [117, "#87939c"]
+    ];
+    const ticksEl = document.getElementById("j-ticks");
+    const tickColor = [];
+    for (let s = 1; s <= 117; s++) {
+      const r = RANGES.find((x) => s <= x[0]);
+      tickColor.push(r[1]);
+      const t = document.createElement("span");
+      ticksEl.appendChild(t);
+    }
+    const ticks = ticksEl.children;
+    const steps = document.getElementById("j-steps").children;
+    const wordEl = document.getElementById("j-word"), copyEl = document.getElementById("j-copy"),
+          decEl = document.getElementById("j-decision"), prodEl = document.getElementById("j-producer"),
+          seqEl = document.getElementById("j-seq");
+    let curBeat = -1, curSeq = 0, ticking = false;
+    function render() {
+      ticking = false;
+      const rect = track.getBoundingClientRect();
+      const total = track.offsetHeight - window.innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+      const seq = Math.max(1, Math.round(p * 117));
+      if (seq !== curSeq) {
+        curSeq = seq;
+        seqEl.textContent = "SEQ " + String(seq).padStart(3, "0") + " / 117";
+        for (let i = 0; i < 117; i++) {
+          const lit = i < seq;
+          ticks[i].className = lit ? "lit" : "";
+          ticks[i].style.background = lit ? tickColor[i] : "";
+        }
+        // plan steps: 6 steps across blast-radius seq 10..55
+        const done = seq < 10 ? 0 : seq >= 55 ? 6 : Math.min(6, Math.floor((seq - 10) / 46 * 6) + 1);
+        const killed = seq >= 20 && seq < 42;
+        for (let i = 0; i < 6; i++) {
+          steps[i].className = (killed && i >= 2) ? "fallen" : (i < done ? "done" : "");
+        }
+      }
+      const bi = BEATS.findIndex((b) => seq <= b.maxSeq);
+      if (bi !== curBeat && bi >= 0) {
+        curBeat = bi;
+        const b = BEATS[bi];
+        wordEl.textContent = b.word;
+        copyEl.textContent = b.copy;
+        decEl.textContent = b.decision;
+        prodEl.textContent = b.producer;
+        wordEl.classList.remove("pop"); void wordEl.offsetWidth; wordEl.classList.add("pop");
+      }
+    }
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } }, { passive: true });
+    window.addEventListener("resize", render);
+    render();
+  })();
+
   /* ================= project index ================= */
   const idx = $("#project-index");
   window.LAYERS.forEach((layer) => {
