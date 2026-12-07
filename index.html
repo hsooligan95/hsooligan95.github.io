@@ -140,9 +140,10 @@
       tamper-evident auditor. The claim is the specific combination - hash chain, signed
       externally-anchored heads, fenced decision records, redaction at capture, NIST evidence
       packs from the same verified export - working in one runnable system and re-proven
-      nightly in CI. Two more caveats, in the open: on the 2026-12-04 nightly run the chain
-      verified but its head was <em>not</em> signed (the signing key was not set in that CI
-      environment, and the status file says so); and the drill runs scripted agents against a
+      nightly in CI. Signing status, in the open: chain heads have been signed and anchored
+      since the 2026-12-06 run (<em>anchored: true</em>, first entry in ci/chain-anchors.jsonl,
+      signature verified independently against the key); earlier runs are recorded unsigned and
+      their status files say so. One more caveat: the drill runs scripted agents against a
       mock cloud - it proves the mechanism end to end, not production volume. For day-to-day
       debugging and evals, Langfuse or Phoenix is the better tool. AgentTrace deliberately
       refuses to grow those features.
