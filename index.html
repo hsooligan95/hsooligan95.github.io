@@ -200,6 +200,111 @@
     </div>
   </section>
 
+  <!-- ============ ARCHITECTURE ============ -->
+  <section id="architecture" class="panel">
+    <div class="sec-head">
+      <p class="kicker">HOW IT WORKS</p>
+      <h2>One run, six stops, proof at every one</h2>
+      <p class="lede">This is the whole machine. Click any stop to see what happens there, what it proves, and where its honesty runs out — or trace one real run through it: the Roth converter scenario from the setup video, 154 events.</p>
+    </div>
+<div class="arch-wrap">
+  <div class="arch-flow">
+    <button type="button" class="arch-node active" data-arch="0"><span class="arch-num">1</span><strong>CAPTURE</strong><span>wrapper · drop file · emitter</span></button><span class="arch-arrow">→</span>
+    <button type="button" class="arch-node" data-arch="1"><span class="arch-num">2</span><strong>CHAIN</strong><span>the hash-chained store</span></button><span class="arch-arrow">→</span>
+    <button type="button" class="arch-node" data-arch="2"><span class="arch-num">3</span><strong>SIGN</strong><span>Ed25519-signed anchor</span></button><span class="arch-arrow">→</span>
+    <button type="button" class="arch-node" data-arch="3"><span class="arch-num">4</span><strong>WITNESS</strong><span>the public witness log</span></button><span class="arch-arrow">→</span>
+    <button type="button" class="arch-node" data-arch="4"><span class="arch-num">5</span><strong>VERIFY</strong><span>CLI · Rust verifier · dashboard</span></button><span class="arch-arrow">→</span>
+    <button type="button" class="arch-node" data-arch="5"><span class="arch-num">6</span><strong>EVIDENCE</strong><span>the assessor-ready pack</span></button>
+  </div>
+  <div class="arch-detail"><h3></h3><p class="arch-what"></p><p class="arch-proves"></p><p class="arch-limit"></p></div>
+  <button type="button" class="arch-run">TRACE ONE RUN →</button>
+  <pre class="arch-log"></pre>
+</div>
+<script>
+(function () {
+  var DATA = [
+    { t: "1 · CAPTURE — HOWEVER YOUR AGENTS ALREADY RUN",
+      what: "Capture wraps what you already have: a command wrapper, a drop-file feed, or a one-file emitter. Nothing is rewritten. Secrets are redacted as events are captured, not scrubbed later.",
+      proves: "Proves: the record starts at the source — what ran, what it printed, what it decided, how it exited.",
+      limit: "Honest limit: capture sees what a producer emits. A silent internal step stays silent — declared as a gap in the pack, not papered over." },
+    { t: "2 · CHAIN — ONE APPEND-ONLY STORE YOU OWN",
+      what: "Every event lands in a single JSONL store, each carrying the hash of the event before it. Edit one byte and every later hash breaks — verification names the exact event (try the tamper test on this page).",
+      proves: "Proves: tampering is detectable, and locatable to a single event.",
+      limit: "Honest limit: a chain alone cannot stop a determined full rewrite. That is what the signed anchor is for." },
+    { t: "3 · SIGN — THE HEAD, SIGNED WITH A PUBLIC KEY",
+      what: "The chain head is signed with an Ed25519 key and written to a separate anchor log. Re-chaining a forged history cannot reproduce the signature.",
+      proves: "Proves: the record that exists now is the record that was made — checkable against a published public fingerprint, no shared secret.",
+      limit: "Honest limit: whoever holds the private key can sign a rewritten head. Key custody is yours; the witness log narrows that window." },
+    { t: "4 · WITNESS — ANCHORS, MIRRORED IN PUBLIC",
+      what: "Anchors are mirrored into a second, hash-chained witness log, meant to be published. A re-signed history would have to rewrite the witness chain too — in public.",
+      proves: "Proves: backdating or quietly re-anchoring shows up as a witness mismatch.",
+      limit: "Honest limit: the witness log only helps if it actually lives somewhere others can see it." },
+    { t: "5 · VERIFY — RECOMPUTED, NOT TRUSTED",
+      what: "Verification recomputes every hash and checks the head against the anchors. Three independent ways in: the CLI, a from-scratch Rust verifier that must agree with it, and a read-only dashboard.",
+      proves: "Proves: your assessor does not take your word, or your software's — they re-run it themselves.",
+      limit: "Honest limit: verification proves the record is intact, not that it was complete. Completeness is a capture question." },
+    { t: "6 · EVIDENCE — THE PACK AN ASSESSOR READS",
+      what: "From the verified record, an evidence pack maps events to NIST 800-53 and EU AI Act Article 12 logging duties — with the gaps declared in the pack itself.",
+      proves: "Proves: security review gets artifacts, not screenshots and promises.",
+      limit: "Honest limit: the pack is evidence about logging. It is not a certification, and it does not make an unsafe agent safe." }
+  ];
+  var LINES = [
+    ["run_started     trace-roth-converter-20261215T115004Z-7258 · source=roth-converter",
+     "stdout × 151    the scenario's own output, captured line by line"],
+    ["run_finished    exit_code=0 · 154 events in the record"],
+    ["anchored        head 05834a3b4b99cd21… · Ed25519 signature in the anchor log"],
+    ["witnessed       anchor mirrored in the public witness log"],
+    ["Chain OK · Anchor OK — verified from the public fingerprint alone"],
+    []
+  ];
+  document.querySelectorAll(".arch-wrap").forEach(function (wrap) {
+    var nodes = wrap.querySelectorAll(".arch-node");
+    var detail = wrap.querySelector(".arch-detail");
+    var log = wrap.querySelector(".arch-log");
+    var runBtn = wrap.querySelector(".arch-run");
+    function show(i) {
+      nodes.forEach(function (n, j) { n.classList.toggle("active", j === i); });
+      detail.querySelector("h3").textContent = DATA[i].t;
+      detail.querySelector(".arch-what").textContent = DATA[i].what;
+      detail.querySelector(".arch-proves").textContent = DATA[i].proves;
+      detail.querySelector(".arch-limit").textContent = DATA[i].limit;
+    }
+    nodes.forEach(function (n, i) { n.addEventListener("click", function () { show(i); }); });
+    show(0);
+    runBtn.addEventListener("click", function () {
+      runBtn.disabled = true;
+      log.style.display = "block";
+      log.innerHTML = "";
+      nodes.forEach(function (n) { n.classList.remove("lit"); });
+      var step = 0;
+      function tick() {
+        if (step > 0) nodes[step - 1].classList.remove("lit");
+        if (step >= 6) {
+          show(5);
+          runBtn.disabled = false;
+          runBtn.textContent = "TRACE IT AGAIN →";
+          return;
+        }
+        nodes[step].classList.add("lit");
+        show(step);
+        LINES[step].forEach(function (line, k) {
+          setTimeout(function () {
+            var div = document.createElement("div");
+            if (line.indexOf("Chain OK") === 0) div.className = "ok";
+            div.textContent = (k === 0 ? "→ " : "  ") + line;
+            log.appendChild(div);
+          }, 260 * (k + 1));
+        });
+        step++;
+        setTimeout(tick, 1250);
+      }
+      tick();
+    });
+  });
+})();
+</script>
+  </section>
+
   <!-- ============ COMPARE ============ -->
   <section id="compare" class="panel">
     <div class="sec-head">
