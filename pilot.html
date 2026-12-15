@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Audit Pilot — AgentTrace</title>
+<meta name="description" content="A $2,500 fixed-price, 4-week pilot: one production agent workflow instrumented with AgentTrace, ending in a NIST 800-53 / EU AI Act Article 12 evidence pack your assessor can verify.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090b'/%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23f0a13c' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+  .pilot-hero { padding: 56px 0 8px; }
+  .pilot-hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; }
+  .price-line { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--amber);
+    font-size: clamp(15px, 2.4vw, 19px); letter-spacing: .04em; margin: 14px 0 4px; }
+  .pilot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0; }
+  @media (max-width: 720px) { .pilot-grid { grid-template-columns: 1fr; } }
+  .pilot-card { background: var(--panel); border: 1px solid var(--border); padding: 18px 20px; }
+  .pilot-card h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: .06em; color: var(--amber);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 600; }
+  .pilot-card p, .pilot-card li { color: var(--text); font-size: 15px; line-height: 1.55; }
+  .pilot-card ul { margin: 6px 0 0; padding-left: 18px; }
+  .week { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); }
+  .week:last-child { border-bottom: none; }
+  .week .wk { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--amber);
+    white-space: nowrap; font-size: 13px; padding-top: 2px; }
+  .week p { margin: 0; font-size: 15px; line-height: 1.55; }
+  .cta-box { border: 1px solid var(--amber-dim); background: var(--panel-2); padding: 22px; margin: 30px 0 10px; }
+  .cta-box a.cta { display: inline-block; background: var(--amber); color: #0a0c0e; font-weight: 700;
+    padding: 12px 22px; text-decoration: none; font-size: 16px; margin-top: 10px; }
+  .fineprint { color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="brand-name">AgentTrace</span>
+      <span class="brand-line">The black box for AI agents — tamper-evident records of what your agents did.</span>
+    </div>
+    <nav class="topnav">
+      <a href="index.html">Overview</a>
+      <a href="index.html#tamper">Tamper test</a>
+      <a href="https://github.com/hsooligan95/agent-trace">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="pilot-hero">
+    <h1>The Agent Audit Pilot</h1>
+    <div class="price-line">$2,500 FIXED · 4 WEEKS · ONE PRODUCTION WORKFLOW</div>
+    <p class="lede">Your prospect's security team asks: <em>"How are your agents' actions logged —
+    and can those logs be altered?"</em> A database you control answers neither half.
+    This pilot gives you the answer, on one real workflow, in four weeks.</p>
+  </section>
+
+  <section>
+    <div class="pilot-grid">
+      <div class="pilot-card">
+        <h3>WHAT GETS INSTRUMENTED</h3>
+        <ul>
+          <li>One production agent workflow — your framework, your cloud. Capture is a command wrapper, a drop-file feed, or a one-file emitter. No rewrite.</li>
+          <li>Every run, decision, and tool call lands in one hash-chained, append-only record, redacted at capture.</li>
+          <li>The chain head is signed with a public key (Ed25519) into an external anchor log — your assessor verifies it with a fingerprint, no shared secret.</li>
+        </ul>
+      </div>
+      <div class="pilot-card">
+        <h3>WHAT YOU RECEIVE</h3>
+        <ul>
+          <li>The instrumented workflow, running in your environment.</li>
+          <li>A NIST 800-53 / EU AI Act Article 12 evidence pack generated from the verified record — gaps declared in the pack, not papered over.</li>
+          <li>A tamper test on your own data: edit an event, watch verification name it exactly.</li>
+          <li>A short written report — what the record proves, what it doesn't cover, what full deployment takes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Four weeks</h2>
+    <div class="week"><span class="wk">WEEK 1</span><p><strong>Instrument.</strong> Pick the workflow together, wire capture, first verified chain. You see your own runs in the record.</p></div>
+    <div class="week"><span class="wk">WEEK 2</span><p><strong>Decisions.</strong> Fenced decision records for the workflow's computed decision points — approvals, gates, checks — carrying the values that decided.</p></div>
+    <div class="week"><span class="wk">WEEK 3</span><p><strong>Prove it.</strong> Tamper test against your data. Anchor verification walkthrough with you — and your assessor on the call, if you want.</p></div>
+    <div class="week"><span class="wk">WEEK 4</span><p><strong>Evidence pack.</strong> Pack delivered, assessor walkthrough, pilot review, go / no-go on continuing.</p></div>
+  </section>
+
+  <section>
+    <div class="cta-box">
+      <h2 style="margin-top:0">Terms, in the open</h2>
+      <p>$1,250 on signature, $1,250 on delivery. <strong>The acceptance clause:</strong>
+      if your assessor won't accept the evidence pack format, you don't pay the second half —
+      that risk is priced in, in writing. Your data stays in your environment; the record
+      belongs to you; the core is MIT-licensed open source, so there is no lock-in.</p>
+      <a class="cta" href="mailto:heesu@muse.ai?subject=Agent%20Audit%20Pilot%20—%20application&body=Company%3A%0AWorkflow%20to%20instrument%3A%0AWho%20reviews%20the%20evidence%20pack%20(assessor%20%2F%20security%20team)%3A%0ATimeline%3A%0A">Apply for the pilot</a>
+      <p class="fineprint" style="margin-top:14px">Not a compliance certification — the pack is evidence
+      for your assessor, not a verdict from one. Not a demo on stub data: it runs on your
+      production workflow or it doesn't run. Nothing automatic afterwards — no auto-renewal,
+      no conversion clause. If it didn't work, you keep the record, the pack, and the report.</p>
+    </div>
+    <p class="fineprint">Proof before promises: the system runs in production on its author's own
+    agent fleet (1,800+ recorded events, signed and anchored daily), re-proves itself in a
+    nightly public CI drill, and the tamper test on the <a href="index.html#tamper">overview page</a>
+    runs in your browser. Code: <a href="https://github.com/hsooligan95/agent-trace">github.com/hsooligan95/agent-trace</a>.</p>
+  </section>
+
+</main>
+
+</body>
+</html>
