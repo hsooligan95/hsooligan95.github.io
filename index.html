@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Andrew Hsu - agent platform projects</title>
-<meta name="description" content="AgentTrace - the black box for AI agents: a hash-chained, tamper-evident record that proves what an agent did. Plus the fifteen-project platform it records.">
+<title>AgentTrace — the black box for AI agents</title>
+<meta name="description" content="AgentTrace is the tamper-evident record of what your AI agents did: hash-chained, signed with public keys, verifiable by your customer's assessor. Prove it — don't describe it.">
+<meta property="og:title" content="AgentTrace — the black box for AI agents">
+<meta property="og:description" content="Your agents act. Prove what they did. One hash-chained record, public-key signed anchors, evidence packs an assessor can verify.">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090b'/%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23f0a13c' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,19 +16,17 @@
 <header class="topbar">
   <div class="wrap topbar-in">
     <div class="brand">
-      <span class="brand-name">Andrew Hsu</span>
-      <span class="brand-line">Software engineer - I build the platform layer that makes AI agents safe to run.</span>
+      <span class="brand-name">Agent<i>Trace</i></span>
+      <span class="brand-line">The black box for AI agents</span>
     </div>
     <nav class="topnav">
-      <a href="#fleet">Fleet</a>
-      <a href="#journey">The drill</a>
-      <a href="#stations">Producers</a>
-      <a href="#different">Different</a>
-      <a href="#run">Ops feed</a>
-      <a href="#tamper">Tamper test</a>
-      <a href="#projects">Projects</a>
-      <a href="pilot.html">Pilot</a>
-      <a href="#contact">Contact</a>
+      <a href="#problem">Problem</a>
+      <a href="#tamper">Live demo</a>
+      <a href="#different">Why AgentTrace</a>
+      <a href="#compare">Compare</a>
+      <a href="#projects">Platform</a>
+      <a href="https://github.com/hsooligan95/agent-trace">GitHub</a>
+      <a class="nav-cta" href="pilot.html">Start the pilot</a>
     </nav>
   </div>
 </header>
@@ -35,14 +36,24 @@
   <!-- ============ HERO / FLEET GRAPH ============ -->
   <section id="fleet" class="hero">
     <div class="hero-head">
-      <h1>The black box for AI agents.</h1>
-      <p class="lede">Tracing tools are security cameras - they help <em>you</em> watch an agent
-      and debug it. AgentTrace is the flight recorder and the evidence locker: one trace ID
-      follows work across six agents into a single hash-chained record, with decisions captured
-      at the moment they are made, built to be handed to an auditor and proven unaltered.
-      Flip one byte and verification fails at that exact event. Below is the platform it
-      records - fifteen projects, one system. Click any node, or take the walkthrough.</p>
-      <button id="tour-btn" class="btn-amber tour-btn" type="button">Walk me through it</button>
+      <div class="kicker mono">TAMPER-EVIDENT AUDIT RECORDS FOR AI AGENTS</div>
+      <h1>Your agents act.<br>Prove what they did.</h1>
+      <p class="lede">When your customer's security team asks <em>"how are your agents' actions
+      logged — and can those logs be altered?"</em>, a database you control answers neither half.
+      AgentTrace is the flight recorder for agents: every run, decision, and tool call in one
+      hash-chained record, signed with a public key, verifiable by an assessor who trusts you
+      not at all. Flip one byte and verification fails at that exact event.</p>
+      <div class="hero-ctas">
+        <a class="btn-amber btn-link" href="#tamper">See it in action</a>
+        <button id="tour-btn" class="btn-ghost tour-btn" type="button">Walk me through it</button>
+        <a class="btn-ghost btn-link" href="pilot.html">The $2,500 pilot</a>
+      </div>
+      <div class="proof-strip mono">
+        <span><b>1,828</b> events on the production fleet</span>
+        <span><b>signed + anchored</b> daily, public-key (Ed25519)</span>
+        <span><b>173</b> tests, nightly public CI drill</span>
+        <span><b>MIT</b> open source</span>
+      </div>
     </div>
 
     <div class="graph-shell">
@@ -64,8 +75,41 @@
       contract), blast-radius (mock execution). The separation is the point: nothing above the adapter layer names a cloud.</p>
     </div>
     <p class="graph-hint mono">LIVE ON THE FLEET THAT BUILT IT - the production swarm store passed
-    1,800 events across 30+ traces on 2026-12-14, its head signed and anchored daily; every Codex
-    run and every Hermes dispatch now lands in the same record.</p>
+    1,800 events across 30+ traces, its head signed with a public key and anchored daily; every
+    Codex run and every Hermes dispatch lands in the same record. Below is that platform -
+    fifteen projects, one system. Click any node, or take the walkthrough.</p>
+  </section>
+
+  <!-- ============ THE PROBLEM ============ -->
+  <section id="problem" class="panel">
+    <div class="sec-head">
+      <h2>The problem</h2>
+      <span class="sec-tag">agents act - nobody can prove what they did</span>
+    </div>
+    <p class="sec-sub">AI agents now send emails, move money, change infrastructure, and talk
+    to your customers. When something goes wrong — or when a buyer's security review simply
+    asks — the question is never <em>what does your dashboard show?</em> It is
+    <em>can you prove it, to someone who doesn't have to trust you?</em></p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <h3>Deals stall in security review</h3>
+        <p>Enterprise buyers ask how agent actions are logged and whether the logs can be
+        altered. "We keep them in our database" ends the conversation, or starts a quarter
+        of questionnaires. The audit trail is becoming a sales requirement, not an IT one.</p>
+      </div>
+      <div class="problem-card">
+        <h3>Logs you control prove nothing</h3>
+        <p>Ordinary logs are editable by anyone with access — including you. An edited trace
+        looks exactly like a trace. To an assessor, a record the author can rewrite is a
+        claim, not evidence.</p>
+      </div>
+      <div class="problem-card">
+        <h3>Observability is built for debugging</h3>
+        <p>Tracing tools help <em>you</em> watch and fix your agents: sampled, editable,
+        expiring. That job matters — it is just a different job from producing a record an
+        outsider can verify. AgentTrace does the second job, and refuses the first.</p>
+      </div>
+    </div>
   </section>
 
 
@@ -129,7 +173,8 @@
     <div class="diff-table" role="table" aria-label="Tracing platforms compared with AgentTrace">
       <div class="diff-row diff-head" role="row"><span></span><span>Tracing platforms</span><span>AgentTrace</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Purpose</span><span>Debug: watch live, find the break, replay, fix</span><span>Prove: produce a record an outsider can verify</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Record integrity</span><span>Normal database rows - editable by anyone with access</span><span>Append-only hash chain, plus signed chain heads anchored in an external log witnessed by git history</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Record integrity</span><span>Normal database rows - editable by anyone with access</span><span>Append-only hash chain; chain heads signed with a public key (Ed25519) into an external anchor log, with anchor digests in a public witness log</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Who can verify</span><span>You - inside your own account</span><span>Anyone with the published key fingerprint: your customer, their assessor, a regulator - no shared secret, no vendor account</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Tamper response</span><span>None - an edited trace looks like a trace</span><span>Verification fails at the exact tampered event: a byte flip at seq 8 is caught at seq 8</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Decisions</span><span>LLM self-report - the model narrates its own reasoning</span><span>Decision records emitted only by the code that decided, carrying the values that decided it</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Retention</span><span>Sampled; expires on plan limits</span><span>Every event, kept - an audit record with holes is not an audit record</span></div>
@@ -143,15 +188,73 @@
       calls, OpenBox advertises verifiable audit evidence, and Tracekit is a 2026 open-source
       tamper-evident auditor. The claim is the specific combination - hash chain, signed
       externally-anchored heads, fenced decision records, redaction at capture, NIST evidence
-      packs from the same verified export - working in one runnable system and re-proven
-      nightly in CI. Signing status, in the open: chain heads have been signed and anchored
-      since the 2026-12-06 run (<em>anchored: true</em>, first entry in ci/chain-anchors.jsonl,
-      signature verified independently against the key); earlier runs are recorded unsigned and
-      their status files say so. One more caveat: the drill runs scripted agents against a
-      mock cloud - it proves the mechanism end to end, not production volume. For day-to-day
-      debugging and evals, Langfuse or Phoenix is the better tool. AgentTrace deliberately
-      refuses to grow those features.
+      packs from the same verified export - working in one runnable system, running in
+      production on a live agent fleet, and re-proven nightly in CI. Signing status, in the
+      open: anchors are public-key (Ed25519) signatures - verify them against the published
+      fingerprint, no secret involved; the anchor history back to 2026-12-06 is in
+      ci/chain-anchors.jsonl, and the earliest runs before signing was introduced are
+      recorded unsigned and their status files say so. One more caveat: the drill runs
+      scripted agents against a mock cloud - it proves the mechanism end to end, not
+      production volume. For day-to-day debugging and evals, Langfuse or Phoenix is the
+      better tool. AgentTrace deliberately refuses to grow those features.
     </div>
+  </section>
+
+  <!-- ============ COMPARE ============ -->
+  <section id="compare" class="panel">
+    <div class="sec-head">
+      <h2>How it compares</h2>
+      <span class="sec-tag">the honest table</span>
+    </div>
+    <p class="sec-sub">Four ways teams answer "prove what your agents did" today. Each row is
+    checkable - including the ones AgentTrace loses.</p>
+    <div class="diff-table compare-table" role="table" aria-label="AgentTrace compared with alternatives">
+      <div class="diff-row diff-head" role="row"><span></span><span>AgentTrace</span><span>Observability (Langfuse / LangSmith)</span><span>Your own database logs</span><span>halo-record (open source)</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Tamper-evident</span><span>Yes - hash chain + signed heads</span><span>No - editable rows</span><span>No</span><span>Yes - hash chain + witness</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Assessor verifies without your secret</span><span>Yes - public-key anchors + published fingerprint</span><span>No - your account, your screenshots</span><span>No</span><span>Yes - witness + RFC 3161</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Decision records</span><span>Yes - emitted by the deciding code, with the deciding values</span><span>Model self-report</span><span>Whatever you remembered to log</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Redaction at capture</span><span>Yes - before the write, scrub itself recorded</span><span>Masking hooks</span><span>DIY</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Compliance evidence export</span><span>Yes - NIST 800-53 / AI Act Article 12 packs from the verified record</span><span>Admin audit logs of the tool itself</span><span>DIY</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Debugging &amp; evals</span><span>Deliberately not the job</span><span>Excellent - use them for this</span><span>Basic</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Runs in production today</span><span>Yes - its author's live agent fleet, 1,800+ events</span><span>Yes</span><span>Yes</span><span>Library; adoption unclear</span></div>
+    </div>
+  </section>
+
+  <!-- ============ PILOT CTA ============ -->
+  <section id="pilot" class="panel">
+    <div class="cta-band">
+      <div>
+        <h2>The Agent Audit Pilot</h2>
+        <p>One production workflow, instrumented in four weeks, ending in an evidence pack
+        your assessor verifies on a call. $2,500 fixed - and if your assessor won't accept
+        the pack format, you don't pay the second half.</p>
+      </div>
+      <a class="btn-amber btn-link" href="pilot.html">See the pilot</a>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq" class="panel">
+    <div class="sec-head">
+      <h2>Asked in security reviews</h2>
+      <span class="sec-tag">straight answers</span>
+    </div>
+    <details class="faq-item"><summary>Can't we just keep our logs in Postgres?</summary>
+      <p>You can - and anyone with database access can edit them, including you. That is
+      precisely what an assessor discounts. AgentTrace's chain + signed heads make an edit
+      detectable at the exact event, by a verifier who holds none of your secrets.</p></details>
+    <details class="faq-item"><summary>We already use Langfuse. Is this a replacement?</summary>
+      <p>No. Keep Langfuse for debugging and evals - it is better at that job. AgentTrace is
+      the evidence layer underneath: the record you hand to someone who doesn't trust you.
+      Different job, different tool.</p></details>
+    <details class="faq-item"><summary>How does an assessor actually verify a record?</summary>
+      <p>They recompute the hash chain (open-source verifier, Python or Rust), then check the
+      head's Ed25519 signature against the fingerprint you published, then cross-check the
+      anchor digest in the public witness log. No account, no secret, no call to us.</p></details>
+    <details class="faq-item"><summary>What does capture cost our agents?</summary>
+      <p>Nothing structural: a command wrapper, a drop-file feed, or a one-file emitter.
+      Your framework, your cloud, no rewrite - the pilot instruments one workflow first so
+      you can measure it before anything wider.</p></details>
   </section>
 
   <!-- ============ AGENT OPS FEED - RECORDED REPLAY ============ -->
@@ -241,9 +344,12 @@
   <!-- ============ PROJECT INDEX ============ -->
   <section id="projects">
     <div class="sec-head">
-      <h2>Project index</h2>
+      <h2>The platform it protects</h2>
       <span class="sec-tag">15 repositories - grouped by platform layer</span>
     </div>
+    <p class="sec-sub">AgentTrace was built for a working agent platform, not a demo: these
+    are the fifteen systems whose runs land in the record - the fleet graph at the top of
+    this page is this index, drawn.</p>
     <div id="project-index"></div>
   </section>
 
@@ -251,13 +357,15 @@
 
 <footer id="contact">
   <div class="wrap foot-in">
-    <span class="mono">Andrew Hsu</span>
+    <span class="mono">Agent<i>Trace</i> — built by Andrew Hsu</span>
     <span class="foot-links">
-      <a href="https://github.com/hsooligan95">github.com/hsooligan95</a>
-      <a href="https://www.linkedin.com/in/andrew-hsu-715927241">linkedin.com/in/andrew-hsu-715927241</a>
-      <a href="mailto:andrew.hsu95@yahoo.com">andrew.hsu95@yahoo.com</a>
+      <a href="https://github.com/hsooligan95/agent-trace">github.com/hsooligan95/agent-trace</a>
+      <a href="pilot.html">Pilot</a>
+      <a href="https://www.linkedin.com/in/andrew-hsu-715927241">LinkedIn</a>
+      <a href="mailto:heesu@muse.ai">heesu@muse.ai</a>
     </span>
   </div>
+  <div class="wrap foot-fine">Open source under MIT. The record format is documented in the repo - your records stay readable without us.</div>
 </footer>
 
 <script src="data/projects.js"></script>

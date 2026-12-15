@@ -41,8 +41,19 @@ with sync_playwright() as pw:
     check("PROJECTS data has exactly 15 entries, none retired",
           page.evaluate("window.PROJECTS.length === 15 && "
                         "!window.PROJECTS.some(p => p.id.toLowerCase().includes('pulumi'))"))
-    check("headline counts fifteen",
-          page.locator(".hero-head h1").inner_text() == "The black box for AI agents.")
+    check("headline is the startup headline",
+          "Prove what they did" in page.locator(".hero-head h1").inner_text())
+    check("problem section present with three cards",
+          page.locator("#problem .problem-card").count() == 3)
+    check("compare table present with halo-record column",
+          page.locator("#compare .diff-row").count() >= 7
+          and "halo-record" in page.locator("#compare").inner_text().lower())
+    check("pilot CTA band links the pilot page",
+          page.locator("#pilot a[href='pilot.html']").count() >= 1)
+    check("FAQ present with four items",
+          page.locator("#faq .faq-item").count() == 4)
+    check("proof strip carries the fleet numbers",
+          "1,828" in page.locator(".proof-strip").inner_text())
 
     # ---------- providers strip ----------
     check("providers strip shows 4 provider chips",
