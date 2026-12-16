@@ -51,7 +51,7 @@
       <div class="proof-strip mono">
         <span><b>1,828</b> events on the production fleet</span>
         <span><b>signed + anchored</b> daily, public-key (Ed25519)</span>
-        <span><b>465</b> tests, nightly public CI drill</span>
+        <span><b>502</b> tests, nightly public CI drill</span>
         <span><b>MIT</b> open source</span>
       </div>
     </div>
@@ -248,7 +248,7 @@
     { t: "5 · VERIFY — RECOMPUTED, NOT TRUSTED",
       what: "Verification recomputes every hash and checks the head against the anchors. Three independent ways in: the CLI, a from-scratch Rust verifier that must agree with it, and a read-only dashboard.",
       proves: "Proves: your assessor does not take your word, or your software's — they re-run it themselves.",
-      limit: "Honest limit: verification proves the record is intact, not that it was complete. Completeness is a capture question." },
+      limit: "Honest limit: verification proves the record is intact. Completeness is a separate verdict: attested runs are re-counted from the record and report COMPLETE or INCOMPLETE; a record with no attestations says NOT ATTESTED instead of passing silently." },
     { t: "6 · EVIDENCE — THE PACK AN ASSESSOR READS",
       what: "From the verified record, an evidence pack maps events to NIST 800-53 and EU AI Act Article 12 logging duties — with the gaps declared in the pack itself.",
       proves: "Proves: security review gets artifacts, not screenshots and promises.",
@@ -337,6 +337,9 @@
       <div class="diff-row" role="row"><span class="diff-k">SIEM / in-toto exports</span><span>Yes - CEF / Splunk-HEC anchor events carrying live verdicts, and an in-toto / DSSE attestation of the verification</span><span>No</span><span>DIY</span><span>No</span><span>No - not found on its opened pages</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure (crypto-shredding)</span><span>Yes - per-subject keys destroyed; chain still verifies</span><span>Delete the row and trust the vendor</span><span>DIY</span><span>No</span><span>Yes - per-run vault key destruction, with a signed erasure record</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure verification report</span><span>Yes - a standalone report re-proving each completed erasure (key absent by fingerprint, envelopes undecryptable, counts matching)</span><span>No</span><span>No</span><span>No</span><span>No - the signed erasure record is the evidence; no standalone verification report</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Published format spec + conformance kit</span><span>Yes - canonical spec written from the code, 16 conformance vectors derived from a real record (golden + tampered), runnable via <i>agenttrace conformance</i></span><span>No</span><span>No</span><span>No</span><span>Yes - published spec + test vectors + conformance kit</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Signer isolation, graded</span><span>Yes - measured at anchor time (key class, permissions, owner vs the signing process, producer-reachability), recorded inside the signed anchor; a same-user setup grades co-located</span><span>No</span><span>DIY</span><span>No</span><span>Yes - graded (same-user / separate-user / remote), recorded in its bundles</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Capture completeness verdict</span><span>Yes - producers attest expected counts in the record; verify re-derives them and reports COMPLETE / INCOMPLETE / NOT ATTESTED separately from integrity</span><span>No</span><span>DIY</span><span>No</span><span>Partial - signed capture-gap records against a tenant run-set registry</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Debugging &amp; evals</span><span>Deliberately not the job</span><span>Excellent - use them for this</span><span>Basic</span><span>No</span><span>No</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Runs in production today</span><span>Yes - its author's live agent fleet, 1,800+ events</span><span>Yes</span><span>Yes</span><span>Library; adoption unclear</span><span>Ships as an open-source project; production adoption not documented on the pages checked</span></div>
     </div>
