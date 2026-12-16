@@ -179,11 +179,11 @@ window.PROJECTS = [
     "purpose": "The record layer for an agent fleet: a versioned event schema, one append-only hash-chained JSONL store, and ingestors for each producer's output, with correlation propagated by the producers at runtime - never reconstructed after the fact. Decision records are claimed only for computed decision points, so the why sits next to the what, and a verifier proves the chain intact end-to-end.",
     "unique": "The only record every other piece writes into - one trace ID, hash-chained, tamper-evident.",
     "consumes": "Events from every producer, keyed by one shared trace ID",
-    "produces": "A verifiable timeline, decision records, replay + run diffs, evidence for assessors",
+    "produces": "A verifiable timeline, decision records, replay + run diffs, evidence for assessors, record-answered security questionnaires, signable PDF evidence packs, sealed cost totals, erasure and redaction verification reports",
     "talks": ["agent-canary", "agent-gate", "blast-radius", "factory-floor-agent", "agent-ledger", "agent-chaos", "mission-control", "ato-in-a-box"],
     "provider": "Provider-agnostic",
     "stack": "Python - Rust verifier - stdlib dashboard",
-    "tests": "279 tests",
+    "tests": "358 tests",
     "result": "The drill replayed below: 117 events, six producers, one trace ID, chain verified end-to-end. A one-character tamper names its exact seq. In production on the fleet that built it: the live swarm store passed 1,800 events across 30+ traces, signed and anchored daily - every Codex run and every Hermes dispatch lands in the same record. Setup is a plain-language wizard (`agenttrace setup`) with a narrated demo - anyone can install and configure it.",
     "url": "https://github.com/hsooligan95/agent-trace"
   },

@@ -51,7 +51,7 @@
       <div class="proof-strip mono">
         <span><b>1,828</b> events on the production fleet</span>
         <span><b>signed + anchored</b> daily, public-key (Ed25519)</span>
-        <span><b>279</b> tests, nightly public CI drill</span>
+        <span><b>358</b> tests, nightly public CI drill</span>
         <span><b>MIT</b> open source</span>
       </div>
     </div>
@@ -177,9 +177,11 @@
       <div class="diff-row" role="row"><span class="diff-k">Who can verify</span><span>You - inside your own account</span><span>Anyone with the published key fingerprint: your customer, their assessor, a regulator - no shared secret, no vendor account</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Tamper response</span><span>None - an edited trace looks like a trace</span><span>Verification fails at the exact tampered event: a byte flip at seq 8 is caught at seq 8</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Decisions</span><span>LLM self-report - the model narrates its own reasoning</span><span>Decision records emitted only by the code that decided, carrying the values that decided it</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Retention</span><span>Sampled; expires on plan limits</span><span>Every event, kept - an audit record with holes is not an audit record</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Redaction</span><span>Mostly client-side masking hooks; server-side is an enterprise feature</span><span>At capture, before the event is written - and the scrub itself is recorded, without the values</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Compliance export</span><span>Admin audit logs: who clicked what in the tool</span><span>NIST 800-53 / AI RMF evidence packs generated from the verified export, with gaps declared explicitly (ato-in-a-box)</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Retention</span><span>Sampled; expires on plan limits; the limit is a plan tier you cannot sign</span><span>Every event, kept - and the retention period itself is a signed policy in the record, checked against the EU AI Act six-month floor, with a warning when an operator tries to shrink an anchored value</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Redaction</span><span>Mostly client-side masking hooks; server-side is an enterprise feature</span><span>At capture, before the event is written - the scrub itself is recorded, without the values - and re-verifiable afterwards: any stored payload a known pattern still matches is named by its exact event</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Compliance export</span><span>Admin audit logs: who clicked what in the tool</span><span>NIST 800-53 / AI RMF evidence packs generated from the verified export, with gaps declared explicitly (ato-in-a-box) - plus a CAIQ/SIG-style questionnaire the record answers itself, each answer derived from its live verified state or marked NOT EVIDENCED, and a PDF pack ending in an auditor signature block</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Public witnessing</span><span>Nothing outside the vendor's own systems</span><span>Anchors published to Sigstore's public Rekor transparency log - and the log's own signed tree head verified against Rekor's key, so the witness chain checks out end to end, not just your inclusion in it</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Erasure</span><span>Delete the row and trust the vendor</span><span>Per-subject encryption keys destroyed on erasure (crypto-shredding): the chain still verifies, and a verification report re-proves each erasure - key gone, ciphertext undecryptable, counts matching</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Scope</span><span>One framework's agents, instrumented with that vendor's SDK</span><span>One trace ID propagated at runtime across six heterogeneous producers - Python and TypeScript, LangGraph and hand-rolled</span></div>
     </div>
     <div class="honest-box">
@@ -319,7 +321,9 @@
       <div class="diff-row" role="row"><span class="diff-k">Assessor verifies without your secret</span><span>Yes - public-key anchors + published fingerprint</span><span>No - your account, your screenshots</span><span>No</span><span>Yes - witness + RFC 3161</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Decision records</span><span>Yes - emitted by the deciding code, with the deciding values</span><span>Model self-report</span><span>Whatever you remembered to log</span><span>No</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Redaction at capture</span><span>Yes - before the write, scrub itself recorded</span><span>Masking hooks</span><span>DIY</span><span>No</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Compliance evidence export</span><span>Yes - NIST 800-53 / AI Act Article 12 packs from the verified record</span><span>Admin audit logs of the tool itself</span><span>DIY</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Compliance evidence export</span><span>Yes - NIST 800-53 / AI Act Article 12 packs from the verified record, a record-answered CAIQ/SIG-style questionnaire, and a signable PDF pack</span><span>Admin audit logs of the tool itself</span><span>DIY</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Framework integrations</span><span>LangChain + CrewAI producers writing into the tamper-evident record</span><span>Yes - into an editable trace store</span><span>n/a</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Sealed cost totals</span><span>Yes - per-customer totals sealed into the signed record, re-verified in the dashboard</span><span>Dashboards, unsigned</span><span>DIY</span><span>No</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Debugging &amp; evals</span><span>Deliberately not the job</span><span>Excellent - use them for this</span><span>Basic</span><span>No</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Runs in production today</span><span>Yes - its author's live agent fleet, 1,800+ events</span><span>Yes</span><span>Yes</span><span>Library; adoption unclear</span></div>
     </div>
