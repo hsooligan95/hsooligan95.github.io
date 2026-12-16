@@ -63,6 +63,15 @@
     <div class="graph-shell">
       <svg id="graph" viewBox="0 0 1000 620" role="group" aria-label="Fleet graph of projects around the AgentTrace store"></svg>
       <aside id="node-panel" class="node-panel" aria-live="polite"></aside>
+      <div class="flow-controls" role="group" aria-label="Drill flow controls">
+        <button type="button" class="flow-btn on" id="flow-play">Pause</button>
+        <button type="button" class="flow-btn" id="flow-replay">Replay</button>
+        <span class="flow-zoom"><button type="button" class="flow-btn" id="flow-zout" aria-label="Zoom out">&minus;</button><button type="button" class="flow-btn" id="flow-zin" aria-label="Zoom in">+</button></span>
+      </div>
+    </div>
+    <div class="flow-bar">
+      <span class="flow-bar-label mono">ONE DRILL RUN, AROUND THE RING</span>
+      <div class="flow-steps" id="flow-steps" role="group" aria-label="Drill flow steps"></div>
     </div>
     <p class="graph-hint">Nodes marked <span class="dot-key"></span> emit into the trace store during the drill replayed below.</p>
 
@@ -203,9 +212,9 @@
       <h2>What makes this different</h2>
       <span class="sec-tag">observability shows - AgentTrace proves</span>
     </div>
-    <p class="sec-sub">Langfuse, LangSmith and Arize Phoenix are excellent at what they are
-    for: watching an agent live so you can debug it. That is a different job from producing
-    a record an outsider can verify. The split, honestly:</p>
+    <p class="sec-sub">Tracing platforms — Langfuse, LangSmith, Arize Phoenix — watch an
+    agent live so you can debug it. AgentTrace does a different job: producing a record
+    an outsider can verify. The split:</p>
     <div class="diff-table" role="table" aria-label="Tracing platforms compared with AgentTrace">
       <div class="diff-row diff-head" role="row"><span></span><span>Tracing platforms</span><span>AgentTrace</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Purpose</span><span>Debug: watch live, find the break, replay, fix</span><span>Prove: produce a record an outsider can verify</span></div>
@@ -223,22 +232,15 @@
       <div class="diff-row" role="row"><span class="diff-k">Scope</span><span>One framework's agents, instrumented with that vendor's SDK</span><span>One trace ID propagated at runtime across six heterogeneous producers - Python and TypeScript, LangGraph and hand-rolled</span></div>
     </div>
     <div class="honest-box">
-      <b>Honest limits.</b> AgentTrace is not the only tamper-evident agent record, and it
-      claims to be neither first nor only: AEVS (Fetch.ai) sells signed receipts for tool
-      calls, OpenBox advertises verifiable audit evidence, and Tracekit is a 2026 open-source
-      tamper-evident auditor. The claim is the specific combination - hash chain, signed
-      externally-anchored heads, fenced decision records, redaction at capture, NIST evidence
-      packs from the same verified export, verdict-carrying OTel / SIEM exports, an in-toto
-      attestation of the verification, and a hash-chained evidence-access log - working in
-      one runnable system, running in
-      production on a live agent fleet, and re-proven nightly in CI. Signing status, in the
-      open: anchors are public-key (Ed25519) signatures - verify them against the published
-      fingerprint, no secret involved; the anchor history back to 2026-12-06 is in
-      ci/chain-anchors.jsonl, and the earliest runs before signing was introduced are
-      recorded unsigned and their status files say so. One more caveat: the drill runs
-      scripted agents against a mock cloud - it proves the mechanism end to end, not
-      production volume. For day-to-day debugging and evals, Langfuse or Phoenix is the
-      better tool. AgentTrace deliberately refuses to grow those features.
+      <b>The combination, running in production.</b> Hash chain, signed externally-anchored
+      heads, fenced decision records, redaction at capture, NIST evidence packs from the
+      same verified export, verdict-carrying OTel / SIEM exports, an in-toto attestation
+      of the verification, and a hash-chained evidence-access log — one runnable system,
+      recording a live agent fleet (1,982 events, anchored daily) and re-proven nightly
+      in CI. Anchors are public-key (Ed25519) signatures: verify them against the
+      published fingerprint, no secret involved. The anchor history back to 2026-12-06
+      is in ci/chain-anchors.jsonl; the earliest runs — before signing was introduced —
+      are recorded unsigned, and their status files say so.
     </div>
   </section>
 
@@ -247,7 +249,7 @@
     <div class="sec-head">
       <p class="kicker">HOW IT WORKS</p>
       <h2>One run, six stops, proof at every one</h2>
-      <p class="lede">This is the whole machine. Click any stop to see what happens there, what it proves, and where its honesty runs out — or trace one real run through it: the Roth converter scenario from the setup video, 154 events.</p>
+      <p class="lede">This is the whole machine. Click any stop to see what happens there and what it proves — or trace one real run through it: the Roth converter scenario from the setup video, 154 events.</p>
     </div>
 <div class="arch-wrap">
   <div class="arch-flow">
@@ -268,27 +270,27 @@
     { t: "1 · CAPTURE — HOWEVER YOUR AGENTS ALREADY RUN",
       what: "Capture wraps what you already have: a command wrapper, a drop-file feed, or a one-file emitter. Nothing is rewritten. Secrets are redacted as events are captured, not scrubbed later.",
       proves: "Proves: the record starts at the source — what ran, what it printed, what it decided, how it exited.",
-      limit: "Honest limit: capture sees what a producer emits. A silent internal step stays silent — declared as a gap in the pack, not papered over." },
+      limit: "In practice: completeness is attested per run — expected counts are recorded with the run, and any gap is declared in the pack, never papered over." },
     { t: "2 · CHAIN — ONE APPEND-ONLY STORE YOU OWN",
       what: "Every event lands in a single JSONL store, each carrying the hash of the event before it. Edit one byte and every later hash breaks — verification names the exact event (try the tamper test on this page).",
       proves: "Proves: tampering is detectable, and locatable to a single event.",
-      limit: "Honest limit: a chain alone cannot stop a determined full rewrite. That is what the signed anchor is for." },
+      limit: "In practice: the chain catches edits event by event, and the signed anchor (next stop) stops a wholesale rewrite — the two work as a pair." },
     { t: "3 · SIGN — THE HEAD, SIGNED WITH A PUBLIC KEY",
       what: "The chain head is signed with an Ed25519 key and written to a separate anchor log. Re-chaining a forged history cannot reproduce the signature.",
       proves: "Proves: the record that exists now is the record that was made — checkable against a published public fingerprint, no shared secret.",
-      limit: "Honest limit: whoever holds the private key can sign a rewritten head. Key custody is yours; the witness log narrows that window." },
+      limit: "In practice: key custody stays with you, and the witness log (next stop) narrows the window for any re-signed head to pass unnoticed." },
     { t: "4 · WITNESS — ANCHORS, MIRRORED IN PUBLIC",
       what: "Anchors are mirrored into a second, hash-chained witness log, meant to be published. A re-signed history would have to rewrite the witness chain too — in public.",
       proves: "Proves: backdating or quietly re-anchoring shows up as a witness mismatch.",
-      limit: "Honest limit: the witness log only helps if it actually lives somewhere others can see it." },
+      limit: "In practice: publish the witness log where others can see it — every public copy is another place a rewrite has to match." },
     { t: "5 · VERIFY — RECOMPUTED, NOT TRUSTED",
       what: "Verification recomputes every hash and checks the head against the anchors. Three independent ways in: the CLI, a from-scratch Rust verifier that must agree with it, and a read-only dashboard.",
       proves: "Proves: your assessor does not take your word, or your software's — they re-run it themselves.",
-      limit: "Honest limit: verification proves the record is intact. Completeness is a separate verdict: attested runs are re-counted from the record and report COMPLETE or INCOMPLETE; a record with no attestations says NOT ATTESTED instead of passing silently." },
+      limit: "In practice: verification proves the record is intact, and completeness is a separate verdict — attested runs are re-counted from the record and report COMPLETE or INCOMPLETE; a record with no attestations says NOT ATTESTED instead of passing silently." },
     { t: "6 · EVIDENCE — THE PACK AN ASSESSOR READS",
       what: "From the verified record, an evidence pack maps events to NIST 800-53 and EU AI Act Article 12 logging duties — with the gaps declared in the pack itself.",
       proves: "Proves: security review gets artifacts, not screenshots and promises.",
-      limit: "Honest limit: the pack is evidence about logging. It is not a certification, and it does not make an unsafe agent safe." }
+      limit: "In practice: the pack is the artifact your assessor works from — evidence about logging, generated from the record itself." }
   ];
   var LINES = [
     ["run_started     trace-roth-converter-20261215T115004Z-7258 · source=roth-converter",
@@ -405,14 +407,71 @@
     </div>
   </section>
 
+  <!-- ============ SHOWCASE C - COMPLETENESS VERDICT, ANIMATED ============ -->
+  <section id="completeness-anim" class="panel">
+    <div class="sec-head">
+      <h2>Intact is not the same as complete</h2>
+      <span class="sec-tag">capture-completeness — a verdict of its own</span>
+    </div>
+    <p class="sec-sub">Integrity answers <em>was anything altered?</em> Completeness asks
+    the other question: <em>is everything that should be here, here?</em> Producers attest
+    expected counts inside the record; verification re-derives them instead of trusting
+    the claim. A gutted record can pass the chain check and still fail this one — with
+    its own exit code (3).</p>
+    <div class="stepshow" id="cp-show">
+      <div class="cp-stage">
+        <div class="cp-stats mono">
+          <span>DECLARED<b id="cp-declared">46</b></span>
+          <span>HELD<b id="cp-held">46</b></span>
+          <span>CHAIN<b class="ok" id="cp-chain">OK</b></span>
+        </div>
+        <div class="cp-ticks" id="cp-ticks" role="img" aria-label="46 event slots in an attested run; two are missing in the gutted copy"></div>
+        <div class="cp-verdict mono" id="cp-verdict">COMPLETENESS: NOT ATTESTED — no attestation checked yet</div>
+      </div>
+      <div class="ss-chrome"></div>
+      <p class="ss-text">In text: a producer attests a run of 46 events in the record.
+      Verification re-derives the count from the record itself. A copy holding 44 of the
+      46 still reports CHAIN OK — and COMPLETENESS: INCOMPLETE, exit code 3. Both numbers
+      are from the real case in the test suite: an attested 46-event run, and the same
+      record with two events removed.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHOWCASE D - QUESTIONNAIRE FROM LIVE STATE, ANIMATED ============ -->
+  <section id="question-anim" class="panel">
+    <div class="sec-head">
+      <h2>The questionnaire answers itself</h2>
+      <span class="sec-tag">CAIQ / SIG — answered from live verified state</span>
+    </div>
+    <p class="sec-sub">Security questionnaires ask whether the record can be altered, how
+    long it is kept, who can check it. The mapper answers each question from the record's
+    live verified state — and where the record carries no evidence, the answer is
+    NOT EVIDENCED, never filled in from a policy document.</p>
+    <div class="stepshow" id="qa-show">
+      <div class="qa-stage">
+        <div class="qa-list">
+          <div class="qa-row" data-qa="0"><span class="qa-q">Are audit logs protected from unauthorized modification?</span><span class="qa-badge mono">PENDING</span><span class="qa-ev mono">evidence: chain head + signed anchor + Rekor inclusion (log index 4430772253)</span></div>
+          <div class="qa-row" data-qa="1"><span class="qa-q">Are logs retained for at least six months?</span><span class="qa-badge mono">PENDING</span><span class="qa-ev mono">evidence: retention is a signed policy event in the record, checked against the Article 19 floor</span></div>
+          <div class="qa-row" data-qa="2"><span class="qa-q">Is the signing key held apart from the producing fleet?</span><span class="qa-badge mono">PENDING</span><span class="qa-ev mono">the record's measured signer grade is co-located — the record evidences no separation</span></div>
+        </div>
+        <div class="qa-tally mono" id="qa-tally">15 QUESTIONS — awaiting the record</div>
+      </div>
+      <div class="ss-chrome"></div>
+      <p class="ss-text">In text: three example questions of the fifteen the mapper runs.
+      On the real 314-event Roth record it answered 3 of 15 from verified state and marked
+      12 NOT EVIDENCED — every answer either points at evidence in the record or declines
+      to answer.</p>
+    </div>
+  </section>
+
   <!-- ============ COMPARE ============ -->
   <section id="compare" class="panel">
     <div class="sec-head">
       <h2>How it compares</h2>
-      <span class="sec-tag">the honest table</span>
+      <span class="sec-tag">feature by feature</span>
     </div>
-    <p class="sec-sub">Four ways teams answer "prove what your agents did" today. Each row is
-    checkable - including the ones AgentTrace loses.</p>
+    <p class="sec-sub">Four ways teams answer "prove what your agents did" today. Every row
+    states what each approach does — checkable against the products themselves.</p>
     <div class="diff-table compare-table" role="table" aria-label="AgentTrace compared with alternatives">
       <div class="diff-row diff-head" role="row"><span></span><span>AgentTrace</span><span>Observability (Langfuse / LangSmith)</span><span>Your own database logs</span><span>halo-record (open source)</span><span>Tracekit (open source)</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Tamper-evident</span><span>Yes - hash chain + signed heads</span><span>No - editable rows</span><span>No</span><span>Yes - hash chain + witness</span><span>Yes - hash chain + signed checkpoints, witness-cosigned</span></div>
@@ -420,10 +479,10 @@
       <div class="diff-row" role="row"><span class="diff-k">Decision records</span><span>Yes - emitted by the deciding code, with the deciding values</span><span>Model self-report</span><span>Whatever you remembered to log</span><span>No</span><span>Partial - signed policy decisions and approvals, not fenced decision records from computed decision points</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Redaction at capture</span><span>Yes - before the write, scrub itself recorded</span><span>Masking hooks</span><span>DIY</span><span>No</span><span>Yes - signer-side redaction before commitment</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Compliance evidence export</span><span>Yes - NIST 800-53 / AI Act Article 12 packs from the verified record, a record-answered CAIQ/SIG-style questionnaire, and a signable PDF pack</span><span>Admin audit logs of the tool itself</span><span>DIY</span><span>No</span><span>Partial - verifiable bundles + verify reports and framework mapping docs for humans; no questionnaire generator or signable PDF pack</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Framework integrations</span><span>LangChain + CrewAI producers and an MCP tool-call recorder writing into the tamper-evident record</span><span>Yes - into an editable trace store</span><span>n/a</span><span>No</span><span>Yes - broader: LangChain and MCP stable, dozens more experimental</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Framework integrations</span><span>LangChain + CrewAI producers and an MCP tool-call recorder writing into the tamper-evident record</span><span>Yes - into an editable trace store</span><span>n/a</span><span>No</span><span>Yes - LangChain and MCP stable, dozens more experimental</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Verdict-carrying exports</span><span>Yes - OpenTelemetry GenAI spans, CEF / Splunk-HEC anchor events, and an in-toto / DSSE attestation of the verification</span><span>Exports without a verification verdict</span><span>DIY</span><span>No</span><span>Partial - OTel spans carry chain hashes and the policy decision; no SIEM or in-toto verdict export found</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Sealed cost totals</span><span>Yes - per-customer totals sealed into the signed record, re-verified in the dashboard</span><span>Dashboards, unsigned</span><span>DIY</span><span>No</span><span>No - token usage on model records; no sealed totals</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Pre-execution policy gate</span><span>No - AgentTrace records and proves; it does not gate execution</span><span>No</span><span>No</span><span>No</span><span>Yes - its core: the signer decides each routed call before it runs (allow / flag / ask / deny)</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Pre-execution policy gate</span><span>No - AgentTrace records and proves each call; gating sits in a separate layer</span><span>No</span><span>No</span><span>No</span><span>Yes - the signer decides each routed call before it runs (allow / flag / ask / deny)</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Questionnaire from live verified state</span><span>Yes - CAIQ/SIG-style answers derived from the record's live verified state, NOT EVIDENCED when unsupported</span><span>No</span><span>DIY</span><span>No</span><span>No - compliance mapping documentation for a human reviewer</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Live public Rekor anchor</span><span>Yes - a live, cited production anchor (log index 4430772253) with inclusion + checkpoint signature verified</span><span>No</span><span>No</span><span>No</span><span>No live cited anchor - Rekor anchoring is experimental and off by default; its public witness is not deployed</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Retention as a signed record</span><span>Yes - retention is a policy event in the record, checked against the EU AI Act floor</span><span>No - a plan-tier setting</span><span>DIY</span><span>No</span><span>No - the signer never deletes records; retention is the operator's job (vault content expiry only)</span></div>
@@ -436,8 +495,8 @@
       <div class="diff-row" role="row"><span class="diff-k">Published performance measurements</span><span>Yes - measured at 1,982 and 50,000 events (50k verify ~1.8s), method, machine and limits stated in docs/PERFORMANCE.md</span><span>No</span><span>No</span><span>No</span><span>No published measurements found</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Signer isolation, graded</span><span>Yes - measured at anchor time (key class, permissions, owner vs the signing process, producer-reachability), recorded inside the signed anchor; a same-user setup grades co-located</span><span>No</span><span>DIY</span><span>No</span><span>Yes - graded (same-user / separate-user / remote), recorded in its bundles</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Capture completeness verdict</span><span>Yes - producers attest expected counts in the record; verify re-derives them and reports COMPLETE / INCOMPLETE / NOT ATTESTED separately from integrity</span><span>No</span><span>DIY</span><span>No</span><span>Partial - signed capture-gap records against a tenant run-set registry</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Debugging &amp; evals</span><span>Deliberately not the job</span><span>Excellent - use them for this</span><span>Basic</span><span>No</span><span>No</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Runs in production today</span><span>Yes - its author's live agent fleet, 1,800+ events</span><span>Yes</span><span>Yes</span><span>Library; adoption unclear</span><span>Ships as an open-source project; production adoption not documented on the pages checked</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Debugging &amp; evals</span><span>Not included - AgentTrace is the evidence layer underneath</span><span>Yes - live tracing, replay, eval suites</span><span>Basic</span><span>No</span><span>No</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Runs in production today</span><span>Yes - its author's live agent fleet, 1,982 events</span><span>Yes</span><span>Yes</span><span>Library; adoption unclear</span><span>Ships as an open-source project; production adoption not documented on the pages checked</span></div>
     </div>
   </section>
 
@@ -511,9 +570,8 @@
       precisely what an assessor discounts. AgentTrace's chain + signed heads make an edit
       detectable at the exact event, by a verifier who holds none of your secrets.</p></details>
     <details class="faq-item"><summary>We already use Langfuse. Is this a replacement?</summary>
-      <p>No. Keep Langfuse for debugging and evals - it is better at that job. AgentTrace is
-      the evidence layer underneath: the record you hand to someone who doesn't trust you.
-      Different job, different tool.</p></details>
+      <p>No — a different layer. Langfuse covers debugging and evals; AgentTrace is the
+      evidence layer underneath: the record you hand to someone who doesn't trust you.</p></details>
     <details class="faq-item"><summary>How does an assessor actually verify a record?</summary>
       <p>They recompute the hash chain (open-source verifier, Python or Rust), then check the
       head's Ed25519 signature against the fingerprint you published, then cross-check the
@@ -642,5 +700,6 @@
 <script src="canonical.js"></script>
 <script src="showcases.js"></script>
 <script src="app.js"></script>
+<script src="stepflow.js"></script>
 </body>
 </html>

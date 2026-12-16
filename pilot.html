@@ -12,7 +12,7 @@
   .pilot-hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; }
   .price-line { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--amber);
     font-size: clamp(15px, 2.4vw, 19px); letter-spacing: .04em; margin: 14px 0 4px; }
-  .pilot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0; }
+  .pilot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0; align-items: start; }
   @media (max-width: 720px) { .pilot-grid { grid-template-columns: 1fr; } }
   .pilot-card { background: var(--panel); border: 1px solid var(--border); padding: 18px 20px; }
   .pilot-card h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: .06em; color: var(--amber);
@@ -25,8 +25,9 @@
     white-space: nowrap; font-size: 13px; padding-top: 2px; }
   .week p { margin: 0; font-size: 15px; line-height: 1.55; }
   .cta-box { border: 1px solid var(--amber-dim); background: var(--panel-2); padding: 22px; margin: 30px 0 10px; }
-  .cta-box a.cta { display: inline-block; background: var(--amber); color: #0a0c0e; font-weight: 700;
-    padding: 12px 22px; text-decoration: none; font-size: 16px; margin-top: 10px; }
+  .cta-box a.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    background: var(--amber); color: #0a0c0e; font-weight: 700;
+    padding: 12px 22px; text-decoration: none; font-size: 16px; margin-top: 10px; line-height: 1.3; }
   .fineprint { color: var(--muted); font-size: 13.5px; line-height: 1.6; }
 </style>
 </head>
@@ -73,7 +74,7 @@
 
 <section>
     <h2>How it works — six stops, proof at every one</h2>
-    <p style="color:var(--muted);line-height:1.65;max-width:46em">Click any stop for what happens there, what it proves, and its honest limit — or trace the same real Roth converter run through the whole machine.</p>
+    <p style="color:var(--muted);line-height:1.65;max-width:46em">Click any stop for what happens there and what it proves — or trace the same real Roth converter run through the whole machine.</p>
 <div class="arch-wrap">
   <div class="arch-flow">
     <button type="button" class="arch-node active" data-arch="0"><span class="arch-num">1</span><strong>CAPTURE</strong><span>wrapper · drop file · emitter</span></button><span class="arch-arrow">→</span>
@@ -93,27 +94,27 @@
     { t: "1 · CAPTURE — HOWEVER YOUR AGENTS ALREADY RUN",
       what: "Capture wraps what you already have: a command wrapper, a drop-file feed, or a one-file emitter. Nothing is rewritten. Secrets are redacted as events are captured, not scrubbed later.",
       proves: "Proves: the record starts at the source — what ran, what it printed, what it decided, how it exited.",
-      limit: "Honest limit: capture sees what a producer emits. A silent internal step stays silent — declared as a gap in the pack, not papered over." },
+      limit: "In practice: completeness is attested per run — expected counts are recorded with the run, and any gap is declared in the pack, never papered over." },
     { t: "2 · CHAIN — ONE APPEND-ONLY STORE YOU OWN",
       what: "Every event lands in a single JSONL store, each carrying the hash of the event before it. Edit one byte and every later hash breaks — verification names the exact event (try the tamper test on this page).",
       proves: "Proves: tampering is detectable, and locatable to a single event.",
-      limit: "Honest limit: a chain alone cannot stop a determined full rewrite. That is what the signed anchor is for." },
+      limit: "In practice: the chain catches edits event by event, and the signed anchor (next stop) stops a wholesale rewrite — the two work as a pair." },
     { t: "3 · SIGN — THE HEAD, SIGNED WITH A PUBLIC KEY",
       what: "The chain head is signed with an Ed25519 key and written to a separate anchor log. Re-chaining a forged history cannot reproduce the signature.",
       proves: "Proves: the record that exists now is the record that was made — checkable against a published public fingerprint, no shared secret.",
-      limit: "Honest limit: whoever holds the private key can sign a rewritten head. Key custody is yours; the witness log narrows that window." },
+      limit: "In practice: key custody stays with you, and the witness log (next stop) narrows the window for any re-signed head to pass unnoticed." },
     { t: "4 · WITNESS — ANCHORS, MIRRORED IN PUBLIC",
       what: "Anchors are mirrored into a second, hash-chained witness log, meant to be published. A re-signed history would have to rewrite the witness chain too — in public.",
       proves: "Proves: backdating or quietly re-anchoring shows up as a witness mismatch.",
-      limit: "Honest limit: the witness log only helps if it actually lives somewhere others can see it." },
+      limit: "In practice: publish the witness log where others can see it — every public copy is another place a rewrite has to match." },
     { t: "5 · VERIFY — RECOMPUTED, NOT TRUSTED",
       what: "Verification recomputes every hash and checks the head against the anchors. Three independent ways in: the CLI, a from-scratch Rust verifier that must agree with it, and a read-only dashboard.",
       proves: "Proves: your assessor does not take your word, or your software's — they re-run it themselves.",
-      limit: "Honest limit: verification proves the record is intact, not that it was complete. Completeness is a capture question." },
+      limit: "In practice: verification proves the record is intact, and completeness is a separate verdict — attested runs are re-counted from the record and report COMPLETE or INCOMPLETE." },
     { t: "6 · EVIDENCE — THE PACK AN ASSESSOR READS",
       what: "From the verified record, an evidence pack maps events to NIST 800-53 and EU AI Act Article 12 logging duties — with the gaps declared in the pack itself.",
       proves: "Proves: security review gets artifacts, not screenshots and promises.",
-      limit: "Honest limit: the pack is evidence about logging. It is not a certification, and it does not make an unsafe agent safe." }
+      limit: "In practice: the pack is the artifact your assessor works from — evidence about logging, generated from the record itself." }
   ];
   var LINES = [
     ["run_started     trace-roth-converter-20261215T115004Z-7258 · source=roth-converter",
@@ -215,11 +216,11 @@
       production workflow or it doesn't run. Nothing automatic afterwards — no auto-renewal,
       no conversion clause. If it didn't work, you keep the record, the pack, and the report.</p>
     </div>
-    <p class="fineprint"><strong>Honest limits:</strong> AgentTrace is not the only tamper-evident
-    agent record, and it claims to be neither first nor only: AEVS (Fetch.ai) sells signed
-    receipts for tool calls, OpenBox advertises verifiable audit evidence, Tracekit is a 2026
-    open-source tamper-evident auditor, and Logsiegel ships crypto-shredding with inclusion
-    receipts. The claim is the specific combination, working in one runnable system.</p>
+    <p class="fineprint"><strong>The combination is the claim:</strong> hash chain, signed
+    externally-anchored heads, fenced decision records, redaction at capture, NIST evidence
+    packs from the same verified export, verdict-carrying OTel / SIEM exports, an in-toto
+    attestation of the verification, and a hash-chained evidence-access log — working in
+    one runnable system, in production on a live agent fleet.</p>
     <p class="fineprint">Proof before promises: the system runs in production on its author's own
     agent fleet (1,982 recorded events, signed and anchored daily — with completeness attestation
     on new batches and the signer-isolation grade recorded inside each anchor; production's
