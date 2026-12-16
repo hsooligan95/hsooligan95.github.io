@@ -49,9 +49,9 @@
         <a class="btn-ghost btn-link" href="pilot.html">The $2,500 pilot</a>
       </div>
       <div class="proof-strip mono">
-        <span><b>1,828</b> events on the production fleet</span>
+        <span><b>1,982</b> events in the production swarm record</span>
         <span><b>signed + anchored</b> daily, public-key (Ed25519)</span>
-        <span><b>502</b> tests, nightly public CI drill</span>
+        <span><b>830</b> tests, nightly public CI drill</span>
         <span><b>MIT</b> open source</span>
       </div>
     </div>
@@ -337,7 +337,9 @@
       <div class="diff-row" role="row"><span class="diff-k">SIEM / in-toto exports</span><span>Yes - CEF / Splunk-HEC anchor events carrying live verdicts, and an in-toto / DSSE attestation of the verification</span><span>No</span><span>DIY</span><span>No</span><span>No - not found on its opened pages</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure (crypto-shredding)</span><span>Yes - per-subject keys destroyed; chain still verifies</span><span>Delete the row and trust the vendor</span><span>DIY</span><span>No</span><span>Yes - per-run vault key destruction, with a signed erasure record</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure verification report</span><span>Yes - a standalone report re-proving each completed erasure (key absent by fingerprint, envelopes undecryptable, counts matching)</span><span>No</span><span>No</span><span>No</span><span>No - the signed erasure record is the evidence; no standalone verification report</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Published format spec + conformance kit</span><span>Yes - canonical spec written from the code, 16 conformance vectors derived from a real record (golden + tampered), runnable via <i>agenttrace conformance</i></span><span>No</span><span>No</span><span>No</span><span>Yes - published spec + test vectors + conformance kit</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Published format spec + conformance kit</span><span>Yes - canonical spec written from the code, 16 conformance vectors derived from a real record (golden + tampered), runnable via <i>agenttrace conformance</i>; plus 26 interop vectors pinning its verdicts on Tracekit bundles and governance receipts (<i>agenttrace conformance --interop</i>)</span><span>No</span><span>No</span><span>No</span><span>Yes - published spec + test vectors + conformance kit</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Verifier fuzz battery</span><span>Yes - 305 adversarial test cases shipped with the code (malformed, truncated, type-confused, signature-edge inputs): a clean verdict or a plain-language error, never a traceback or a false VERIFIED</span><span>No</span><span>No</span><span>No</span><span>No published adversarial battery found</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Published performance measurements</span><span>Yes - measured at 1,982 and 50,000 events (50k verify ~1.8s), method, machine and limits stated in docs/PERFORMANCE.md</span><span>No</span><span>No</span><span>No</span><span>No published measurements found</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Signer isolation, graded</span><span>Yes - measured at anchor time (key class, permissions, owner vs the signing process, producer-reachability), recorded inside the signed anchor; a same-user setup grades co-located</span><span>No</span><span>DIY</span><span>No</span><span>Yes - graded (same-user / separate-user / remote), recorded in its bundles</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Capture completeness verdict</span><span>Yes - producers attest expected counts in the record; verify re-derives them and reports COMPLETE / INCOMPLETE / NOT ATTESTED separately from integrity</span><span>No</span><span>DIY</span><span>No</span><span>Partial - signed capture-gap records against a tenant run-set registry</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Debugging &amp; evals</span><span>Deliberately not the job</span><span>Excellent - use them for this</span><span>Basic</span><span>No</span><span>No</span></div>

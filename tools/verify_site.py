@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     check("FAQ present with four items",
           page.locator("#faq .faq-item").count() == 4)
     check("proof strip carries the fleet numbers",
-          "1,828" in page.locator(".proof-strip").inner_text())
+          "1,982" in page.locator(".proof-strip").inner_text())
 
     # ---------- providers strip ----------
     check("providers strip shows 4 provider chips",
