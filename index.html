@@ -21,6 +21,8 @@
     </div>
     <nav class="topnav">
       <a href="#problem">Problem</a>
+      <a href="#why-now">Why now</a>
+      <a href="#features">Features</a>
       <a href="#tamper">Live demo</a>
       <a href="#different">Why AgentTrace</a>
       <a href="#compare">Compare</a>
@@ -49,9 +51,11 @@
         <a class="btn-ghost btn-link" href="pilot.html">The $2,500 pilot</a>
       </div>
       <div class="proof-strip mono">
-        <span><b>1,982</b> events in the production swarm record</span>
-        <span><b>signed + anchored</b> daily, public-key (Ed25519)</span>
-        <span><b>830</b> tests, nightly public CI drill</span>
+        <span><b data-count="830">830</b> tests passing</span>
+        <span><b data-count="1982">1,982</b> production events, anchored daily</span>
+        <span>Rekor log index <b>4430772253</b> — public, verifiable</span>
+        <span><b>50,000</b> events verify in ~1.8s (measured)</span>
+        <span><b>0</b> false VERIFIEDs in ~370 fuzz probes</span>
         <span><b>MIT</b> open source</span>
       </div>
     </div>
@@ -112,6 +116,38 @@
     </div>
   </section>
 
+
+  <!-- ============ WHY NOW ============ -->
+  <section id="why-now" class="panel">
+    <div class="sec-head">
+      <h2>Why now</h2>
+      <span class="sec-tag">the deadlines are dated — and buyers are not waiting for them</span>
+    </div>
+    <p class="sec-sub">Read the duties honestly: the law requires <em>logs and
+    retention</em> — not tamper-evidence. Tamper-evidence is what makes those logs worth
+    believing to someone who doesn't have to trust you.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <h3>EU AI Act — Regulation (EU) 2026/1744</h3>
+        <p>High-risk duties apply from <b>2 December 2027</b> (Annex III) and
+        <b>2 August 2028</b> (Annex I): automatic event logging (Article 12), logs kept at
+        least six months (Article 19). A chain started the week before the deadline has
+        no history in it.</p>
+      </div>
+      <div class="problem-card">
+        <h3>NIST SP 800-53 AU-9</h3>
+        <p>Audit information must be protected from unauthorized modification — not just
+        collected. A database you control does not answer AU-9. A hash chain with
+        externally anchored, public-key-signed heads does.</p>
+      </div>
+      <div class="problem-card">
+        <h3>Collection is not proof</h3>
+        <p>AWS Assurance and its peers collect evidence about your environment. They do
+        not make the run record itself tamper-evident — and collected evidence inherits
+        the weakness of an editable record underneath it.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ THE DRILL - SCROLL JOURNEY ============ -->
   <section id="journey" class="journey-sec">
@@ -311,6 +347,64 @@
 </script>
   </section>
 
+  <!-- ============ SHOWCASE A - HASH-CHAIN VERIFICATION, ANIMATED ============ -->
+  <section id="chain-anim" class="panel">
+    <div class="sec-head">
+      <h2>Watch a chain verify — then break</h2>
+      <span class="sec-tag">self-playing — the mechanism, in ten seconds</span>
+    </div>
+    <p class="sec-sub">Every event carries the previous event's hash; verification
+    recomputes each link in order. Six events verify clean — then one character in seq 43
+    flips, and verification fails at exactly seq 43: every later link was computed over
+    the tampered history. Restore the original and the chain re-verifies. Hands-on
+    version: the <a href="#tamper">tamper test</a>, the real algorithm in your browser.</p>
+    <div class="chain-anim" id="chain-anim-box">
+      <div class="ca-row" role="img" aria-label="Six hash-chained events, seq 41 to 46. When seq 43 is altered, verification fails at seq 43 and every later link breaks.">
+        <div class="ca-block"><span class="ca-seq mono">seq 41</span><span class="ca-data">run_started</span><span class="ca-hash mono">9f2c…a41b</span></div>
+        <span class="ca-link" aria-hidden="true"></span>
+        <div class="ca-block"><span class="ca-seq mono">seq 42</span><span class="ca-data">tool_call: search</span><span class="ca-hash mono">c771…08de</span></div>
+        <span class="ca-link" aria-hidden="true"></span>
+        <div class="ca-block" id="ca-victim"><span class="ca-seq mono">seq 43</span><span class="ca-data">transfer <b id="ca-amount">$120.00</b></span><span class="ca-hash mono">3bd0…f7a2</span></div>
+        <span class="ca-link" aria-hidden="true"></span>
+        <div class="ca-block"><span class="ca-seq mono">seq 44</span><span class="ca-data">decision: APPROVE</span><span class="ca-hash mono">81e4…5c09</span></div>
+        <span class="ca-link" aria-hidden="true"></span>
+        <div class="ca-block"><span class="ca-seq mono">seq 45</span><span class="ca-data">tool_call: email.send</span><span class="ca-hash mono">d208…bb63</span></div>
+        <span class="ca-link" aria-hidden="true"></span>
+        <div class="ca-block"><span class="ca-seq mono">seq 46</span><span class="ca-data">run_finished</span><span class="ca-hash mono">6a91…e2d7</span></div>
+      </div>
+      <div class="ca-status mono ok" id="ca-status">CHAIN VERIFIED ✓ — every hash recomputes clean</div>
+      <p class="ca-note">In text: the chain verifies end to end; altering one character in
+      seq 43 (here, $120.00 → $920.00) makes verification fail at seq 43, and no later event
+      can verify against the altered history. Restoring the original bytes restores a fully
+      verified chain.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHOWCASE B - ANCHOR / WITNESS FLOW, ANIMATED ============ -->
+  <section id="anchor-flow-sec" class="panel">
+    <div class="sec-head">
+      <h2>From run to public proof</h2>
+      <span class="sec-tag">the anchor flow — no account, no secret, no trust required</span>
+    </div>
+    <p class="sec-sub">A chain alone can be rewritten wholesale by whoever holds the store.
+    Anchoring closes that hole: the head is signed, the signature is witnessed in public,
+    and the witness is itself checkable.</p>
+    <div class="anchor-flow" id="anchor-flow-box">
+      <div class="af-row">
+        <div class="af-stage"><span class="af-num mono">1</span><strong>Record</strong><span>events land in the hash-chained store</span></div>
+        <span class="af-arrow" aria-hidden="true">→</span>
+        <div class="af-stage"><span class="af-num mono">2</span><strong>Signed anchor</strong><span>the chain head, signed with Ed25519</span></div>
+        <span class="af-arrow" aria-hidden="true">→</span>
+        <div class="af-stage"><span class="af-num mono">3</span><strong>Witness log</strong><span>the anchor mirrored into a public, hash-chained witness log</span></div>
+        <span class="af-arrow" aria-hidden="true">→</span>
+        <div class="af-stage"><span class="af-num mono">4</span><strong>Rekor transparency log</strong><span>the anchor published to Sigstore's public log</span><span class="af-badge mono" id="af-badge">inclusion verified ✓</span></div>
+        <span class="af-arrow" aria-hidden="true">→</span>
+        <div class="af-stage"><span class="af-num mono">5</span><strong>Assessor verifies</strong><span>recomputes the chain, checks the signature and the Rekor inclusion — no account, no secret, no call to us</span></div>
+      </div>
+      <div class="af-status mono" id="af-status">PROVEN IN PUBLIC — the production record's Rekor anchor is live at log index 4430772253</div>
+    </div>
+  </section>
+
   <!-- ============ COMPARE ============ -->
   <section id="compare" class="panel">
     <div class="sec-head">
@@ -344,6 +438,52 @@
       <div class="diff-row" role="row"><span class="diff-k">Capture completeness verdict</span><span>Yes - producers attest expected counts in the record; verify re-derives them and reports COMPLETE / INCOMPLETE / NOT ATTESTED separately from integrity</span><span>No</span><span>DIY</span><span>No</span><span>Partial - signed capture-gap records against a tenant run-set registry</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Debugging &amp; evals</span><span>Deliberately not the job</span><span>Excellent - use them for this</span><span>Basic</span><span>No</span><span>No</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Runs in production today</span><span>Yes - its author's live agent fleet, 1,800+ events</span><span>Yes</span><span>Yes</span><span>Library; adoption unclear</span><span>Ships as an open-source project; production adoption not documented on the pages checked</span></div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES - CYCLES 3-6 ============ -->
+  <section id="features" class="panel">
+    <div class="sec-head">
+      <h2>Shipped, not roadmap</h2>
+      <span class="sec-tag">cycles 3–6 — in the code, under test</span>
+    </div>
+    <p class="sec-sub">Four build cycles on top of the record, grouped by job. Every item
+    below is shipped and covered by the 830-test suite.</p>
+
+    <h3 class="feat-group mono">PRODUCE — FEED THE RECORD</h3>
+    <div class="feat-rows">
+      <div class="feat-row"><span class="feat-name">MCP tool-call producer</span><p>Model Context Protocol tool calls written as first-class events in the hash chain, redacted at capture. The MCP spec has no native audit record — this writes one.</p><span class="feat-stat mono">cycle 3</span></div>
+      <div class="feat-row"><span class="feat-name">Capture-completeness verdicts</span><p>Producers attest expected counts in the record; verification re-derives them: <b>COMPLETE</b>, <b>INCOMPLETE</b>, or <b>NOT ATTESTED</b> — separate from integrity. INCOMPLETE is a first-class verdict with its own exit code (3): intact and honestly incomplete is a possible, reportable state.</p><span class="feat-stat mono">exit 3</span></div>
+    </div>
+    <figure class="feat-fig"><img src="verify-completeness.gif" alt="Terminal capture: verification reporting a chain that is intact but INCOMPLETE, with exit code 3" loading="lazy"><figcaption class="mono">Terminal capture — an intact chain reporting INCOMPLETE. Integrity and completeness are separate verdicts.</figcaption></figure>
+
+    <h3 class="feat-group mono">EXPORT — THE VERDICT TRAVELS WITH THE DATA</h3>
+    <div class="feat-rows">
+      <div class="feat-row"><span class="feat-name">OTel GenAI + SIEM exports</span><p>OpenTelemetry GenAI spans and CEF / Splunk-HEC anchor events, stamped with chain hashes and the live verification result. A failed anchor exports as FAILED — never OK.</p><span class="feat-stat mono">cycle 3</span></div>
+      <div class="feat-row"><span class="feat-name">in-toto / DSSE attestation</span><p>The verification itself, exported as a signed DSSE envelope — checkable by your tooling like a build attestation.</p><span class="feat-stat mono">cycle 3</span></div>
+      <div class="feat-row"><span class="feat-name">Evidence-access receipts</span><p>A hash-chained log of who generated which evidence artifact, when, from which store head. Verifiable offline, from the files alone.</p><span class="feat-stat mono">cycle 3</span></div>
+      <div class="feat-row"><span class="feat-name">Sealed per-customer cost totals</span><p>Cost totals sealed into the signed record and re-derived at verification — not a dashboard screenshot.</p><span class="feat-stat mono">sealed sample: $0.573135</span></div>
+    </div>
+
+    <h3 class="feat-group mono">ANSWER — WHAT THE ASSESSOR ASKS FOR</h3>
+    <div class="feat-rows">
+      <div class="feat-row"><span class="feat-name">CAIQ / SIG questionnaire mapper</span><p>Answers derived from the record's live verified state. Unsupported answers are marked NOT EVIDENCED — never filled in from a policy document.</p><span class="feat-stat mono">cycle 3</span></div>
+      <div class="feat-row"><span class="feat-name">Evidence PDF — signature block</span><p>The printable pack ends in an auditor signature block: the assessor signs the pack they verified, on the pack itself.</p><span class="feat-stat mono">cycle 3</span></div>
+      <div class="feat-row"><span class="feat-name">Retention configurator</span><p>Retention is a signed policy event in the record, checked against the EU AI Act Article 19 six-month floor. Shrinking an anchored value warns in the record — no silent edits.</p><span class="feat-stat mono">Art. 19 floor</span></div>
+      <div class="feat-row"><span class="feat-name">Erasure + redaction reports</span><p>Per-subject crypto-shredding, plus a standalone re-verification report: key gone, ciphertext undecryptable, counts matching — chain still verifies. The redaction report names any stored payload a known pattern still matches, by exact event.</p><span class="feat-stat mono">cycle 4</span></div>
+      <div class="feat-row"><span class="feat-name">Rekor checkpoint verification</span><p>Inclusion proof <em>and</em> the log's own signed tree head, both verified against Rekor's key. The witness chain checks out end to end.</p><span class="feat-stat mono">index 4430772253</span></div>
+    </div>
+
+    <h3 class="feat-group mono">VERIFY — ANYONE'S RECORD, INCLUDING OURS</h3>
+    <div class="feat-rows">
+      <div class="feat-row"><span class="feat-name">Interop verifiers</span><p><span class="mono">verify-receipt</span> checks governance receipts (agent-governance / Nobulex / Acta), <span class="mono">verify-bundle</span> checks Tracekit <span class="mono">.tkb</span> bundles, <span class="mono">verify-logsiegel-receipt</span> checks Logsiegel receipts — offline, against keys pinned in a local trust file.</p><span class="feat-stat mono">cycle 4</span></div>
+    </div>
+    <figure class="feat-fig"><img src="interop-verify.gif" alt="Terminal capture: AgentTrace verifying a Tracekit bundle and a governance receipt from the command line" loading="lazy"><figcaption class="mono">Terminal capture — interop verification of a Tracekit bundle and a governance receipt, offline, pinned trust file.</figcaption></figure>
+    <div class="feat-rows">
+      <div class="feat-row"><span class="feat-name">Format spec + conformance kit</span><p><span class="mono">docs/FORMAT.md</span>, written from the code, states the format's exact divergence from RFC 8785. Vectors derive from a real record; the interop kit pins verdicts on peer formats.</p><span class="feat-stat mono">16/16 · interop 26/26</span></div>
+      <div class="feat-row"><span class="feat-name">Signer-isolation grading</span><p>Measured at anchor time — key class, permissions, owner vs. signing process, producer reachability — and recorded inside the signed anchor. Production's grade, in the open: <b>co-located</b>. The key lives with the fleet it records; a separated setup would grade higher, and the record would say that instead.</p><span class="feat-stat mono">production: co-located</span></div>
+      <div class="feat-row"><span class="feat-name">Verifier fuzz battery</span><p>305 adversarial cases ship with the code: malformed, truncated, type-confused, signature-edge inputs on every verifier surface. Pre-fix probes (~370) found 12 root causes; all fixed. Since then: no false VERIFIED, no hang, no traceback.</p><span class="feat-stat mono">305 cases · 0 false VERIFIED</span></div>
+      <div class="feat-row"><span class="feat-name">Production dogfood — live</span><p>The production swarm runs this build: daily anchors carry completeness attestation and the signer-isolation grade. Every new batch lands attested; every anchor carries its measured grade.</p><span class="feat-stat mono">1,982 events</span></div>
     </div>
   </section>
 
@@ -500,6 +640,7 @@
 <script src="data/drill.js"></script>
 <script src="data/chain.js"></script>
 <script src="canonical.js"></script>
+<script src="showcases.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -54,6 +54,12 @@
     <p class="lede">Your prospect's security team asks: <em>"How are your agents' actions logged —
     and can those logs be altered?"</em> A database you control answers neither half.
     This pilot gives you the answer, on one real workflow, in four weeks.</p>
+    <p class="fineprint" style="max-width:46em"><strong>Why now:</strong> Regulation (EU) 2026/1744
+    sets the EU AI Act's high-risk logging duties to apply from 2 December 2027 (Annex III) and
+    2 August 2028 (Annex I) — including automatic logging and at least six months' log retention.
+    The Act requires logs and retention, not tamper-evidence; tamper-evidence is what makes those
+    logs believable to an assessor who doesn't trust you. A record started now has history in it
+    when the deadline lands.</p>
   </section>
 
   <section>
@@ -215,9 +221,12 @@
     open-source tamper-evident auditor, and Logsiegel ships crypto-shredding with inclusion
     receipts. The claim is the specific combination, working in one runnable system.</p>
     <p class="fineprint">Proof before promises: the system runs in production on its author's own
-    agent fleet (1,800+ recorded events, signed and anchored daily), re-proves itself in a
-    nightly public CI drill, and the tamper test on the <a href="index.html#tamper">overview page</a>
-    runs in your browser. Code: <a href="https://github.com/hsooligan95/agent-trace">github.com/hsooligan95/agent-trace</a>.</p>
+    agent fleet (1,982 recorded events, signed and anchored daily — with completeness attestation
+    on new batches and the signer-isolation grade recorded inside each anchor; production's
+    honest grade is co-located), its production anchor is live in Sigstore's public Rekor log
+    (index 4430772253), it re-proves itself in a nightly public CI drill, and the tamper test on
+    the <a href="index.html#tamper">overview page</a> runs in your browser.
+    Code: <a href="https://github.com/hsooligan95/agent-trace">github.com/hsooligan95/agent-trace</a>.</p>
   </section>
 
 </main>
