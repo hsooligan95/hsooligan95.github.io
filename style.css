@@ -440,8 +440,8 @@ a.btn-ghost.btn-link:hover { border-color: var(--amber); color: var(--amber); te
 .problem-card { background: var(--panel); border: 1px solid var(--border); padding: 18px 20px; }
 .problem-card h3 { margin: 0 0 8px; font-size: 16px; }
 .problem-card p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
-.compare-table .diff-row { grid-template-columns: 150px 1.15fr 1fr 1fr 1fr; }
-@media (max-width: 820px) { .compare-table .diff-row { grid-template-columns: 110px 1fr 1fr; } .compare-table .diff-row > span:nth-child(4), .compare-table .diff-row > span:nth-child(5) { display: none; } }
+.compare-table .diff-row { grid-template-columns: 150px 1.15fr 1fr 1fr 1fr 1fr; }
+@media (max-width: 820px) { .compare-table .diff-row { grid-template-columns: 110px 1fr 1fr; } .compare-table .diff-row > span:nth-child(4), .compare-table .diff-row > span:nth-child(5), .compare-table .diff-row > span:nth-child(6) { display: none; } }
 .compare-table .diff-row > span:nth-child(2) { color: var(--text); background: var(--panel); }
 .compare-table .diff-row > span:last-child { background: transparent; color: var(--muted); }
 .cta-band { display: flex; gap: 22px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--amber-dim); background: var(--panel-2); padding: 24px 26px; }
