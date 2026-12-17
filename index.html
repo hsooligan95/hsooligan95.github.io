@@ -51,7 +51,7 @@
         <a class="btn-ghost btn-link" href="pilot.html">The $2,500 pilot</a>
       </div>
       <div class="proof-strip mono">
-        <span><b data-count="830">830</b> tests passing</span>
+        <span><b data-count="833">833</b> tests passing</span>
         <span><b data-count="1982">1,982</b> production events, anchored daily</span>
         <span>Rekor log index <b>4430772253</b> — public, verifiable</span>
         <span><b>50,000</b> events verify in ~1.8s (measured)</span>
@@ -507,7 +507,7 @@
       <span class="sec-tag">cycles 3–6 — in the code, under test</span>
     </div>
     <p class="sec-sub">Four build cycles on top of the record, grouped by job. Every item
-    below is shipped and covered by the 830-test suite.</p>
+    below is shipped and covered by the 833-test suite.</p>
 
     <h3 class="feat-group mono">PRODUCE — FEED THE RECORD</h3>
     <div class="feat-rows">
@@ -540,6 +540,7 @@
     <figure class="feat-fig"><img src="interop-verify.gif" alt="Terminal capture: AgentTrace verifying a Tracekit bundle and a governance receipt from the command line" loading="lazy"><figcaption class="mono">Terminal capture — interop verification of a Tracekit bundle and a governance receipt, offline, pinned trust file.</figcaption></figure>
     <div class="feat-rows">
       <div class="feat-row"><span class="feat-name">Format spec + conformance kit</span><p><span class="mono">docs/FORMAT.md</span>, written from the code, states the format's exact divergence from RFC 8785. Vectors derive from a real record; the interop kit pins verdicts on peer formats.</p><span class="feat-stat mono">16/16 · interop 26/26</span></div>
+      <div class="feat-row"><span class="feat-name">Independent second implementation</span><p>A clean-room TypeScript verifier written from <span class="mono">docs/FORMAT.md</span> and the kit alone — no reference code read — passes every vector; its 26 spec findings are answered in the spec's errata section, and <span class="mono">docs/IMPLEMENTING.md</span> walks the next implementer through it.</p><span class="feat-stat mono">16/16 · 26 errata</span></div>
       <div class="feat-row"><span class="feat-name">Signer-isolation grading</span><p>Measured at anchor time — key class, permissions, owner vs. signing process, producer reachability — and recorded inside the signed anchor. Production's grade, in the open: <b>co-located</b>. The key lives with the fleet it records; a separated setup would grade higher, and the record would say that instead.</p><span class="feat-stat mono">production: co-located</span></div>
       <div class="feat-row"><span class="feat-name">Verifier fuzz battery</span><p>305 adversarial cases ship with the code: malformed, truncated, type-confused, signature-edge inputs on every verifier surface. Pre-fix probes (~370) found 12 root causes; all fixed. Since then: no false VERIFIED, no hang, no traceback.</p><span class="feat-stat mono">305 cases · 0 false VERIFIED</span></div>
       <div class="feat-row"><span class="feat-name">Production dogfood — live</span><p>The production swarm runs this build: daily anchors carry completeness attestation and the signer-isolation grade. Every new batch lands attested; every anchor carries its measured grade.</p><span class="feat-stat mono">1,982 events</span></div>
