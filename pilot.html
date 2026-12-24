@@ -221,8 +221,14 @@
     packs from the same verified export, verdict-carrying OTel / SIEM exports, an in-toto
     attestation of the verification, and a hash-chained evidence-access log — working in
     one runnable system, in production on a live agent fleet.</p>
+    <p class="fineprint"><strong>See the evidence, gaps included:</strong> the
+    <a href="https://github.com/hsooligan95/agent-trace/blob/main/docs/AU9_EVIDENCE_PACK.md">AU-9 evidence pack</a>
+    from the author's own swarm store records AU-2 coverage at 3 PASS / 3 FAIL (FAIL: policy decisions,
+    identity use, configuration changes) and an AU-5 fail-closed check at PASS. It is evidence only —
+    not a certification, not a compliance claim, and not a conformity representation of any kind. Its
+    customer-supplied items are not yet in evidence; they close during a pilot engagement.</p>
     <p class="fineprint">Proof before promises: the system runs in production on its author's own
-    agent fleet (1,982 recorded events, signed and anchored daily — with completeness attestation
+    agent fleet (4,470 recorded events as of December 23, 2026, signed and anchored daily — with completeness attestation
     on new batches and the signer-isolation grade recorded inside each anchor; production's
     honest grade is co-located), its production anchor is live in Sigstore's public Rekor log
     (index 4430772253), it re-proves itself in a nightly public CI drill, and the tamper test on

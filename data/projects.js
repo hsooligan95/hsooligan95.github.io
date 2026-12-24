@@ -184,7 +184,7 @@ window.PROJECTS = [
     "provider": "Provider-agnostic",
     "stack": "Python - Rust verifier - stdlib dashboard",
     "tests": "1045 tests",
-    "result": "The drill replayed below: 117 events, six producers, one trace ID, chain verified end-to-end. A one-character tamper names its exact seq. In production on the fleet that built it: the live swarm store passed 1,800 events across 30+ traces, signed and anchored daily - every Codex run and every Hermes dispatch lands in the same record. Setup is a plain-language wizard (`agenttrace setup`) with a narrated demo - anyone can install and configure it.",
+    "result": "The drill replayed below: 117 events, six producers, one trace ID, chain verified end-to-end. A one-character tamper names its exact seq. In production on the fleet that built it: the live swarm store held 4,470 events on December 23, 2026, signed and anchored daily - every Codex run and every Hermes dispatch lands in the same record. Setup is a plain-language wizard (`agenttrace setup`) with a narrated demo - anyone can install and configure it.",
     "url": "https://github.com/hsooligan95/agent-trace"
   },
   {
