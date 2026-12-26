@@ -175,7 +175,7 @@
     var MESSAGES = [
       "1 / 5 — the run's events land in the hash-chained store",
       "2 / 5 — the chain head is signed (Ed25519)",
-      "3 / 5 — the anchor is mirrored into the public witness log",
+      "3 / 5 — the anchor is mirrored into the witness log you publish",
       "4 / 5 — the anchor is published to Rekor; its inclusion proof checks out",
       "PROVEN IN PUBLIC — the production record's Rekor anchor is live at log index 4430772253"
     ];
@@ -185,7 +185,7 @@
       "The chain head — one hash summarizing the whole record — is signed with an Ed25519 key. The signature travels; the secret never does.",
       "The signed anchor is mirrored into a second, hash-chained witness log, meant to be published. A re-signed history would have to rewrite the witness chain too — in public.",
       "The anchor is published to Sigstore's Rekor transparency log. Inclusion is a proof anyone can check — the production record's anchor is live at log index 4430772253.",
-      "An assessor recomputes the chain, checks the signature against the published fingerprint, and checks the Rekor inclusion — no account, no secret, no call to us."
+      "An assessor recomputes the chain, checks that your key id made the signature, and checks the Rekor inclusion — no account, no secret, no call to us."
     ];
     function applyStage(i) {
       stages.forEach(function (s, j) {

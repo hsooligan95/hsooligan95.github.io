@@ -51,7 +51,7 @@
         <a class="btn-ghost btn-link" href="pilot.html">The $2,500 pilot</a>
       </div>
       <div class="proof-strip mono">
-        <span><b data-count="1045">1045</b> tests passing</span>
+        <span><b data-count="1112">1112</b> tests passing</span>
         <span><b data-count="4470">4,470</b> production events (Dec 23, 2026), anchored daily</span>
         <span>Rekor log index <b>4430772253</b> — public, verifiable</span>
         <span><b>50,000</b> events verify in ~1.8s (measured)</span>
@@ -238,7 +238,7 @@
     <div class="diff-table" role="table" aria-label="Tracing platforms compared with AgentTrace">
       <div class="diff-row diff-head" role="row"><span></span><span>Tracing platforms</span><span>AgentTrace</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Purpose</span><span>Debug: watch live, find the break, replay, fix</span><span>Prove: produce a record an outsider can verify</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Record integrity</span><span>Normal database rows - editable by anyone with access</span><span>Append-only hash chain; chain heads signed with a public key (Ed25519) into an external anchor log, with anchor digests in a public witness log</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Record integrity</span><span>Normal database rows - editable by anyone with access</span><span>Append-only hash chain; chain heads signed with a public key (Ed25519) into an external anchor log, with anchor digests in a witness log built to be published and one production anchor in the public Rekor log</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Who can verify</span><span>You - inside your own account</span><span>Anyone with the published key fingerprint: your customer, their assessor, a regulator - no shared secret, no vendor account</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Tamper response</span><span>None - an edited trace looks like a trace</span><span>Verification fails at the exact tampered event: a byte flip at seq 8 is caught at seq 8</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Decisions</span><span>LLM self-report - the model narrates its own reasoning</span><span>Decision records emitted only by the code that decided, carrying the values that decided it</span></div>
@@ -256,9 +256,9 @@
       heads, fenced decision records, redaction at capture, NIST evidence packs from the
       same verified export, verdict-carrying OTel / SIEM exports, an in-toto attestation
       of the verification, and a hash-chained evidence-access log — one runnable system,
-      recording a live agent fleet (4,470 events as of December 23, 2026, anchored daily) and re-proven nightly
-      in CI. Public-key (Ed25519) anchors verify against the
-      published fingerprint, no secret involved. The nightly CI drill's own anchor log,
+      recording a live agent fleet (4,470 events as of December 23, 2026, anchored daily). Separately, a public CI drill
+      re-runs the pipeline end to end every night on its own sample run. Public-key (Ed25519) anchors verify with
+      no secret; to check <em>who</em> signed, the verifier requires the <a href="https://github.com/hsooligan95/agent-trace/blob/main/docs/SIGNER.md">published key id</a>. The nightly CI drill's own anchor log,
       ci/chain-anchors.jsonl (signed since 2026-12-06), uses HMAC-SHA256, so checking
       those signatures takes the shared key; earlier runs are unsigned.
     </div>
@@ -276,7 +276,7 @@
     <button type="button" class="arch-node active" data-arch="0"><span class="arch-num">1</span><strong>CAPTURE</strong><span>wrapper · drop file · emitter</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="1"><span class="arch-num">2</span><strong>CHAIN</strong><span>the hash-chained store</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="2"><span class="arch-num">3</span><strong>SIGN</strong><span>Ed25519-signed anchor</span></button><span class="arch-arrow">→</span>
-    <button type="button" class="arch-node" data-arch="3"><span class="arch-num">4</span><strong>WITNESS</strong><span>the public witness log</span></button><span class="arch-arrow">→</span>
+    <button type="button" class="arch-node" data-arch="3"><span class="arch-num">4</span><strong>WITNESS</strong><span>the witness log you publish</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="4"><span class="arch-num">5</span><strong>VERIFY</strong><span>CLI · Rust verifier · dashboard</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="5"><span class="arch-num">6</span><strong>EVIDENCE</strong><span>the assessor-ready pack</span></button>
   </div>
@@ -317,7 +317,7 @@
      "stdout × 151    the scenario's own output, captured line by line"],
     ["run_finished    exit_code=0 · 154 events in the record"],
     ["anchored        head 05834a3b4b99cd21… · Ed25519 signature in the anchor log"],
-    ["witnessed       anchor mirrored in the public witness log"],
+    ["witnessed       anchor mirrored in the witness log"],
     ["Chain OK · Anchor OK — verified from the public fingerprint alone"],
     []
   ];
@@ -406,7 +406,7 @@
   <section id="anchor-flow-sec" class="panel">
     <div class="sec-head">
       <h2>From run to public proof</h2>
-      <span class="sec-tag">the anchor flow — no account, no secret, no trust required</span>
+      <span class="sec-tag">the anchor flow — no account, no secret, one key id you get separately</span>
     </div>
     <p class="sec-sub">A chain alone can be rewritten wholesale by whoever holds the store.
     Anchoring closes that hole: the head is signed, the signature is witnessed in public,
@@ -417,11 +417,11 @@
         <span class="af-arrow" aria-hidden="true">→</span>
         <div class="af-stage"><span class="af-num mono">2</span><strong>Signed anchor</strong><span>the chain head, signed with Ed25519</span></div>
         <span class="af-arrow" aria-hidden="true">→</span>
-        <div class="af-stage"><span class="af-num mono">3</span><strong>Witness log</strong><span>the anchor mirrored into a public, hash-chained witness log</span></div>
+        <div class="af-stage"><span class="af-num mono">3</span><strong>Witness log</strong><span>the anchor mirrored into a hash-chained witness log you can publish</span></div>
         <span class="af-arrow" aria-hidden="true">→</span>
         <div class="af-stage"><span class="af-num mono">4</span><strong>Rekor transparency log</strong><span>the anchor published to Sigstore's public log</span><span class="af-badge mono" id="af-badge">inclusion verified ✓</span></div>
         <span class="af-arrow" aria-hidden="true">→</span>
-        <div class="af-stage"><span class="af-num mono">5</span><strong>Assessor verifies</strong><span>recomputes the chain, checks the signature and the Rekor inclusion — no account, no secret, no call to us</span></div>
+        <div class="af-stage"><span class="af-num mono">5</span><strong>Assessor verifies</strong><span>recomputes the chain, checks the signature, that the required key made it, and the Rekor inclusion — no account, no secret</span></div>
       </div>
       <div class="af-status mono" id="af-status">PROVEN IN PUBLIC — the production record's Rekor anchor is live at log index 4430772253</div>
     </div>
@@ -479,7 +479,7 @@
       <div class="ss-chrome"></div>
       <p class="ss-text">In text: three example questions of the fifteen the mapper runs.
       On the real 314-event Roth record it answered 3 of 15 from verified state and marked
-      12 NOT EVIDENCED — every answer either points at evidence in the record or declines
+      12 NOT EVIDENCED (4 and 11 when its witness log is supplied too) — every answer either points at evidence in the record or declines
       to answer.</p>
     </div>
   </section>
@@ -510,7 +510,7 @@
       <div class="diff-row" role="row"><span class="diff-k">SIEM / in-toto exports</span><span>Yes - CEF / Splunk-HEC anchor events carrying live verdicts, and an in-toto / DSSE attestation of the verification</span><span>No</span><span>DIY</span><span>No</span><span>No - not found on its opened pages</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure (crypto-shredding)</span><span>Yes - per-subject keys destroyed; chain still verifies</span><span>Delete the row and trust the vendor</span><span>DIY</span><span>No</span><span>Yes - per-run vault key destruction, with a signed erasure record</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure verification report</span><span>Yes - a standalone report re-proving each completed erasure (key absent by fingerprint, envelopes undecryptable, counts matching)</span><span>No</span><span>No</span><span>No</span><span>No - the signed erasure record is the evidence; no standalone verification report</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Published format spec + conformance kit</span><span>Yes - canonical spec written from the code, 18 conformance vectors derived from a real record (golden + tampered), runnable via <i>agenttrace conformance</i>; plus 26 interop vectors pinning its verdicts on Tracekit bundles and governance receipts (<i>agenttrace conformance --interop</i>)</span><span>No</span><span>No</span><span>No</span><span>Yes - published spec + test vectors + conformance kit</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Published format spec + conformance kit</span><span>Yes - canonical spec written from the code, 24 conformance vectors, most derived from a real record (golden + tampered), runnable via <i>agenttrace conformance</i>; plus 26 interop vectors pinning its verdicts on Tracekit bundles and governance receipts (<i>agenttrace conformance --interop</i>)</span><span>No</span><span>No</span><span>No</span><span>Yes - published spec + test vectors + conformance kit</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Verifier fuzz battery</span><span>Yes - 489 adversarial test cases shipped with the code (malformed, truncated, type-confused, signature-edge inputs): a clean verdict or a plain-language error, never a traceback or a false VERIFIED</span><span>No</span><span>No</span><span>No</span><span>No published adversarial battery found</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Published performance measurements</span><span>Yes - measured at 1,982 and 50,000 events (50k verify ~1.8s), method, machine and limits stated in docs/PERFORMANCE.md</span><span>No</span><span>No</span><span>No</span><span>No published measurements found</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Signer isolation, graded</span><span>Yes - measured at anchor time (key class, permissions, owner vs the signing process, producer-reachability), recorded inside the signed anchor; a same-user setup grades co-located</span><span>No</span><span>DIY</span><span>No</span><span>Yes - graded (same-user / separate-user / remote), recorded in its bundles</span></div>
@@ -527,7 +527,7 @@
       <span class="sec-tag">cycles 3–6 — in the code, under test</span>
     </div>
     <p class="sec-sub">Four build cycles on top of the record, grouped by job. Every item
-    below is shipped and covered by the 1045-test suite.</p>
+    below is shipped and covered by the 1112-test suite.</p>
 
     <h3 class="feat-group mono">PRODUCE — FEED THE RECORD</h3>
     <div class="feat-rows">
@@ -547,6 +547,7 @@
     <h3 class="feat-group mono">ANSWER — WHAT THE ASSESSOR ASKS FOR</h3>
     <div class="feat-rows">
       <div class="feat-row"><span class="feat-name">CAIQ / SIG questionnaire mapper</span><p>Answers derived from the record's live verified state. Unsupported answers are marked NOT EVIDENCED — never filled in from a policy document.</p><span class="feat-stat mono">cycle 3</span></div>
+      <div class="feat-row"><span class="feat-name">Self-verifying HTML pack</span><p>One file that holds the record and re-checks it in the assessor's own browser. It shows the record is consistent; who signed it is checked with the command line and your key id.</p><span class="feat-stat mono">no install, no upload</span></div>
       <div class="feat-row"><span class="feat-name">Evidence PDF — signature block</span><p>The printable pack ends in an auditor signature block: the assessor signs the pack they verified, on the pack itself.</p><span class="feat-stat mono">cycle 3</span></div>
       <div class="feat-row"><span class="feat-name">Retention configurator</span><p>Retention is a signed policy event in the record, checked against the EU AI Act Article 19 six-month floor. Shrinking an anchored value warns in the record — no silent edits.</p><span class="feat-stat mono">Art. 19 floor</span></div>
       <div class="feat-row"><span class="feat-name">Erasure + redaction reports</span><p>Per-subject crypto-shredding, plus a standalone re-verification report: key gone, ciphertext undecryptable, counts matching — chain still verifies. The redaction report names any stored payload a known pattern still matches, by exact event.</p><span class="feat-stat mono">cycle 4</span></div>
@@ -555,12 +556,14 @@
 
     <h3 class="feat-group mono">VERIFY — ANYONE'S RECORD, INCLUDING OURS</h3>
     <div class="feat-rows">
+      <div class="feat-row"><span class="feat-name">Signer authentication</span><p>Name the key you trust and a record re-signed by anyone else fails as <b>Signer MISMATCH</b>, distinct from damage. Leave it out and the output says the signer was not authenticated.</p><span class="feat-stat mono">--require-key · exit 4</span></div>
+      <div class="feat-row"><span class="feat-name">Single-event proofs</span><p><span class="mono">agenttrace prove</span> shows one event is in the signed record, by Merkle inclusion proof, without disclosing any other event.</p><span class="feat-stat mono">Merkle root in every new anchor</span></div>
       <div class="feat-row"><span class="feat-name">Interop verifiers</span><p><span class="mono">verify-receipt</span> checks governance receipts (agent-governance / Nobulex / Acta), <span class="mono">verify-bundle</span> checks Tracekit <span class="mono">.tkb</span> bundles, <span class="mono">verify-logsiegel-receipt</span> checks Logsiegel receipts — offline, against keys pinned in a local trust file.</p><span class="feat-stat mono">cycle 4</span></div>
     </div>
     <figure class="feat-fig"><img src="interop-verify.gif" alt="Terminal capture: AgentTrace verifying a Tracekit bundle and a governance receipt from the command line" loading="lazy"><figcaption class="mono">Terminal capture — interop verification of a Tracekit bundle and a governance receipt, offline, pinned trust file.</figcaption></figure>
     <div class="feat-rows">
-      <div class="feat-row"><span class="feat-name">Format spec + conformance kit</span><p><span class="mono">docs/FORMAT.md</span>, written from the code, states the format's exact divergence from RFC 8785. Vectors derive from a real record; the interop kit pins verdicts on peer formats.</p><span class="feat-stat mono">18/18 · interop 26/26</span></div>
-      <div class="feat-row"><span class="feat-name">Independent second implementation</span><p>A clean-room TypeScript verifier written from <span class="mono">docs/FORMAT.md</span> and the kit alone — no reference code read — passes every vector; its 26 spec findings are answered in the spec's errata section, and <span class="mono">docs/IMPLEMENTING.md</span> walks the next implementer through it.</p><span class="feat-stat mono">18/18 · 26 errata</span></div>
+      <div class="feat-row"><span class="feat-name">Format spec + conformance kit</span><p><span class="mono">docs/FORMAT.md</span>, written from the code, states the format's exact divergence from RFC 8785. Most vectors derive from a real record, including one fully re-signed forgery; the interop kit pins verdicts on peer formats.</p><span class="feat-stat mono">24/24 · interop 26/26</span></div>
+      <div class="feat-row"><span class="feat-name">Independent second implementation</span><p>A TypeScript verifier, first written clean-room from <span class="mono">docs/FORMAT.md</span> and the kit alone, passes every vector. Three later checks were added by an author who had read the reference code; its 26 spec findings are answered in the spec's errata section, and <span class="mono">docs/IMPLEMENTING.md</span> walks the next implementer through it.</p><span class="feat-stat mono">24/24 · 26 errata</span></div>
       <div class="feat-row"><span class="feat-name">Signer-isolation grading</span><p>Measured at anchor time — key class, permissions, owner vs. signing process, producer reachability — and recorded inside the signed anchor. Production's grade, in the open: <b>co-located</b>. The key lives with the fleet it records; a separated setup would grade higher, and the record would say that instead.</p><span class="feat-stat mono">production: co-located</span></div>
       <div class="feat-row"><span class="feat-name">Verifier fuzz battery</span><p>489 adversarial cases ship with the code: malformed, truncated, type-confused, signature-edge inputs across the verifier surfaces. Round one (~370 probes) found 12 root causes. Round two (151 probes) found five more, including a false empty-chain verification in the TypeScript reader. All fixed.</p><span class="feat-stat mono">489 cases</span></div>
       <div class="feat-row"><span class="feat-name">Production dogfood — live</span><p>The production swarm runs this build: daily anchors carry completeness attestation and the signer-isolation grade. Every new batch lands attested; every anchor carries its measured grade.</p><span class="feat-stat mono">4,470 events</span></div>
@@ -595,8 +598,10 @@
       evidence layer underneath: the record you hand to someone who doesn't trust you.</p></details>
     <details class="faq-item"><summary>How does an assessor actually verify a record?</summary>
       <p>They recompute the hash chain (open-source verifier, Python or Rust), then check the
-      head's Ed25519 signature against the fingerprint you published, then cross-check the
-      anchor digest in the public witness log. No account, no secret, no call to us.</p></details>
+      head's Ed25519 signature with your key id as the required key (<span class="mono">--require-key</span>), then cross-check the
+      anchor digest in the witness log or Rekor entry you published. They need no account and no secret, but they
+      must get your key id from you separately: a forger can re-sign a rewritten record with their own key,
+      and only that check refuses it.</p></details>
     <details class="faq-item"><summary>What does capture cost our agents?</summary>
       <p>Nothing structural: a command wrapper, a drop-file feed, or a one-file emitter.
       Your framework, your cloud, no rewrite - the pilot instruments one workflow first so

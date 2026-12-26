@@ -80,7 +80,7 @@
     <button type="button" class="arch-node active" data-arch="0"><span class="arch-num">1</span><strong>CAPTURE</strong><span>wrapper · drop file · emitter</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="1"><span class="arch-num">2</span><strong>CHAIN</strong><span>the hash-chained store</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="2"><span class="arch-num">3</span><strong>SIGN</strong><span>Ed25519-signed anchor</span></button><span class="arch-arrow">→</span>
-    <button type="button" class="arch-node" data-arch="3"><span class="arch-num">4</span><strong>WITNESS</strong><span>the public witness log</span></button><span class="arch-arrow">→</span>
+    <button type="button" class="arch-node" data-arch="3"><span class="arch-num">4</span><strong>WITNESS</strong><span>the witness log you publish</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="4"><span class="arch-num">5</span><strong>VERIFY</strong><span>CLI · Rust verifier · dashboard</span></button><span class="arch-arrow">→</span>
     <button type="button" class="arch-node" data-arch="5"><span class="arch-num">6</span><strong>EVIDENCE</strong><span>the assessor-ready pack</span></button>
   </div>
@@ -121,7 +121,7 @@
      "stdout × 151    the scenario's own output, captured line by line"],
     ["run_finished    exit_code=0 · 154 events in the record"],
     ["anchored        head 05834a3b4b99cd21… · Ed25519 signature in the anchor log"],
-    ["witnessed       anchor mirrored in the public witness log"],
+    ["witnessed       anchor mirrored in the witness log"],
     ["Chain OK · Anchor OK — verified from the public fingerprint alone"],
     []
   ];
@@ -231,7 +231,7 @@
     agent fleet (4,470 recorded events as of December 23, 2026, signed and anchored daily — with completeness attestation
     on new batches and the signer-isolation grade recorded inside each anchor; production's
     honest grade is co-located), its production anchor is live in Sigstore's public Rekor log
-    (index 4430772253), it re-proves itself in a nightly public CI drill, and the tamper test on
+    (index 4430772253), a nightly public CI drill re-runs the pipeline end to end on its own sample run, and the tamper test on
     the <a href="index.html#tamper">overview page</a> runs in your browser.
     Code: <a href="https://github.com/hsooligan95/agent-trace">github.com/hsooligan95/agent-trace</a>.</p>
   </section>
