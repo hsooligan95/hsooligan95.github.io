@@ -254,6 +254,7 @@ function pyNum(v){
   return sign + mant + 'e' + (E < 0 ? '-' : '+') + String(Math.abs(E)).padStart(2, '0');
 }
 var AT_FLOAT = typeof Symbol === "function" ? Symbol("at-float") : "__at_float__";
+var AT_INT = typeof Symbol === "function" ? Symbol("at-int") : "__at_int__";
 function pyFloat(v) {
   // Python repr of a float whose token carried a "." or an exponent:
   // pyNum's fixed/scientific logic without the integer shortcut, so a
@@ -298,10 +299,12 @@ function parsePy(text) {
     ws();
     var c = text[i];
     if (c === "{") {
-      i++; var o = {}; ws();
+      i++; var o = Object.create(null); ws();
       if (text[i] === "}") { i++; return o; }
       while (true) {
         ws(); var k = parseStr(); ws(); i++;
+        if (Object.prototype.hasOwnProperty.call(o, k))
+          throw new Error("duplicate JSON key '" + k + "'");
         o[k] = parseVal(); ws();
         if (text[i] === ",") { i++; continue; }
         i++; return o;
@@ -323,14 +326,23 @@ function parsePy(text) {
     numRe.lastIndex = i;
     var tok = numRe.exec(text)[0];
     i += tok.length;
-    var v = Number(tok);
-    if (/[.eE]/.test(tok)) { var w = {}; w[AT_FLOAT] = v; return w; }
-    return v;
+    if (/[.eE]/.test(tok)) { var w = {}; w[AT_FLOAT] = Number(tok); return w; }
+    // Integers stay exact: Number() rounds past the IEEE-754 safe
+    // range (2^53) before canonicalisation (FORMAT.md §1), so an
+    // out-of-range integer carries its exact decimal text in a
+    // tagged wrapper canonical() prints verbatim. (The evidence
+    // pack verifier's fix, agenttrace/evidence.py, backlog 38.)
+    var bi = null;
+    try { bi = BigInt(tok); } catch (e) { bi = null; }
+    if (bi === null) return Number(tok);
+    if (bi >= -9007199254740991n && bi <= 9007199254740991n) return Number(bi);
+    var iw = {}; iw[AT_INT] = bi.toString(); return iw;
   }
   return parseVal();
 }
 function canonical(v){
   if (v !== null && typeof v === 'object' && !Array.isArray(v) && v[AT_FLOAT] !== undefined) return pyFloat(v[AT_FLOAT]);
+  if (v !== null && typeof v === 'object' && !Array.isArray(v) && v[AT_INT] !== undefined) return v[AT_INT];
   if (v === null) return 'null';
   if (typeof v === 'boolean') return v ? 'true' : 'false';
   if (typeof v === 'number') return pyNum(v);
