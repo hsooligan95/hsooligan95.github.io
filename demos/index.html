@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Live demos — AgentTrace</title>
-<meta name="description" content="Six interactive AgentTrace demos that run in your browser on the real production record, ten workflow videos of the real CLI, and the complete FAQ: 80 questions a buyer, evaluator, assessor, or skeptic could ask, answered from verified product facts.">
+<meta name="description" content="Six interactive AgentTrace demos that run in your browser on the real production record, ten workflow videos of the real CLI, and a buyer-facing FAQ: the product, the pilot, verification, security, compliance, and deployment, answered in plain language.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090b'/%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23f0a13c' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <style>
@@ -115,59 +115,59 @@
     real commands, real output, nothing staged.</p>
     <div class="vid-grid">
       <div class="vid-card">
-        <video controls preload="none" src="videos/v1-seal-and-verify.mp4"></video>
+        <video poster="videos/poster-v1.jpg" controls preload="none" src="videos/v1-seal-and-verify.mp4"></video>
         <h3>SEAL &amp; VERIFY · 0:49</h3>
         <p>A real excerpt of the production record, sealed and verified end to end.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v2-tamper-caught.mp4"></video>
+        <video poster="videos/poster-v2.jpg" controls preload="none" src="videos/v2-tamper-caught.mp4"></video>
         <h3>TAMPER, CAUGHT · 0:47</h3>
         <p>One field in one event changed — verification fails at exactly that event.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v3-evidence-pack.mp4"></video>
+        <video poster="videos/poster-v3.jpg" controls preload="none" src="videos/v3-evidence-pack.mp4"></video>
         <h3>EVIDENCE PACK · 1:24</h3>
         <p>The AU-9 evidence pack, generated as HTML and PDF — it verifies itself
         in the browser, signature block included.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v4-anchor-witness.mp4"></video>
+        <video poster="videos/poster-v4.jpg" controls preload="none" src="videos/v4-anchor-witness.mp4"></video>
         <h3>ANCHOR &amp; WITNESS · 0:57</h3>
         <p>Signed anchors, the public witness log, and the pinned-signer check:
         the right key passes, a wrong key fails.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v5-erasure.mp4"></video>
+        <video poster="videos/poster-v5.jpg" controls preload="none" src="videos/v5-erasure.mp4"></video>
         <h3>ERASURE · 1:20</h3>
         <p>A subject crypto-shredded; the chain still verifies, and the standalone
         erasure report re-proves it.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v6-demo-page.mp4"></video>
+        <video poster="videos/poster-v6.jpg" controls preload="none" src="videos/v6-demo-page.mp4"></video>
         <h3>THE DEMO PAGE, RECORDED · 0:53</h3>
         <p>Demo 1 itself, on camera: verify the chain, tamper with event #10,
         watch verification fail — then reset and pass again.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v7-setup-from-zero.mp4"></video>
+        <video poster="videos/poster-v7.jpg" controls preload="none" src="videos/v7-setup-from-zero.mp4"></video>
         <h3>SETUP, FROM ZERO · 0:47</h3>
         <p>Nothing installed to a sealed, verified record: the whole first-run
         path — set up, capture a run, anchor it, verify it.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v8-dashboard.mp4"></video>
+        <video poster="videos/poster-v8.jpg" controls preload="none" src="videos/v8-dashboard.mp4"></video>
         <h3>DASHBOARD · 1:16</h3>
         <p>The local read-only dashboard over the production record: traces,
         events, and verification state, browsable in the browser.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v9-query.mp4"></video>
+        <video poster="videos/poster-v9.jpg" controls preload="none" src="videos/v9-query.mp4"></video>
         <h3>QUERY · 0:44</h3>
         <p>Asking a sealed record questions: query the run and get answers
         an assessor can re-check against the chain.</p>
       </div>
       <div class="vid-card">
-        <video controls preload="none" src="videos/v10-exports.mp4"></video>
+        <video poster="videos/poster-v10.jpg" controls preload="none" src="videos/v10-exports.mp4"></video>
         <h3>EXPORTS · 0:59</h3>
         <p>Getting evidence out: the evidence pack and the machine-readable
         exports, generated from the real record.</p>
@@ -177,12 +177,11 @@
 
   <section>
     <div class="faq-band">
-      <h2>Every question, answered</h2>
-      <p>The complete FAQ: 80 questions a buyer, technical evaluator, assessor, or
-      skeptic could plausibly ask — each answered from verified product facts, with
-      sources. The few questions the sources cannot answer yet are listed too,
-      unanswered, as backlog.</p>
-      <a class="cta" href="faq.html">Read the complete FAQ</a>
+      <h2>Questions buyers ask</h2>
+      <p>The product, the pilot, how verification works, security, compliance, and
+      deployment — the questions a buyer or evaluator actually asks, answered in
+      plain language.</p>
+      <a class="cta" href="faq.html">Read the FAQ</a>
     </div>
   </section>
 
@@ -198,7 +197,7 @@
       <a href="mailto:heesu@muse.ai">heesu@muse.ai</a>
     </span>
   </div>
-  <div class="wrap foot-fine">Open source under MIT. The record format is documented in the repo - your records stay readable without us.</div>
+  <div class="wrap foot-fine">Open source. The record format is documented - your records stay readable without us.</div>
 </footer>
 
 </body>

@@ -4,75 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgentTrace — Evidence Pack Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090b'/%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23f0a13c' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:#f4f6f8; color:#1c2733; }
-  header { background:#0f2a43; color:#fff; padding:20px 28px; }
-  header h1 { margin:0 0 6px; font-size:24px; letter-spacing:.2px; }
-  header p { margin:0; max-width:900px; font-size:14.5px; line-height:1.5; color:#cfdde9; }
-  header b { color:#fff; }
-  main { display:grid; grid-template-columns: 1fr 380px; gap:18px; padding:18px 28px 28px; max-width:1280px; margin:0 auto; }
-  @media (max-width: 900px){ main{ grid-template-columns:1fr; } }
-  .card { background:#fff; border:1px solid #d9e1e8; border-radius:10px; padding:16px 18px; }
-  .card h2 { margin:0 0 8px; font-size:16px; }
-  .card p.small { font-size:13px; color:#47617a; line-height:1.5; margin:6px 0; }
-  #verdict { font-size:16.5px; font-weight:600; padding:14px 18px; border-radius:10px; margin-bottom:14px; border:1px solid #d9e1e8; background:#fff; }
-  #verdict.ok { background:#e7f6ec; border-color:#8fd0a2; color:#14532d; }
-  #verdict.bad { background:#fdecec; border-color:#f0a3a3; color:#7f1d1d; }
-  #verdict small { display:block; font-weight:400; font-size:13.5px; margin-top:4px; }
-  .row { display:flex; gap:14px; align-items:baseline; padding:7px 10px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
-  .row:hover { background:#eef4fa; }
-  .row.sel { background:#e3eefb; border-color:#9dbfdd; }
-  .row.edited { background:#fff7e6; }
-  .row .seq { font-weight:700; width:34px; color:#0f2a43; }
-  .row .type { font-weight:600; width:110px; }
-  .row .meta { color:#47617a; font-size:12.5px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .row .hash { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; color:#6b8299; }
-  .chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:#e8edf1; color:#47617a; min-width:52px; text-align:center; }
-  .chip.ok { background:#cdeed6; color:#14532d; }
-  .chip.bad { background:#fbd5d5; color:#7f1d1d; }
-  .chip.edited { background:#fde9bd; color:#7c4a03; }
-  button { font-size:14px; font-weight:600; border-radius:8px; border:1px solid #0f2a43; padding:9px 16px; cursor:pointer; background:#0f2a43; color:#fff; }
-  button.secondary { background:#fff; color:#0f2a43; }
-  button:disabled { opacity:.45; cursor:default; }
-  .btnrow { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-  textarea { width:100%; min-height:170px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.45; border:1px solid #c4d2de; border-radius:8px; padding:10px; }
-  .kv { font-size:13px; line-height:1.65; }
-  .kv b { color:#0f2a43; }
-  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; word-break:break-all; color:#33475c; }
-  .fact { border-top:1px solid #e3eaf0; padding:9px 0; }
-  .fact:first-of-type { border-top:none; }
-  .fact .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:#6b8299; }
-  footer { max-width:1280px; margin:0 auto; padding:0 28px 24px; font-size:12.5px; color:#6b8299; }
-
-  table { border-collapse:collapse; width:100%; font-size:13.5px; }
-  th, td { border:1px solid #d9e1e8; padding:7px 10px; text-align:left; vertical-align:top; }
-  th { background:#eef4fa; color:#0f2a43; }
-  td.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .pass { color:#14532d; font-weight:700; } .fail { color:#7f1d1d; font-weight:700; }
-  .warn { color:#7c4a03; font-weight:700; }
-  pre.term { background:#0f2a43; color:#d7e5f2; border-radius:10px; padding:14px 16px;
-    font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.55;
-    overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
-  pre.term .ok { color:#8fd0a2; } pre.term .bad { color:#f0a3a3; }
-  .steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  .steps button.sel { background:#1d4e79; border-color:#1d4e79; }
-  .hidden { display:none; }
-  .big { font-size:20px; font-weight:700; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-  @media (max-width: 900px){ .grid2{ grid-template-columns:1fr; } }
-  .row .type { width:172px; }
-  .sigline { border-bottom:1px solid #8496a8; height:26px; margin:4px 0 14px; }
-  .siglbl { font-size:12px; color:#47617a; text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+  .demo-hero { padding: 42px 0 4px; }
+  .demo-hero h1 { font-family: var(--mono); font-size: clamp(24px, 4.2vw, 34px); line-height: 1.16; margin: 0 0 10px; letter-spacing: -.01em; }
+  .demo-main { padding-top: 24px; }
+  .demo-split { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .demo-split { grid-template-columns: 1fr; } }
+  .demo-prov { color: var(--faint); font-size: 12.5px; line-height: 1.6; margin: 22px 0 0; max-width: 62em; }
+  .card { background: var(--panel); border: 1px solid var(--border); padding: 18px 20px; }
+  .card h2 { font-family: var(--mono); font-size: 16px; margin: 0 0 10px; }
+  p.small { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin: 8px 0; }
+  .card p.small { margin: 6px 0; }
+  #verdict { font-size: 15.5px; font-weight: 600; padding: 13px 16px; border: 1px solid var(--border); background: var(--panel); margin-bottom: 14px; color: var(--text); }
+  #verdict.ok { color: var(--green); border-color: var(--green); }
+  #verdict.bad { color: var(--red); border-color: var(--red); }
+  #verdict small { display: block; font-weight: 400; font-size: 13.5px; margin-top: 5px; color: var(--muted); }
+  .row { display: flex; gap: 12px; align-items: baseline; padding: 7px 10px; margin-bottom: 6px; border: 1px solid var(--border-soft); background: var(--panel-2); cursor: pointer; font-family: var(--mono); }
+  .row:hover { border-color: var(--faint); }
+  .row.sel { border-color: var(--amber); }
+  .row.edited { border-color: var(--amber-dim); background: #14100a; }
+  .row .seq { font-weight: 700; min-width: 32px; color: var(--amber); font-size: 12.5px; }
+  .row .type { font-weight: 600; min-width: 108px; color: var(--text); font-size: 12.5px; overflow-wrap: anywhere; }
+  .row .meta { color: var(--muted); font-size: 12px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .hash { font-size: 11px; color: var(--faint); white-space: nowrap; }
+  .chip { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border: 1px solid var(--border); color: var(--muted); min-width: 54px; text-align: center; white-space: nowrap; }
+  .chip.ok { color: var(--green); border-color: var(--green); }
+  .chip.bad { color: var(--red); border-color: var(--red); }
+  .chip.edited { color: var(--amber); border-color: var(--amber); }
+  @media (max-width: 560px) {
+    .row { flex-wrap: wrap; row-gap: 3px; }
+    .row .type { min-width: 0; }
+    .row .meta { flex-basis: 100%; order: 5; white-space: normal; overflow-wrap: anywhere; }
+    .row .hash { margin-left: auto; }
+  }
+  .demo-main button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 16px; font-family: var(--mono); font-size: 13.5px; font-weight: 700; cursor: pointer; background: var(--amber); color: #0b0d0f; border: 1px solid var(--amber); }
+  .demo-main button:hover { background: #ffb84f; }
+  .demo-main button.secondary { background: transparent; color: var(--muted); border-color: var(--border); font-weight: 400; }
+  .demo-main button.secondary:hover { color: var(--text); border-color: var(--faint); background: transparent; }
+  .demo-main button:disabled { opacity: .45; cursor: default; }
+  .steps button { background: var(--panel-2); color: var(--muted); border-color: var(--border); font-weight: 400; }
+  .steps button:hover { background: var(--panel-2); color: var(--text); border-color: var(--faint); }
+  .steps button.sel { background: var(--amber); color: #0b0d0f; border-color: var(--amber); font-weight: 700; }
+  .btnrow { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .demo-main textarea { width: 100%; min-height: 170px; background: #05070a; color: var(--text); border: 1px solid var(--border); font-family: var(--mono); font-size: 12.5px; line-height: 1.45; padding: 10px; resize: vertical; }
+  .demo-main textarea:focus { outline: 1px solid var(--amber-dim); }
+  .kv { font-size: 14px; line-height: 1.7; }
+  .kv b { color: var(--text); font-weight: 600; }
+  .demo-main .mono { font-size: 11.5px; word-break: break-all; }
+  .fact { border-top: 1px solid var(--border-soft); padding: 9px 0; }
+  .fact:first-of-type { border-top: none; }
+  .fact .lbl { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+  .tbl-scroll { overflow-x: auto; }
+  .demo-main table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  .demo-main th, .demo-main td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  .demo-main th { background: var(--panel-2); color: var(--text); font-family: var(--mono); font-size: 12.5px; }
+  .demo-main td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pass { color: var(--green); font-weight: 700; } .fail { color: var(--red); font-weight: 700; } .warn { color: var(--amber); font-weight: 700; }
+  pre.term { background: #05070a; color: var(--text); border: 1px solid var(--border); padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  pre.term .ok { color: var(--green); } pre.term .bad { color: #f0a49f; }
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .hidden { display: none; }
+  .big { font-size: 20px; font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .sigline { border-bottom: 1px solid var(--faint); height: 26px; margin: 4px 0 14px; }
+  .siglbl { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
 </style>
 </head>
 <body>
-<header>
-  <h1>AgentTrace — the evidence pack an assessor actually receives</h1>
-  <p>A real AU-9 evidence pack, generated by the AgentTrace CLI from the production record: its verdict, its inventory, its control mapping with the gaps left in, and the auditor signature block it ends with.</p>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <a href="../index.html" style="color:inherit;text-decoration:none"><span class="brand-name">Agent<i>Trace</i></span></a>
+      <span class="brand-line">The black box for AI agents</span>
+    </div>
+    <nav class="topnav">
+      <a href="index.html">Demos</a>
+      <a href="faq.html">FAQ</a>
+      <a href="../pilot.html">Pilot</a>
+      <a href="https://github.com/hsooligan95/agent-trace">GitHub</a>
+    </nav>
+  </div>
 </header>
 
-<main style="display:block">
+<div class="wrap demo-hero">
+  <div class="kicker mono">DEMO 2 OF 6 · EVIDENCE PACK</div>
+  <h1>The evidence pack an assessor actually receives</h1>
+  <p class="lede">A real AU-9 evidence pack, generated by the AgentTrace CLI from the production record: its verdict, its inventory, its control mapping with the gaps left in, and the auditor signature block it ends with.</p>
+</div>
+
+<main class="wrap demo-main">
   <div id="verdict" class="ok">VERIFIED — anchored through event 6004 of 6341.
     <small>The signed anchor covers the record exactly up to that event; the 337 newer events are
     hash-chained but not yet signed. That is the normal state of a live record between anchor runs —
@@ -84,7 +108,7 @@
     record contains, proves the record is intact, maps the evidence to the controls an assessor checks,
     and ends with a signature block the auditor signs after re-running the verification themselves.
     This pack was generated by the real AgentTrace CLI (<span class="mono">agenttrace evidence --format md / pdf</span>)
-    on 2026-12-29 from a byte copy of the production swarm record — the same record demo 1 verifies.
+    on 2026-12-29 from a byte copy of the production record — the same record demo 1 verifies.
     It is <b>evidence only</b>: not a certification and not a compliance claim.</p>
     <div class="steps">
       <button data-sec="sec-integrity" class="sel">1 · Integrity</button>
@@ -105,7 +129,7 @@
       &nbsp;&nbsp;Latest anchor: 6004 events, head <span class="mono">47cb1675092ae429…</span>, signed 2026-12-28T15:50:49+00:00 (ed25519, key <span class="mono">ca63fca17234f85f</span>)<br>
       <b>Witness log:</b> OK — 2 witnessed anchor(s) match the log
     </div>
-    <p class="small">Generated: 2026-12-29T11:02:33+00:00 · Store copy: <span class="mono">prov-pack/store.jsonl</span> (byte copy of the production record, 2026-12-29).</p>
+    <p class="small">Generated: 2026-12-29T11:02:33+00:00 · Generated from a byte copy of the production record, 2026-12-29.</p>
   </section>
 
   <section id="sec-record" class="packsec card hidden" style="margin-bottom:18px">
@@ -118,22 +142,22 @@
       <b>Recorded cost:</b> none — no producer emitted cost fields into this record, so the pack makes no cost claim<br>
       <b>Redaction:</b> no redaction markers in this record
     </div>
-    <table style="margin-top:10px"><tr><th>Event type</th><th style="text-align:right">Count</th></tr><tr><td>run_started</td><td class='num'>2728</td></tr><tr><td>run_finished</td><td class='num'>2712</td></tr><tr><td>stdout_line</td><td class='num'>700</td></tr><tr><td>dispatch_started</td><td class='num'>86</td></tr><tr><td>dispatch_finished</td><td class='num'>85</td></tr><tr><td>capture_run_started</td><td class='num'>11</td></tr><tr><td>capture_run_finished</td><td class='num'>11</td></tr><tr><td>session_detail</td><td class='num'>2</td></tr><tr><td>files_changed</td><td class='num'>2</td></tr><tr><td>pushes</td><td class='num'>2</td></tr><tr><td>watch_result</td><td class='num'>2</td></tr></table>
+    <div class="tbl-scroll"><table style="margin-top:10px"><tr><th>Event type</th><th style="text-align:right">Count</th></tr><tr><td>run_started</td><td class='num'>2728</td></tr><tr><td>run_finished</td><td class='num'>2712</td></tr><tr><td>stdout_line</td><td class='num'>700</td></tr><tr><td>dispatch_started</td><td class='num'>86</td></tr><tr><td>dispatch_finished</td><td class='num'>85</td></tr><tr><td>capture_run_started</td><td class='num'>11</td></tr><tr><td>capture_run_finished</td><td class='num'>11</td></tr><tr><td>session_detail</td><td class='num'>2</td></tr><tr><td>files_changed</td><td class='num'>2</td></tr><tr><td>pushes</td><td class='num'>2</td></tr><tr><td>watch_result</td><td class='num'>2</td></tr></table></div>
   </section>
 
   <section id="sec-au2" class="packsec card hidden" style="margin-bottom:18px">
     <h2>3 · AU-2 supporting check — which auditable event classes the record actually captures</h2>
-    <p class="small">Run with the project's own check (<span class="mono">checks/au2_coverage.py</span>) on the same store,
+    <p class="small">Run with AgentTrace's own AU-2 coverage check on the same store,
     2026-12-29. A category passes only when at least one event matches its rule <i>with the required detail</i>.
     The assessor demo explores this map in depth.</p>
-    <table><tr><th>AU-2 event type</th><th style="text-align:right">Matches</th><th>Verdict</th></tr><tr><td>a · Prompts and tasks</td><td class='num'>2728</td><td class='pass'>PASS</td></tr><tr><td>b · Model calls with version</td><td class='num'>12 of 86 dispatches</td><td class='pass'>PASS</td></tr><tr><td>c · Tool calls with arguments and results</td><td class='num'>2712</td><td class='pass'>PASS</td></tr><tr><td>d · Policy decisions</td><td class='num'>0</td><td class='fail'>NOT CAPTURED</td></tr><tr><td>e · Identity use</td><td class='num'>0</td><td class='fail'>NOT CAPTURED</td></tr><tr><td>f · Configuration changes</td><td class='num'>0</td><td class='fail'>NOT CAPTURED</td></tr></table>
+    <div class="tbl-scroll"><table><tr><th>AU-2 event type</th><th style="text-align:right">Matches</th><th>Verdict</th></tr><tr><td>a · Prompts and tasks</td><td class='num'>2728</td><td class='pass'>PASS</td></tr><tr><td>b · Model calls with version</td><td class='num'>12 of 86 dispatches</td><td class='pass'>PASS</td></tr><tr><td>c · Tool calls with arguments and results</td><td class='num'>2712</td><td class='pass'>PASS</td></tr><tr><td>d · Policy decisions</td><td class='num'>0</td><td class='fail'>NOT CAPTURED</td></tr><tr><td>e · Identity use</td><td class='num'>0</td><td class='fail'>NOT CAPTURED</td></tr><tr><td>f · Configuration changes</td><td class='num'>0</td><td class='fail'>NOT CAPTURED</td></tr></table></div>
     <p class="small">The three zero classes are properties of what this store's producers capture, stated in the
     pack itself so an assessor sees the gap rather than a curated subset.</p>
   </section>
 
   <section id="sec-mapping" class="packsec card hidden" style="margin-bottom:18px">
     <h2>4 · Control mapping — requirement by requirement, gaps included</h2>
-    <table><tr><th>Requirement</th><th>How AgentTrace addresses it</th><th>Evidence in this record</th><th>Gap</th></tr><tr><td><b>EU AI Act Art. 12(1) — records kept automatically while the system operates</b></td><td>Capture wraps the work itself (command wrapper, drop-file feed, emitters); logging is not a separate manual step</td><td>6341 events captured across 6 source(s)</td><td>Coverage extends only to systems connected to a producer</td></tr><tr><td><b>EU AI Act Art. 12(2) — traceability of events through the system's lifecycle</b></td><td>Every event carries seq, timestamp, source, agent and trace ID in one hash-chained sequence</td><td>Chain verification recomputed every link</td><td>Ordering inside one event's payload is the producer's account</td></tr><tr><td><b>EU AI Act Art. 19 — logs retained (at least six months for high-risk providers)</b></td><td>The store is an append-only file the operator owns; nothing in the tool deletes or rotates it</td><td>See the record inventory above</td><td>Retention period is operator policy — the tool does not enforce a minimum or provide WORM storage</td></tr><tr><td><b>NIST SP 800-53 AU-2 — auditable events are defined and recorded</b></td><td>Producers emit a fixed event vocabulary (run_started, tool_call, decision, run_finished, …) into one record</td><td>Failed runs are enumerated in this pack</td><td>The vocabulary is producer-declared; uninstrumented actions are not auditable events</td></tr><tr><td><b>NIST SP 800-53 AU-3 — content of audit records</b></td><td>Each event records when, where (source/agent), what type, which trace, and the outcome (exit codes on run_finished)</td><td>See the record inventory above</td><td>Payload depth varies by producer</td></tr><tr><td><b>NIST SP 800-53 AU-6 — audit review, analysis and reporting</b></td><td>Query, read-only dashboard, replay, and this evidence pack are generated from the verified record</td><td>Signed head at 6004 events</td><td>Review cadence is the operator's process, not the tool's</td></tr><tr><td><b>NIST SP 800-53 AU-9 — protection of audit information</b></td><td>Hash chain (any edit names its exact event) + Ed25519-signed anchors + a public witness log; verification needs no secret</td><td>See the record inventory above</td><td>Whoever holds the signing key can sign a rewritten head; the witness log narrows, not eliminates, that window</td></tr><tr><td><b>NIST SP 800-53 AU-11 — audit record retention</b></td><td>Append-only store with signed checkpoints an operator can archive offline (see agenttrace bundle)</td><td>See the record inventory above</td><td>Archival and retention enforcement remain operator duties</td></tr><tr><td><b>SOC 2 CC7.2 — detection of anomalies and security events</b></td><td>Failed runs (non-zero exits) are first-class events and are listed in this pack</td><td>33 failed run(s) recorded</td><td>No alerting is built in; detection here means reviewable, not real-time</td></tr><tr><td><b>SOC 2 CC7.3 — evaluation and response to security events</b></td><td>Tamper evidence localises any alteration to one event, scoping the response</td><td>See the record inventory above</td><td>Response itself is an organisational process</td></tr></table>
+    <div class="tbl-scroll"><table><tr><th>Requirement</th><th>How AgentTrace addresses it</th><th>Evidence in this record</th><th>Gap</th></tr><tr><td><b>EU AI Act Art. 12(1) — records kept automatically while the system operates</b></td><td>Capture wraps the work itself (command wrapper, drop-file feed, emitters); logging is not a separate manual step</td><td>6341 events captured across 6 source(s)</td><td>Coverage extends only to systems connected to a producer</td></tr><tr><td><b>EU AI Act Art. 12(2) — traceability of events through the system's lifecycle</b></td><td>Every event carries seq, timestamp, source, agent and trace ID in one hash-chained sequence</td><td>Chain verification recomputed every link</td><td>Ordering inside one event's payload is the producer's account</td></tr><tr><td><b>EU AI Act Art. 19 — logs retained (at least six months for high-risk providers)</b></td><td>The store is an append-only file the operator owns; nothing in the tool deletes or rotates it</td><td>See the record inventory above</td><td>Retention period is operator policy — the tool does not enforce a minimum or provide WORM storage</td></tr><tr><td><b>NIST SP 800-53 AU-2 — auditable events are defined and recorded</b></td><td>Producers emit a fixed event vocabulary (run_started, tool_call, decision, run_finished, …) into one record</td><td>Failed runs are enumerated in this pack</td><td>The vocabulary is producer-declared; uninstrumented actions are not auditable events</td></tr><tr><td><b>NIST SP 800-53 AU-3 — content of audit records</b></td><td>Each event records when, where (source/agent), what type, which trace, and the outcome (exit codes on run_finished)</td><td>See the record inventory above</td><td>Payload depth varies by producer</td></tr><tr><td><b>NIST SP 800-53 AU-6 — audit review, analysis and reporting</b></td><td>Query, read-only dashboard, replay, and this evidence pack are generated from the verified record</td><td>Signed head at 6004 events</td><td>Review cadence is the operator's process, not the tool's</td></tr><tr><td><b>NIST SP 800-53 AU-9 — protection of audit information</b></td><td>Hash chain (any edit names its exact event) + Ed25519-signed anchors + a public witness log; verification needs no secret</td><td>See the record inventory above</td><td>Whoever holds the signing key can sign a rewritten head; the witness log narrows, not eliminates, that window</td></tr><tr><td><b>NIST SP 800-53 AU-11 — audit record retention</b></td><td>Append-only store with signed checkpoints an operator can archive offline (see agenttrace bundle)</td><td>See the record inventory above</td><td>Archival and retention enforcement remain operator duties</td></tr><tr><td><b>SOC 2 CC7.2 — detection of anomalies and security events</b></td><td>Failed runs (non-zero exits) are first-class events and are listed in this pack</td><td>33 failed run(s) recorded</td><td>No alerting is built in; detection here means reviewable, not real-time</td></tr><tr><td><b>SOC 2 CC7.3 — evaluation and response to security events</b></td><td>Tamper evidence localises any alteration to one event, scoping the response</td><td>See the record inventory above</td><td>Response itself is an organisational process</td></tr></table></div>
   </section>
 
   <section id="sec-sign" class="packsec card hidden" style="margin-bottom:18px">
@@ -172,8 +196,17 @@
     <div id="events"></div>
   </section>
 </main>
-<footer>Demo 2 of the AgentTrace suite · Pack generated by the real CLI from a byte copy of the production
-record on 2026-12-29; inputs and full pack text in prov-pack/ beside this file. Nothing here is published.</footer>
+
+<div class="wrap">
+  <p class="demo-prov">Demo 2 of 6 · The pack was generated by the AgentTrace CLI from a byte copy of the production record on 2026-12-29 — the same record the verification demo checks. It is evidence only: not a certification and not a compliance claim.</p>
+</div>
+
+<footer>
+  <div class="wrap foot-in">
+    <span class="foot-links"><a href="index.html">&larr; All demos</a></span>
+    <span class="foot-links"><a href="faq.html">FAQ</a><a href="../pilot.html">Start the pilot &rarr;</a></span>
+  </div>
+</footer>
 
 <script>
 "use strict";

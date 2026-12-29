@@ -4,77 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgentTrace — Erasure Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090b'/%3E%3Ccircle cx='8' cy='8' r='4' fill='none' stroke='%23f0a13c' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:#f4f6f8; color:#1c2733; }
-  header { background:#0f2a43; color:#fff; padding:20px 28px; }
-  header h1 { margin:0 0 6px; font-size:24px; letter-spacing:.2px; }
-  header p { margin:0; max-width:900px; font-size:14.5px; line-height:1.5; color:#cfdde9; }
-  header b { color:#fff; }
-  main { display:grid; grid-template-columns: 1fr 380px; gap:18px; padding:18px 28px 28px; max-width:1280px; margin:0 auto; }
-  @media (max-width: 900px){ main{ grid-template-columns:1fr; } }
-  .card { background:#fff; border:1px solid #d9e1e8; border-radius:10px; padding:16px 18px; }
-  .card h2 { margin:0 0 8px; font-size:16px; }
-  .card p.small { font-size:13px; color:#47617a; line-height:1.5; margin:6px 0; }
-  #verdict { font-size:16.5px; font-weight:600; padding:14px 18px; border-radius:10px; margin-bottom:14px; border:1px solid #d9e1e8; background:#fff; }
-  #verdict.ok { background:#e7f6ec; border-color:#8fd0a2; color:#14532d; }
-  #verdict.bad { background:#fdecec; border-color:#f0a3a3; color:#7f1d1d; }
-  #verdict small { display:block; font-weight:400; font-size:13.5px; margin-top:4px; }
-  .row { display:flex; gap:14px; align-items:baseline; padding:7px 10px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
-  .row:hover { background:#eef4fa; }
-  .row.sel { background:#e3eefb; border-color:#9dbfdd; }
-  .row.edited { background:#fff7e6; }
-  .row .seq { font-weight:700; width:34px; color:#0f2a43; }
-  .row .type { font-weight:600; width:110px; }
-  .row .meta { color:#47617a; font-size:12.5px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .row .hash { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; color:#6b8299; }
-  .chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:#e8edf1; color:#47617a; min-width:52px; text-align:center; }
-  .chip.ok { background:#cdeed6; color:#14532d; }
-  .chip.bad { background:#fbd5d5; color:#7f1d1d; }
-  .chip.edited { background:#fde9bd; color:#7c4a03; }
-  button { font-size:14px; font-weight:600; border-radius:8px; border:1px solid #0f2a43; padding:9px 16px; cursor:pointer; background:#0f2a43; color:#fff; }
-  button.secondary { background:#fff; color:#0f2a43; }
-  button:disabled { opacity:.45; cursor:default; }
-  .btnrow { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-  textarea { width:100%; min-height:170px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.45; border:1px solid #c4d2de; border-radius:8px; padding:10px; }
-  .kv { font-size:13px; line-height:1.65; }
-  .kv b { color:#0f2a43; }
-  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; word-break:break-all; color:#33475c; }
-  .fact { border-top:1px solid #e3eaf0; padding:9px 0; }
-  .fact:first-of-type { border-top:none; }
-  .fact .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:#6b8299; }
-  footer { max-width:1280px; margin:0 auto; padding:0 28px 24px; font-size:12.5px; color:#6b8299; }
-
-  table { border-collapse:collapse; width:100%; font-size:13.5px; }
-  th, td { border:1px solid #d9e1e8; padding:7px 10px; text-align:left; vertical-align:top; }
-  th { background:#eef4fa; color:#0f2a43; }
-  td.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .pass { color:#14532d; font-weight:700; } .fail { color:#7f1d1d; font-weight:700; }
-  .warn { color:#7c4a03; font-weight:700; }
-  pre.term { background:#0f2a43; color:#d7e5f2; border-radius:10px; padding:14px 16px;
-    font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.55;
-    overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
-  pre.term .ok { color:#8fd0a2; } pre.term .bad { color:#f0a3a3; }
-  .steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  .steps button.sel { background:#1d4e79; border-color:#1d4e79; }
-  .hidden { display:none; }
-  .big { font-size:20px; font-weight:700; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-  @media (max-width: 900px){ .grid2{ grid-template-columns:1fr; } }
-  .row .type { width:172px; }
-  .sigline { border-bottom:1px solid #8496a8; height:26px; margin:4px 0 14px; }
-  .siglbl { font-size:12px; color:#47617a; text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+  .demo-hero { padding: 42px 0 4px; }
+  .demo-hero h1 { font-family: var(--mono); font-size: clamp(24px, 4.2vw, 34px); line-height: 1.16; margin: 0 0 10px; letter-spacing: -.01em; }
+  .demo-main { padding-top: 24px; }
+  .demo-split { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .demo-split { grid-template-columns: 1fr; } }
+  .demo-prov { color: var(--faint); font-size: 12.5px; line-height: 1.6; margin: 22px 0 0; max-width: 62em; }
+  .card { background: var(--panel); border: 1px solid var(--border); padding: 18px 20px; }
+  .card h2 { font-family: var(--mono); font-size: 16px; margin: 0 0 10px; }
+  p.small { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin: 8px 0; }
+  .card p.small { margin: 6px 0; }
+  #verdict { font-size: 15.5px; font-weight: 600; padding: 13px 16px; border: 1px solid var(--border); background: var(--panel); margin-bottom: 14px; color: var(--text); }
+  #verdict.ok { color: var(--green); border-color: var(--green); }
+  #verdict.bad { color: var(--red); border-color: var(--red); }
+  #verdict small { display: block; font-weight: 400; font-size: 13.5px; margin-top: 5px; color: var(--muted); }
+  .row { display: flex; gap: 12px; align-items: baseline; padding: 7px 10px; margin-bottom: 6px; border: 1px solid var(--border-soft); background: var(--panel-2); cursor: pointer; font-family: var(--mono); }
+  .row:hover { border-color: var(--faint); }
+  .row.sel { border-color: var(--amber); }
+  .row.edited { border-color: var(--amber-dim); background: #14100a; }
+  .row .seq { font-weight: 700; min-width: 32px; color: var(--amber); font-size: 12.5px; }
+  .row .type { font-weight: 600; min-width: 108px; color: var(--text); font-size: 12.5px; overflow-wrap: anywhere; }
+  .row .meta { color: var(--muted); font-size: 12px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .hash { font-size: 11px; color: var(--faint); white-space: nowrap; }
+  .chip { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border: 1px solid var(--border); color: var(--muted); min-width: 54px; text-align: center; white-space: nowrap; }
+  .chip.ok { color: var(--green); border-color: var(--green); }
+  .chip.bad { color: var(--red); border-color: var(--red); }
+  .chip.edited { color: var(--amber); border-color: var(--amber); }
+  @media (max-width: 560px) {
+    .row { flex-wrap: wrap; row-gap: 3px; }
+    .row .type { min-width: 0; }
+    .row .meta { flex-basis: 100%; order: 5; white-space: normal; overflow-wrap: anywhere; }
+    .row .hash { margin-left: auto; }
+  }
+  .demo-main button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 16px; font-family: var(--mono); font-size: 13.5px; font-weight: 700; cursor: pointer; background: var(--amber); color: #0b0d0f; border: 1px solid var(--amber); }
+  .demo-main button:hover { background: #ffb84f; }
+  .demo-main button.secondary { background: transparent; color: var(--muted); border-color: var(--border); font-weight: 400; }
+  .demo-main button.secondary:hover { color: var(--text); border-color: var(--faint); background: transparent; }
+  .demo-main button:disabled { opacity: .45; cursor: default; }
+  .steps button { background: var(--panel-2); color: var(--muted); border-color: var(--border); font-weight: 400; }
+  .steps button:hover { background: var(--panel-2); color: var(--text); border-color: var(--faint); }
+  .steps button.sel { background: var(--amber); color: #0b0d0f; border-color: var(--amber); font-weight: 700; }
+  .btnrow { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .demo-main textarea { width: 100%; min-height: 170px; background: #05070a; color: var(--text); border: 1px solid var(--border); font-family: var(--mono); font-size: 12.5px; line-height: 1.45; padding: 10px; resize: vertical; }
+  .demo-main textarea:focus { outline: 1px solid var(--amber-dim); }
+  .kv { font-size: 14px; line-height: 1.7; }
+  .kv b { color: var(--text); font-weight: 600; }
+  .demo-main .mono { font-size: 11.5px; word-break: break-all; }
+  .fact { border-top: 1px solid var(--border-soft); padding: 9px 0; }
+  .fact:first-of-type { border-top: none; }
+  .fact .lbl { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+  .tbl-scroll { overflow-x: auto; }
+  .demo-main table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  .demo-main th, .demo-main td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  .demo-main th { background: var(--panel-2); color: var(--text); font-family: var(--mono); font-size: 12.5px; }
+  .demo-main td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pass { color: var(--green); font-weight: 700; } .fail { color: var(--red); font-weight: 700; } .warn { color: var(--amber); font-weight: 700; }
+  pre.term { background: #05070a; color: var(--text); border: 1px solid var(--border); padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  pre.term .ok { color: var(--green); } pre.term .bad { color: #f0a49f; }
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .hidden { display: none; }
+  .big { font-size: 20px; font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .sigline { border-bottom: 1px solid var(--faint); height: 26px; margin: 4px 0 14px; }
+  .siglbl { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
 </style>
 </head>
 <body>
-<header>
-  <h1>AgentTrace — erasure that keeps the proof</h1>
-  <p>Crypto-shredded erasure on real record events: destroy one subject's key and the payloads are gone for good — while the chain, the receipt, and everyone else's evidence still verify.</p>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <a href="../index.html" style="color:inherit;text-decoration:none"><span class="brand-name">Agent<i>Trace</i></span></a>
+      <span class="brand-line">The black box for AI agents</span>
+    </div>
+    <nav class="topnav">
+      <a href="index.html">Demos</a>
+      <a href="faq.html">FAQ</a>
+      <a href="../pilot.html">Pilot</a>
+      <a href="https://github.com/hsooligan95/agent-trace">GitHub</a>
+    </nav>
+  </div>
 </header>
 
-<main style="display:block">
+<div class="wrap demo-hero">
+  <div class="kicker mono">DEMO 5 OF 6 · ERASURE</div>
+  <h1>Erasure that keeps the proof</h1>
+  <p class="lede">Crypto-shredded erasure on real record events: destroy one subject's key and the payloads are gone for good — while the chain, the receipt, and everyone else's evidence still verify.</p>
+</div>
+
+<main class="wrap demo-main">
   <div id="verdict" class="ok">Erasure VERIFIED — chain still OK, key absent, 8 of 8 decrypt attempts failed.
-    <small>The standalone erasure report's verdict on the post-shred record (prov-erasure/erasure-report.md).</small></div>
+    <small>The standalone erasure report's verdict on the post-shred record.</small></div>
 
   <div class="card" style="margin-bottom:18px">
     <h2>The problem this solves</h2>
@@ -85,10 +109,8 @@
     The ciphertext stays, the chain still verifies, and the content is computationally unrecoverable.
     The record never holds the subject's identifier — only <span class="mono">subject_ref</span>,
     a one-way hash of it.</p>
-    <p class="small"><b>What was done for this demo, exactly:</b> the production swarm record's payloads were
-    captured unencrypted, so 8 real events from it (the Hermes lane's first dispatch trace, source seqs in
-    prov-erasure/source-seqs.txt) were re-captured into a scratch store through AgentTrace's own
-    subject-encryption capture path (<span class="mono">erasure.append_subject_event</span>) under the subject
+    <p class="small"><b>What was done for this demo, exactly:</b> the production record's payloads were
+    captured unencrypted, so 8 real events from it (a first dispatch trace) were re-captured into a demonstration store through AgentTrace's own subject-encryption capture path under the subject
     <span class="mono">hermes-lane</span> — the capture path a producer uses when payloads are personal data.
     The shred, the verify and the report below were then run with the real CLI on that scratch store.
     The production record was not touched.</p>
@@ -99,7 +121,7 @@
     <p class="small">Subject key fingerprint <span class="mono">8c2712ceac99e0c9</span> ·
     subject_ref <span class="mono">235e4be1a16c62a5…</span>. With the keyring, each stored envelope
     decrypts back to the original payload (left). As stored, the record holds only ciphertext (right).</p>
-    <table><tr><th>Seq</th><th>Type</th><th>Payload with key (decrypted)</th><th>Payload as stored (ciphertext)</th></tr><tr><td class='num'>1</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "provider": "nvidia", "tier": "light"}</td><td class='mono'>sIAoYGfK82weApwvxwy9eFAKuJHOwyWW8upS6WmjBNxd…</td></tr><tr><td class='num'>2</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>/aZc/fbsv2raC9CTz2YrUCMXx0RfF0YnbVvdEK3AbA==…</td></tr><tr><td class='num'>3</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>3y4j4QUQOy4RzyVi5pF7Jo2lMTX+mnTYXX0Pw3lK79n6…</td></tr><tr><td class='num'>4</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>jQfPPxalN/eC8Ly3Pvh2+NRH2UBKx2l0CINaBoErdw==…</td></tr><tr><td class='num'>5</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>48vCmIrkASY4oaQ4SPkLcEbKZf0SdPa+6+YHQJNI22b6…</td></tr><tr><td class='num'>6</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>5NetscrUqVceEj92PPRN+jglk9o374vZVL0g7jQgOw==…</td></tr><tr><td class='num'>7</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>pn03X2PRK1JGRZvPe3egmtzrf6BJhvClShQx1i2toLsI…</td></tr><tr><td class='num'>8</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>i2q1CYJDFGYNyoU+o0LIUl+OfmKJZiDpWBvxCWUWjQ==…</td></tr></table>
+    <div class="tbl-scroll"><table><tr><th>Seq</th><th>Type</th><th>Payload with key (decrypted)</th><th>Payload as stored (ciphertext)</th></tr><tr><td class='num'>1</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "provider": "nvidia", "tier": "light"}</td><td class='mono'>sIAoYGfK82weApwvxwy9eFAKuJHOwyWW8upS6WmjBNxd…</td></tr><tr><td class='num'>2</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>/aZc/fbsv2raC9CTz2YrUCMXx0RfF0YnbVvdEK3AbA==…</td></tr><tr><td class='num'>3</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>3y4j4QUQOy4RzyVi5pF7Jo2lMTX+mnTYXX0Pw3lK79n6…</td></tr><tr><td class='num'>4</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>jQfPPxalN/eC8Ly3Pvh2+NRH2UBKx2l0CINaBoErdw==…</td></tr><tr><td class='num'>5</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>48vCmIrkASY4oaQ4SPkLcEbKZf0SdPa+6+YHQJNI22b6…</td></tr><tr><td class='num'>6</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>5NetscrUqVceEj92PPRN+jglk9o374vZVL0g7jQgOw==…</td></tr><tr><td class='num'>7</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>pn03X2PRK1JGRZvPe3egmtzrf6BJhvClShQx1i2toLsI…</td></tr><tr><td class='num'>8</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>i2q1CYJDFGYNyoU+o0LIUl+OfmKJZiDpWBvxCWUWjQ==…</td></tr></table></div>
   </div>
 
   <div class="card" style="margin-bottom:18px">
@@ -132,8 +154,17 @@ decrypt attempt -> KeyUnavailable: no key available for subject_ref 235e4be1a16c
     for the operator.</p>
   </div>
 </main>
-<footer>Demo 5 of the AgentTrace suite · All operations run with the real CLI/API on 2026-12-29; the scratch
-store before and after shredding, the keyring state, and the full report are in prov-erasure/ beside this file.</footer>
+
+<div class="wrap">
+  <p class="demo-prov">Demo 5 of 6 · All operations were run with the real AgentTrace CLI on 2026-12-29, on a demonstration store built from real production events. The production record was not touched.</p>
+</div>
+
+<footer>
+  <div class="wrap foot-in">
+    <span class="foot-links"><a href="index.html">&larr; All demos</a></span>
+    <span class="foot-links"><a href="faq.html">FAQ</a><a href="../pilot.html">Start the pilot &rarr;</a></span>
+  </div>
+</footer>
 
 <script>
 "use strict";

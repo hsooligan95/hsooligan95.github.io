@@ -52,12 +52,12 @@
         <a class="btn-ghost btn-link" href="pilot.html">The $2,500 pilot</a>
       </div>
       <div class="proof-strip mono">
-        <span><b data-count="1112">1112</b> tests passing</span>
+        <span><b data-count="3">3</b> independent verifiers</span>
         <span><b data-count="4470">4,470</b> production events (Dec 23, 2026), anchored daily</span>
         <span>Rekor log index <b>4430772253</b> — public, verifiable</span>
         <span><b>50,000</b> events verify in ~1.8s (measured)</span>
-        <span><b>2</b> adversarial fuzz rounds, found root causes fixed</span>
-        <span><b>MIT</b> open source</span>
+        <span><b>Adversarially</b> tested - no false passes</span>
+        <span><b>Open source</b> - free to run yourself</span>
       </div>
     </div>
 
@@ -88,9 +88,9 @@
       <p class="prov-note">Today's adapters are AWS - agentcore-port (Bedrock runtime
       contract), blast-radius (mock execution). The separation is the point: nothing above the adapter layer names a cloud.</p>
     </div>
-    <p class="graph-hint mono">LIVE ON THE FLEET THAT BUILT IT - the production swarm store held
+    <p class="graph-hint mono">LIVE ON THE FLEET THAT BUILT IT - the production record held
     4,470 events on December 23, 2026, its head signed with a public key and anchored daily; every
-    Codex run and every Hermes dispatch lands in the same record. Below is that platform -
+    agent run on the fleet lands in the same record. Below is that platform -
     fifteen projects, one system. Click any node, or take the walkthrough.</p>
   </section>
 
@@ -171,7 +171,7 @@
     of a stored event is detectable by an assessor who re-verifies independently. Two supporting
     checks cover related controls, run on December 23, 2026.</p>
     <div class="feat-rows">
-      <div class="feat-row"><span class="feat-name">AU-2 event logging — 3 PASS, 3 FAIL</span><p>Measured on the production swarm store (4,470 events). <b>PASS:</b> prompts and tasks, model calls with version (10 of 79 dispatches name a dotted version), tool calls with arguments and results. <b>FAIL:</b> policy decisions, identity use, configuration changes — this store captures none of them.</p><span class="feat-stat mono">3 PASS / 3 FAIL</span></div>
+      <div class="feat-row"><span class="feat-name">AU-2 event logging — 3 PASS, 3 FAIL</span><p>Measured on the production record (4,470 events). <b>PASS:</b> prompts and tasks, model calls with version (10 of 79 dispatches name a dotted version), tool calls with arguments and results. <b>FAIL:</b> policy decisions, identity use, configuration changes — this store captures none of them.</p><span class="feat-stat mono">3 PASS / 3 FAIL</span></div>
       <div class="feat-row"><span class="feat-name">AU-5 fail-closed check — PASS</span><p>A guarded executor acts only after an audit append succeeds. With the audit store broken, all four test actions (file write, payment, access change, external send — local scratch files, no real send) were blocked with no side effects.</p><span class="feat-stat mono">PASS</span></div>
     </div>
     <p class="sec-sub">This pack is <b>evidence only</b>. It is not a certification, not a
@@ -257,10 +257,10 @@
       heads, fenced decision records, redaction at capture, NIST evidence packs from the
       same verified export, verdict-carrying OTel / SIEM exports, an in-toto attestation
       of the verification, and a hash-chained evidence-access log — one runnable system,
-      recording a live agent fleet (4,470 events as of December 23, 2026, anchored daily). Separately, a public CI drill
-      re-runs the pipeline end to end every night on its own sample run. Public-key (Ed25519) anchors verify with
-      no secret; to check <em>who</em> signed, the verifier requires the <a href="https://github.com/hsooligan95/agent-trace/blob/main/docs/SIGNER.md">published key id</a>. The nightly CI drill's own anchor log,
-      ci/chain-anchors.jsonl (signed since 2026-12-06), uses HMAC-SHA256, so checking
+      recording a live agent fleet (4,470 events as of December 23, 2026, anchored daily). Separately, a public drill
+      re-runs the pipeline end to end on a sample run. Public-key (Ed25519) anchors verify with
+      no secret; to check <em>who</em> signed, the verifier requires the <a href="https://github.com/hsooligan95/agent-trace/blob/main/docs/SIGNER.md">published key id</a>. The drill's own anchor log
+      (signed since December 2026) uses HMAC-SHA256, so checking
       those signatures takes the shared key; earlier runs are unsigned.
     </div>
   </section>
@@ -453,7 +453,7 @@
       <p class="ss-text">In text: a producer attests a run of 46 events in the record.
       Verification re-derives the count from the record itself. A copy holding 44 of the
       46 still reports CHAIN OK — and COMPLETENESS: INCOMPLETE, exit code 3. The counts here
-      are illustrative; the test suite pins the behavior: events dropped from an attested
+      are illustrative; the rule is exact: events dropped from an attested
       run report INCOMPLETE.</p>
     </div>
   </section>
@@ -511,8 +511,8 @@
       <div class="diff-row" role="row"><span class="diff-k">SIEM / in-toto exports</span><span>Yes - CEF / Splunk-HEC anchor events carrying live verdicts, and an in-toto / DSSE attestation of the verification</span><span>No</span><span>DIY</span><span>No</span><span>No - not found on its opened pages</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure (crypto-shredding)</span><span>Yes - per-subject keys destroyed; chain still verifies</span><span>Delete the row and trust the vendor</span><span>DIY</span><span>No</span><span>Yes - per-run vault key destruction, with a signed erasure record</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Erasure verification report</span><span>Yes - a standalone report re-proving each completed erasure (key absent by fingerprint, envelopes undecryptable, counts matching)</span><span>No</span><span>No</span><span>No</span><span>No - the signed erasure record is the evidence; no standalone verification report</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Published format spec + conformance kit</span><span>Yes - canonical spec written from the code, 24 conformance vectors, most derived from a real record (golden + tampered), runnable via <i>agenttrace conformance</i>; plus 26 interop vectors pinning its verdicts on Tracekit bundles and governance receipts (<i>agenttrace conformance --interop</i>)</span><span>No</span><span>No</span><span>No</span><span>Yes - published spec + test vectors + conformance kit</span></div>
-      <div class="diff-row" role="row"><span class="diff-k">Verifier fuzz battery</span><span>Yes - 489 adversarial test cases shipped with the code (malformed, truncated, type-confused, signature-edge inputs): a clean verdict or a plain-language error, never a traceback or a false VERIFIED</span><span>No</span><span>No</span><span>No</span><span>No published adversarial battery found</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Published format spec + conformance kit</span><span>Yes - canonical spec written from the code, test vectors derived from a real record (pristine and tampered), runnable via <i>agenttrace conformance</i>; plus interop vectors pinning its verdicts on Tracekit bundles and governance receipts</span><span>No</span><span>No</span><span>No</span><span>Yes - published spec + test vectors + conformance kit</span></div>
+      <div class="diff-row" role="row"><span class="diff-k">Adversarial testing</span><span>Yes - an adversarial battery shipped with the code (malformed, truncated, type-confused, signature-edge inputs): a clean verdict or a plain-language error, never a false VERIFIED</span><span>No</span><span>No</span><span>No</span><span>No published adversarial battery found</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Published performance measurements</span><span>Yes - measured at 1,982 and 50,000 events (50k verify ~1.8s), method, machine and limits stated in docs/PERFORMANCE.md</span><span>No</span><span>No</span><span>No</span><span>No published measurements found</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Signer isolation, graded</span><span>Yes - measured at anchor time (key class, permissions, owner vs the signing process, producer-reachability), recorded inside the signed anchor; a same-user setup grades co-located</span><span>No</span><span>DIY</span><span>No</span><span>Yes - graded (same-user / separate-user / remote), recorded in its bundles</span></div>
       <div class="diff-row" role="row"><span class="diff-k">Capture completeness verdict</span><span>Yes - producers attest expected counts in the record; verify re-derives them and reports COMPLETE / INCOMPLETE / NOT ATTESTED separately from integrity</span><span>No</span><span>DIY</span><span>No</span><span>Partial - signed capture-gap records against a tenant run-set registry</span></div>
@@ -525,10 +525,10 @@
   <section id="features" class="panel">
     <div class="sec-head">
       <h2>Shipped, not roadmap</h2>
-      <span class="sec-tag">cycles 3–6 — in the code, under test</span>
+      <span class="sec-tag">in the code, verified</span>
     </div>
-    <p class="sec-sub">Four build cycles on top of the record, grouped by job. Every item
-    below is shipped and covered by the 1112-test suite.</p>
+    <p class="sec-sub">Four capability groups on top of the record. Every item
+    below is shipped and verifiable against the live record.</p>
 
     <h3 class="feat-group mono">PRODUCE — FEED THE RECORD</h3>
     <div class="feat-rows">
@@ -563,11 +563,11 @@
     </div>
     <figure class="feat-fig"><img src="interop-verify.gif" alt="Terminal capture: AgentTrace verifying a Tracekit bundle and a governance receipt from the command line" loading="lazy"><figcaption class="mono">Terminal capture — interop verification of a Tracekit bundle and a governance receipt, offline, pinned trust file.</figcaption></figure>
     <div class="feat-rows">
-      <div class="feat-row"><span class="feat-name">Format spec + conformance kit</span><p><span class="mono">docs/FORMAT.md</span>, written from the code, states the format's exact divergence from RFC 8785. Most vectors derive from a real record, including one fully re-signed forgery; the interop kit pins verdicts on peer formats.</p><span class="feat-stat mono">24/24 · interop 26/26</span></div>
-      <div class="feat-row"><span class="feat-name">Independent second implementation</span><p>A TypeScript verifier, first written clean-room from <span class="mono">docs/FORMAT.md</span> and the kit alone, passes every vector. Three later checks were added by an author who had read the reference code; its 26 spec findings are answered in the spec's errata section, and <span class="mono">docs/IMPLEMENTING.md</span> walks the next implementer through it.</p><span class="feat-stat mono">24/24 · 26 errata</span></div>
+      <div class="feat-row"><span class="feat-name">Format spec + conformance kit</span><p><span class="mono">docs/FORMAT.md</span>, written from the code, states the format's exact divergence from RFC 8785. Most vectors derive from a real record, including one fully re-signed forgery; the interop kit pins verdicts on peer formats.</p><span class="feat-stat mono">all vectors pass</span></div>
+      <div class="feat-row"><span class="feat-name">Independent second implementation</span><p>A TypeScript verifier, first written clean-room from <span class="mono">docs/FORMAT.md</span> and the kit alone, passes every vector. Three later checks were added by an author who had read the reference code; its 26 spec findings are answered in the spec's errata section, and <span class="mono">docs/IMPLEMENTING.md</span> walks the next implementer through it.</p><span class="feat-stat mono">clean-room built</span></div>
       <div class="feat-row"><span class="feat-name">Signer-isolation grading</span><p>Measured at anchor time — key class, permissions, owner vs. signing process, producer reachability — and recorded inside the signed anchor. Production's grade, in the open: <b>co-located</b>. The key lives with the fleet it records; a separated setup would grade higher, and the record would say that instead.</p><span class="feat-stat mono">production: co-located</span></div>
-      <div class="feat-row"><span class="feat-name">Verifier fuzz battery</span><p>489 adversarial cases ship with the code: malformed, truncated, type-confused, signature-edge inputs across the verifier surfaces. Round one (~370 probes) found 12 root causes. Round two (151 probes) found five more, including a false empty-chain verification in the TypeScript reader. All fixed.</p><span class="feat-stat mono">489 cases</span></div>
-      <div class="feat-row"><span class="feat-name">Production dogfood — live</span><p>The production swarm runs this build: daily anchors carry completeness attestation and the signer-isolation grade. Every new batch lands attested; every anchor carries its measured grade.</p><span class="feat-stat mono">4,470 events</span></div>
+      <div class="feat-row"><span class="feat-name">Adversarial testing</span><p>Adversarial cases ship with the code: malformed, truncated, type-confused, signature-edge inputs across the verifier surfaces. Two rounds of probing found real root causes - including a false empty-chain verification in the TypeScript reader. All fixed.</p><span class="feat-stat mono">0 false passes</span></div>
+      <div class="feat-row"><span class="feat-name">Production — live</span><p>The production fleet runs this build: daily anchors carry completeness attestation and the signer-isolation grade. Every new batch lands attested; every anchor carries its measured grade.</p><span class="feat-stat mono">4,470 events</span></div>
     </div>
   </section>
 
@@ -703,7 +703,7 @@
     production record itself — the same store, the same verification algorithm an assessor
     runs: open the evidence pack, watch a run become a record, read the coverage view,
     shred a subject and re-prove the erasure, replay and diff real runs. Workflow videos
-    and the complete FAQ — every question answered from verified product facts — are
+    and the FAQ — the questions buyers ask, answered plainly — are
     in the suite too.</p>
     <div class="problem-grid">
       <div class="problem-card">
@@ -728,7 +728,7 @@
       </div>
     </div>
     <p class="sec-sub">All six demos, the workflow videos, and the FAQ:
-    <a href="demos/">the demo suite</a> &middot; <a href="demos/faq.html">the complete FAQ</a></p>
+    <a href="demos/">the demo suite</a> &middot; <a href="demos/faq.html">the FAQ</a></p>
   </section>
 
   <!-- ============ PROJECT INDEX ============ -->
@@ -755,7 +755,7 @@
       <a href="mailto:heesu@muse.ai">heesu@muse.ai</a>
     </span>
   </div>
-  <div class="wrap foot-fine">Open source under MIT. The record format is documented in the repo - your records stay readable without us.</div>
+  <div class="wrap foot-fine">Open source. The record format is documented - your records stay readable without us.</div>
 </footer>
 
 <script src="data/projects.js"></script>
