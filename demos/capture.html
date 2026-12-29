@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentTrace — Capture Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:#f4f6f8; color:#1c2733; }
+  header { background:#0f2a43; color:#fff; padding:20px 28px; }
+  header h1 { margin:0 0 6px; font-size:24px; letter-spacing:.2px; }
+  header p { margin:0; max-width:900px; font-size:14.5px; line-height:1.5; color:#cfdde9; }
+  header b { color:#fff; }
+  main { display:grid; grid-template-columns: 1fr 380px; gap:18px; padding:18px 28px 28px; max-width:1280px; margin:0 auto; }
+  @media (max-width: 900px){ main{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid #d9e1e8; border-radius:10px; padding:16px 18px; }
+  .card h2 { margin:0 0 8px; font-size:16px; }
+  .card p.small { font-size:13px; color:#47617a; line-height:1.5; margin:6px 0; }
+  #verdict { font-size:16.5px; font-weight:600; padding:14px 18px; border-radius:10px; margin-bottom:14px; border:1px solid #d9e1e8; background:#fff; }
+  #verdict.ok { background:#e7f6ec; border-color:#8fd0a2; color:#14532d; }
+  #verdict.bad { background:#fdecec; border-color:#f0a3a3; color:#7f1d1d; }
+  #verdict small { display:block; font-weight:400; font-size:13.5px; margin-top:4px; }
+  .row { display:flex; gap:14px; align-items:baseline; padding:7px 10px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
+  .row:hover { background:#eef4fa; }
+  .row.sel { background:#e3eefb; border-color:#9dbfdd; }
+  .row.edited { background:#fff7e6; }
+  .row .seq { font-weight:700; width:34px; color:#0f2a43; }
+  .row .type { font-weight:600; width:110px; }
+  .row .meta { color:#47617a; font-size:12.5px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .hash { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; color:#6b8299; }
+  .chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:#e8edf1; color:#47617a; min-width:52px; text-align:center; }
+  .chip.ok { background:#cdeed6; color:#14532d; }
+  .chip.bad { background:#fbd5d5; color:#7f1d1d; }
+  .chip.edited { background:#fde9bd; color:#7c4a03; }
+  button { font-size:14px; font-weight:600; border-radius:8px; border:1px solid #0f2a43; padding:9px 16px; cursor:pointer; background:#0f2a43; color:#fff; }
+  button.secondary { background:#fff; color:#0f2a43; }
+  button:disabled { opacity:.45; cursor:default; }
+  .btnrow { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  textarea { width:100%; min-height:170px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.45; border:1px solid #c4d2de; border-radius:8px; padding:10px; }
+  .kv { font-size:13px; line-height:1.65; }
+  .kv b { color:#0f2a43; }
+  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; word-break:break-all; color:#33475c; }
+  .fact { border-top:1px solid #e3eaf0; padding:9px 0; }
+  .fact:first-of-type { border-top:none; }
+  .fact .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:#6b8299; }
+  footer { max-width:1280px; margin:0 auto; padding:0 28px 24px; font-size:12.5px; color:#6b8299; }
+
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { border:1px solid #d9e1e8; padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef4fa; color:#0f2a43; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pass { color:#14532d; font-weight:700; } .fail { color:#7f1d1d; font-weight:700; }
+  .warn { color:#7c4a03; font-weight:700; }
+  pre.term { background:#0f2a43; color:#d7e5f2; border-radius:10px; padding:14px 16px;
+    font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.55;
+    overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+  pre.term .ok { color:#8fd0a2; } pre.term .bad { color:#f0a3a3; }
+  .steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .steps button.sel { background:#1d4e79; border-color:#1d4e79; }
+  .hidden { display:none; }
+  .big { font-size:20px; font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width: 900px){ .grid2{ grid-template-columns:1fr; } }
+  .row .type { width:172px; }
+  .sigline { border-bottom:1px solid #8496a8; height:26px; margin:4px 0 14px; }
+  .siglbl { font-size:12px; color:#47617a; text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AgentTrace — how a run becomes a record</h1>
+  <p>Capture is the front door: a producer's raw output goes in, a sealed, hash-chained, completeness-attested record comes out. Shown on the Hermes lane's real drop file, ingested live by the real CLI.</p>
+</header>
+
+<main style="display:block">
+  <div id="verdict">Press <b>Build the record</b> and watch capture turn a producer's output into a sealed chain.</div>
+  <div class="grid2">
+    <div class="card">
+      <h2>The raw material — a real producer drop file</h2>
+      <p class="small">Producers that cannot link the AgentTrace library hand it a <b>drop file</b>: one JSON
+      event per line, in the order things happened. This is the real file the Hermes lane emitted
+      (<span class="mono">hermes-drop.jsonl</span>, 171 lines, 2026-12-15) — model dispatches to NVIDIA
+      models, with the model, tier and provider on every call. Its first three lines, verbatim:</p>
+      <pre class="term">{"type": "dispatch_started", "trace_id": "trace-hermes-20261215T045454Z-1646286", "source": "hermes", "ts": "2026-12-15T04:54:54Z", "payload": {"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "tier": "light", "provider": "nvidia"}}
+{"type": "dispatch_finished", "trace_id": "trace-hermes-20261215T045454Z-1646286", "source": "hermes", "ts": "2026-12-15T04:54:59Z", "payload": {"exit_code": 0}}
+{"type": "dispatch_started", "trace_id": "trace-hermes-20261215T050322Z-1647926", "source": "hermes", "ts": "2026-12-15T05:03:22Z", "payload": {"model": "nvidia/nemotron-3-ultra-550b-a55b", "tier": "standard", "provider": "nvidia"}}</pre>
+      <p class="small">On 2026-12-29 this file was fed to the real CLI:
+      <span class="mono">agenttrace ingest --drop hermes-drop.jsonl --attest-completeness</span></p>
+      <pre class="term">ingested 171 events from drop file (hermes-drop.jsonl)
+store now holds 173 events; chain ok=True</pre>
+      <p class="small">173, not 171: ingest wraps the batch in a <b>capture-completeness attestation</b> —
+      a <span class="mono">capture_run_started</span> event before the batch and a
+      <span class="mono">capture_run_finished</span> after it, declaring the expected count (171).
+      Verification later re-derives the count from the record itself; a batch that lost events
+      in transit cannot close cleanly.</p>
+    </div>
+    <div class="card">
+      <h2>The record being built</h2>
+      <div class="btnrow">
+        <button id="btn-build">Build the record</button>
+        <button id="btn-verify" class="secondary" disabled>Verify the opening 30</button>
+      </div>
+      <p class="small" id="build-note">The first 30 events of the ingested store, appended one at a time —
+      each new event's seal covers its contents and the seal before it. The full store holds 173 events.</p>
+      <div id="events"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2>What the verifier said about the finished capture</h2>
+    <pre class="term"><span class="ok">Chain OK — 173 events, every hash verified.
+Completeness: COMPLETE — 1 attested run(s), all closed, counts re-derived from the record and matching, no gaps declared.</span>
+(exit code 0 — agenttrace verify, prov-capture/ingest-output.txt)</pre>
+    <p class="small">Mid-capture the same check reads differently, and that is by design: verifying the
+    opening 30 events — after the attestation opened but before it closed — reports
+    <b>Completeness: INCOMPLETE</b> (exit code 3): <i>run 'ingest-f5ffda9234cf': run never closed:
+    capture_run_started at seq 1 has no capture_run_finished</i>. A capture session only earns
+    COMPLETE when its closing event lands and the re-derived count matches the declared one.</p>
+  </div>
+</main>
+<footer>Demo 3 of the AgentTrace suite · Real drop file and real ingest run of 2026-12-29; the ingested
+store, its prefix and both verify outputs are in prov-capture/ beside this file.</footer>
+
+<script>
+"use strict";
+function pyStr(s){
+  let out = '"';
+  for (let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i);
+    if (c === 0x22) out += '\\"';
+    else if (c === 0x5c) out += '\\\\';
+    else if (c === 0x08) out += '\\b';
+    else if (c === 0x09) out += '\\t';
+    else if (c === 0x0a) out += '\\n';
+    else if (c === 0x0c) out += '\\f';
+    else if (c === 0x0d) out += '\\r';
+    else if (c < 0x20 || c > 0x7e) out += '\\u' + c.toString(16).padStart(4, '0');
+    else out += s[i];
+  }
+  return out + '"';
+}
+function pyNum(v){
+  if (Number.isInteger(v)) return String(v);
+  const m = v.toExponential().match(/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/);
+  const sign = m[1], digits = m[2] + (m[3] || ''), E = parseInt(m[4], 10);
+  if (E >= -4 && E < 16){
+    let s;
+    if (E >= digits.length - 1) s = digits + '0'.repeat(E - digits.length + 1) + '.0';
+    else if (E >= 0) s = digits.slice(0, E + 1) + '.' + digits.slice(E + 1);
+    else s = '0.' + '0'.repeat(-E - 1) + digits;
+    return sign + s;
+  }
+  const mant = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits[0];
+  return sign + mant + 'e' + (E < 0 ? '-' : '+') + String(Math.abs(E)).padStart(2, '0');
+}
+function canonical(v){
+  if (v === null) return 'null';
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') return pyNum(v);
+  if (typeof v === 'string') return pyStr(v);
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  const keys = Object.keys(v).sort((a, b) => {
+    const A = [...a], B = [...b];
+    for (let i = 0; i < Math.min(A.length, B.length); i++){
+      const d = A[i].codePointAt(0) - B[i].codePointAt(0);
+      if (d) return d;
+    }
+    return A.length - B.length;
+  });
+  return '{' + keys.map(k => pyStr(k) + ':' + canonical(v[k])).join(',') + '}';
+}
+async function sha256hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function eventHash(ev){
+  const copy = Object.assign({}, ev);
+  delete copy.hash;
+  return sha256hex(canonical(copy));
+}
+const RAW = ["{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-29T11:02:43.540174+00:00\", \"source\": \"hermes\", \"agent\": \"agenttrace-ingest\", \"type\": \"capture_run_started\", \"kind\": \"event\", \"payload\": {\"run_id\": \"ingest-f5ffda9234cf\", \"producer\": \"hermes\", \"scope\": \"session\"}, \"seq\": 1, \"prev_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"85f4454cc4d61dbddb0cb42907555ebd8b6e43dbef7ca1d1487100bdbcb0f0b2\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-15T04:54:54Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3.5-lightning-30b-a3b\", \"tier\": \"light\", \"provider\": \"nvidia\"}, \"drop_id\": \"b03cb948f527f7f966d84778a600b9a39533d520818ecc4dd6640b1a9eef8c9f\", \"seq\": 2, \"prev_hash\": \"85f4454cc4d61dbddb0cb42907555ebd8b6e43dbef7ca1d1487100bdbcb0f0b2\", \"hash\": \"d18fd01f50447e0749db63d13d357baa53a565d08744d8899b354b83270258ec\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-15T04:54:59Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"215dde9f2bd5aaf0aad1c8061cae8082457643f0ff48070d524c52d5a0821a3f\", \"seq\": 3, \"prev_hash\": \"d18fd01f50447e0749db63d13d357baa53a565d08744d8899b354b83270258ec\", \"hash\": \"663631f98f159374483a12bfd50ff9e4e5a4e0d5c54a4f65ae936bf2d642d2bd\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T050322Z-1647926\", \"ts\": \"2026-12-15T05:03:22Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"3bb2ff2ba1256efb4710823673b7444812c67cfe0cdd28d0968a3dfe47fec4f4\", \"seq\": 4, \"prev_hash\": \"663631f98f159374483a12bfd50ff9e4e5a4e0d5c54a4f65ae936bf2d642d2bd\", \"hash\": \"56a5023ab40fbe942f0e968e4ec3eb79d621534c2afa711adba376c88a9cd3d6\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T050322Z-1647926\", \"ts\": \"2026-12-15T05:04:22Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"1eb7e75dfd5f54bb8c9c84d2e55b6c6f10afad1aa9491d44205b6a2093ac329a\", \"seq\": 5, \"prev_hash\": \"56a5023ab40fbe942f0e968e4ec3eb79d621534c2afa711adba376c88a9cd3d6\", \"hash\": \"7835d172b4229a482a954b80822ecd7dda757cfc9b232d0d54201c5166074cb4\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T053134Z-1653200\", \"ts\": \"2026-12-15T05:31:34Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"649c253e40e72940a9e598893a91a3eb871ee8044f02a754aa9dae93802371d7\", \"seq\": 6, \"prev_hash\": \"7835d172b4229a482a954b80822ecd7dda757cfc9b232d0d54201c5166074cb4\", \"hash\": \"64ea2b063839b97207555b0bf7ba0307d91bc44a24203b313eb394a54bc44de2\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T053134Z-1653200\", \"ts\": \"2026-12-15T05:33:46Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"d62a89b6cc46058a7c39aac20fcda33c5d66172c60e0f79ad90449fed41b15cc\", \"seq\": 7, \"prev_hash\": \"64ea2b063839b97207555b0bf7ba0307d91bc44a24203b313eb394a54bc44de2\", \"hash\": \"2be8702b11d2d42a940148bc7919f05223a331bd062efa33ee93d78a29a830f6\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T060244Z-1659005\", \"ts\": \"2026-12-15T06:02:44Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"f591a793904adf3cd540842658ef3ce129e3b8c32a32fe100d9547f15a8ed5f1\", \"seq\": 8, \"prev_hash\": \"2be8702b11d2d42a940148bc7919f05223a331bd062efa33ee93d78a29a830f6\", \"hash\": \"b0658d6740e60bd1a1043827098c194859b51e3a7233829f0babf32c4316340e\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T060244Z-1659005\", \"ts\": \"2026-12-15T06:03:57Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"dfe1e36393640c89b7fc507a93b2090a83708f5126eaf7e3fc2f0cc6745c95a9\", \"seq\": 9, \"prev_hash\": \"b0658d6740e60bd1a1043827098c194859b51e3a7233829f0babf32c4316340e\", \"hash\": \"80ec585a9a2427130988f589cd0d24dded15f3dbe5acf0d3c343d0b63b1637bf\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T063142Z-1664498\", \"ts\": \"2026-12-15T06:31:42Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"03d12f526ddc50de92937c8a9862a17f1b28a3e33d8bdec3d81ba5454a995f3d\", \"seq\": 10, \"prev_hash\": \"80ec585a9a2427130988f589cd0d24dded15f3dbe5acf0d3c343d0b63b1637bf\", \"hash\": \"c617dc20d4ac129772535da87cde07243fb190060fb144c8986a0b3abc135c0d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T063142Z-1664498\", \"ts\": \"2026-12-15T06:32:36Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"02ae2c274d420a3a0efeedc4fd1c504dc2e5ef856b79bf72ba77aa021e7f6b65\", \"seq\": 11, \"prev_hash\": \"c617dc20d4ac129772535da87cde07243fb190060fb144c8986a0b3abc135c0d\", \"hash\": \"ee3d1b07fc622d5b18af4a17742caad51994153e5b0114fc0280780e026d197f\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T070149Z-1670373\", \"ts\": \"2026-12-15T07:01:49Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"c66344fd9ca1436259cc933359370c4d284956f81dfa6d895b3587a8adcf5ac1\", \"seq\": 12, \"prev_hash\": \"ee3d1b07fc622d5b18af4a17742caad51994153e5b0114fc0280780e026d197f\", \"hash\": \"9dc01098bfe76f6031fc421496fb7f61dee8c66bdb8a7a4f99056c4b56a9dce7\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T070149Z-1670373\", \"ts\": \"2026-12-15T07:03:15Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"89c3e6b66d7b6e4ec7299b499bc0d545d04c2d17b3d6f4a2b0717713d8f05b7d\", \"seq\": 13, \"prev_hash\": \"9dc01098bfe76f6031fc421496fb7f61dee8c66bdb8a7a4f99056c4b56a9dce7\", \"hash\": \"0eda9cd83e1ad12dfecfae5efc38a0d30bb9b29948c877003c3cf728cf1d9235\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T073201Z-1675967\", \"ts\": \"2026-12-15T07:32:01Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"db6a2a3a92d6aa6f983544bcf8bcba2d83745f45763df36545c72ab0b8f42a86\", \"seq\": 14, \"prev_hash\": \"0eda9cd83e1ad12dfecfae5efc38a0d30bb9b29948c877003c3cf728cf1d9235\", \"hash\": \"a852d8667fb759d29883883ef854354b2985d84cb7428c5e3a16660409ba3bef\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T073201Z-1675967\", \"ts\": \"2026-12-15T07:33:38Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"1089079f6f10827f15495d9c044a745b2f3f9694fc317456ac8a55dfa89bad33\", \"seq\": 15, \"prev_hash\": \"a852d8667fb759d29883883ef854354b2985d84cb7428c5e3a16660409ba3bef\", \"hash\": \"2458306da4abf02bdd7743cc13098f57b2ede730b15e68d881f411bdcd5ce551\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T080200Z-1681512\", \"ts\": \"2026-12-15T08:02:00Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"26c5a5b202ac35271f336135fbdfc075c98cf774aaa9e907d2677f3d2ac9dba4\", \"seq\": 16, \"prev_hash\": \"2458306da4abf02bdd7743cc13098f57b2ede730b15e68d881f411bdcd5ce551\", \"hash\": \"b9721c1fc1477e537a66e685a8701bf4cf43dd5675cf43212b932f8c78feb26d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T080200Z-1681512\", \"ts\": \"2026-12-15T08:02:47Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"ef79d7913c35f7f53333873cfc1da99d89bf4188f12b2f00ecab8bb692d0586b\", \"seq\": 17, \"prev_hash\": \"b9721c1fc1477e537a66e685a8701bf4cf43dd5675cf43212b932f8c78feb26d\", \"hash\": \"2c5e01de6d1c80c7a58658c7ba9c9c2f3884da119b41995e6cafca1aadce7381\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T083340Z-1688096\", \"ts\": \"2026-12-15T08:33:40Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"a630d736ba56612df8e9b18519f1ad32060906bf9848b2a6c5584c7a710c13a3\", \"seq\": 18, \"prev_hash\": \"2c5e01de6d1c80c7a58658c7ba9c9c2f3884da119b41995e6cafca1aadce7381\", \"hash\": \"0b68f2671b6d2fac0a0d3e426fe52e42df0c548e1d8fed888f76e30abd06dba4\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T083340Z-1688096\", \"ts\": \"2026-12-15T08:35:11Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"887f0aac1beea01d22e07b5b532454372bf9af7db8a43802a770c9e23e398c1d\", \"seq\": 19, \"prev_hash\": \"0b68f2671b6d2fac0a0d3e426fe52e42df0c548e1d8fed888f76e30abd06dba4\", \"hash\": \"c10e0f5ba557acf3da76433c4d95bb3699b8968a1f7a942df1d89fb723926c7d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T090324Z-1693952\", \"ts\": \"2026-12-15T09:03:24Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"7ed744df351c21f8a0336580515d9e96b79f47f6df7335a8aed1d5f414c7bff6\", \"seq\": 20, \"prev_hash\": \"c10e0f5ba557acf3da76433c4d95bb3699b8968a1f7a942df1d89fb723926c7d\", \"hash\": \"533340dc872fc6d32adb392a4b819117579f488ab4209ee83a8c63d156c7478c\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T090324Z-1693952\", \"ts\": \"2026-12-15T09:05:10Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"bb075ff23c5eb6a4aa8d186b4530b52e3bea1da273d39437a64661b5b4fc057a\", \"seq\": 21, \"prev_hash\": \"533340dc872fc6d32adb392a4b819117579f488ab4209ee83a8c63d156c7478c\", \"hash\": \"d6a395876fef8019184ed5e71926c69147775241265d7003882042db8db0cac5\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T093229Z-1699560\", \"ts\": \"2026-12-15T09:32:29Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"16bf7d629522d43537057b87fdaa06456e6a0be2bd9fdaf97645a47025c52caf\", \"seq\": 22, \"prev_hash\": \"d6a395876fef8019184ed5e71926c69147775241265d7003882042db8db0cac5\", \"hash\": \"8df0c533b25f64265bf3427b6b65e555092127e2c5bec9daadbc05cd71727277\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T093229Z-1699560\", \"ts\": \"2026-12-15T09:34:15Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"80ca4c5c7238e74167cc45590d1414741d273365b7a676b3510e1a2aac94215e\", \"seq\": 23, \"prev_hash\": \"8df0c533b25f64265bf3427b6b65e555092127e2c5bec9daadbc05cd71727277\", \"hash\": \"0edc31a195a15366a8ec6a70417dbc617a1cf2997fc42024f36ce8d9f1e5234b\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T100240Z-1705620\", \"ts\": \"2026-12-15T10:02:40Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"b939205f97201c12bd26c9c485a2f980a642fd81bd06332ca708a1c55c6f799b\", \"seq\": 24, \"prev_hash\": \"0edc31a195a15366a8ec6a70417dbc617a1cf2997fc42024f36ce8d9f1e5234b\", \"hash\": \"38fb5ada2fa65bcd03ce88062b4a51bb6acddaef45644e17d2fb2638d1d19f9b\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T100240Z-1705620\", \"ts\": \"2026-12-15T10:04:34Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"4d9af554e98b50ea1747f899da391a0bfc308c15c740612616fb8d4f87f4f97d\", \"seq\": 25, \"prev_hash\": \"38fb5ada2fa65bcd03ce88062b4a51bb6acddaef45644e17d2fb2638d1d19f9b\", \"hash\": \"1385671d2d1723ae6a19a93a0651512d89ca409936bb1d82d234f8c8fca5e20a\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T103148Z-1711201\", \"ts\": \"2026-12-15T10:31:48Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"6b5447c2e1dcc6d60ac6434994ad1c7f81ff7f537544a936cc840e75778ab3ed\", \"seq\": 26, \"prev_hash\": \"1385671d2d1723ae6a19a93a0651512d89ca409936bb1d82d234f8c8fca5e20a\", \"hash\": \"1f4a8dff9d98b1c60147d5b2703cc5b8fa366377684c181e735888a3ad6724b8\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T103148Z-1711201\", \"ts\": \"2026-12-15T10:33:19Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"ba7c7c6df33255cf668d9a015fea51bc6d21f8027c904efc3b8f8f01320bc169\", \"seq\": 27, \"prev_hash\": \"1f4a8dff9d98b1c60147d5b2703cc5b8fa366377684c181e735888a3ad6724b8\", \"hash\": \"75a8bcc4e2c5088f3cb28712af4eca771b8ff267d6dd1bdd8776263ec49f0c46\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T110156Z-1716878\", \"ts\": \"2026-12-15T11:01:56Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"f47bd9b0ddb103c84225ffa8cb9e036b6c48a633e2931ca0e03e0a94d03e1dd9\", \"seq\": 28, \"prev_hash\": \"75a8bcc4e2c5088f3cb28712af4eca771b8ff267d6dd1bdd8776263ec49f0c46\", \"hash\": \"42ec4b8ed5c75025fd417a7a5d0959ae3a466de6ba211113083e5d4670d1ab51\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T110156Z-1716878\", \"ts\": \"2026-12-15T11:05:21Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"d07a23a9bd41e1548a610b2fa53d9a2475c6532797671fa0f423ef5268f55075\", \"seq\": 29, \"prev_hash\": \"42ec4b8ed5c75025fd417a7a5d0959ae3a466de6ba211113083e5d4670d1ab51\", \"hash\": \"f349f410f3fb9569b99205ccbf8ba6e779e13d41f77745b88afbbc343e535646\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T113155Z-1723328\", \"ts\": \"2026-12-15T11:31:55Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"3ea451ca576411b1f055190a499e2912ff209752f02f001e5ff8fe8d6e4068dd\", \"seq\": 30, \"prev_hash\": \"f349f410f3fb9569b99205ccbf8ba6e779e13d41f77745b88afbbc343e535646\", \"hash\": \"44180ab123d6cb33c39007fbe50da70b260f4fbe2e189be4a517e78e22024c4c\"}"];
+const $ = id => document.getElementById(id);
+const ALL = RAW.map(l => JSON.parse(l));
+let shown = 0;
+function renderShown(){
+  const listEl = $('events');
+  listEl.innerHTML = '';
+  ALL.slice(0, shown).forEach(ev => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="seq">#' + ev.seq + '</span>' +
+      '<span class="type"></span><span class="meta"></span>' +
+      '<span class="hash">' + ev.hash.slice(0, 12) + '\u2026</span>' +
+      '<span class="chip" id="chip-' + ev.seq + '">sealed</span>';
+    row.querySelector('.type').textContent = ev.type;
+    row.querySelector('.meta').textContent = ev.source + ' \u00b7 ' + String(ev.ts).replace('T', ' ').slice(0, 19);
+    listEl.appendChild(row);
+  });
+}
+$('btn-build').onclick = async () => {
+  $('btn-build').disabled = true;
+  const v = $('verdict');
+  while (shown < ALL.length){
+    shown++;
+    renderShown();
+    v.innerHTML = 'Capturing\u2026 event <b>' + shown + ' of 173</b> sealed into the chain.' +
+      (shown === 1 ? '<small>Event #1 is the capture_run_started attestation \u2014 the session is open, so a verify right now would report Completeness: INCOMPLETE (exit 3).</small>' : '');
+    await new Promise(r => setTimeout(r, 90));
+  }
+  v.className = 'ok';
+  v.innerHTML = 'Opening 30 events captured and sealed.' +
+    '<small>The remaining 141 drop events follow in the same chain, and the closing attestation at event #173 ' +
+    'declares 171 \u2014 the count verification re-derives. Press \u201cVerify the opening 30\u201d to re-check these seals yourself.</small>';
+  $('btn-verify').disabled = false;
+};
+async function verify(){
+  const btn = $('btn-verify');
+  btn.disabled = true;
+  let prev = '0'.repeat(64), broken = null;
+  for (const ev of ALL.slice(0, shown)){
+    if (ev.prev_hash !== prev){ broken = ev.seq; break; }
+    const h = await eventHash(ev);
+    if (h !== ev.hash){ broken = ev.seq; break; }
+    prev = ev.hash;
+    const chip = $('chip-' + ev.seq);
+    if (chip){ chip.className = 'chip ok'; chip.textContent = 'OK'; }
+    await new Promise(r => setTimeout(r, 20));
+  }
+  btn.disabled = false;
+  const v = $('verdict');
+  if (!broken){
+    v.className = 'ok';
+    v.innerHTML = 'Chain OK \u2014 all ' + shown + ' events verified in your browser.' +
+      '<small>The Python verifier reached the same verdict on this prefix and on the full 173-event store (prov-capture/).</small>';
+  } else {
+    v.className = 'bad';
+    v.textContent = 'Verification FAILED at event #' + broken + '.';
+  }
+}
+$('btn-verify').onclick = verify;
+renderShown();
+
+</script>
+</body>
+</html>

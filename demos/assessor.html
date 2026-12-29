@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentTrace — Assessor View Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:#f4f6f8; color:#1c2733; }
+  header { background:#0f2a43; color:#fff; padding:20px 28px; }
+  header h1 { margin:0 0 6px; font-size:24px; letter-spacing:.2px; }
+  header p { margin:0; max-width:900px; font-size:14.5px; line-height:1.5; color:#cfdde9; }
+  header b { color:#fff; }
+  main { display:grid; grid-template-columns: 1fr 380px; gap:18px; padding:18px 28px 28px; max-width:1280px; margin:0 auto; }
+  @media (max-width: 900px){ main{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid #d9e1e8; border-radius:10px; padding:16px 18px; }
+  .card h2 { margin:0 0 8px; font-size:16px; }
+  .card p.small { font-size:13px; color:#47617a; line-height:1.5; margin:6px 0; }
+  #verdict { font-size:16.5px; font-weight:600; padding:14px 18px; border-radius:10px; margin-bottom:14px; border:1px solid #d9e1e8; background:#fff; }
+  #verdict.ok { background:#e7f6ec; border-color:#8fd0a2; color:#14532d; }
+  #verdict.bad { background:#fdecec; border-color:#f0a3a3; color:#7f1d1d; }
+  #verdict small { display:block; font-weight:400; font-size:13.5px; margin-top:4px; }
+  .row { display:flex; gap:14px; align-items:baseline; padding:7px 10px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
+  .row:hover { background:#eef4fa; }
+  .row.sel { background:#e3eefb; border-color:#9dbfdd; }
+  .row.edited { background:#fff7e6; }
+  .row .seq { font-weight:700; width:34px; color:#0f2a43; }
+  .row .type { font-weight:600; width:110px; }
+  .row .meta { color:#47617a; font-size:12.5px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .hash { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; color:#6b8299; }
+  .chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:#e8edf1; color:#47617a; min-width:52px; text-align:center; }
+  .chip.ok { background:#cdeed6; color:#14532d; }
+  .chip.bad { background:#fbd5d5; color:#7f1d1d; }
+  .chip.edited { background:#fde9bd; color:#7c4a03; }
+  button { font-size:14px; font-weight:600; border-radius:8px; border:1px solid #0f2a43; padding:9px 16px; cursor:pointer; background:#0f2a43; color:#fff; }
+  button.secondary { background:#fff; color:#0f2a43; }
+  button:disabled { opacity:.45; cursor:default; }
+  .btnrow { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  textarea { width:100%; min-height:170px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.45; border:1px solid #c4d2de; border-radius:8px; padding:10px; }
+  .kv { font-size:13px; line-height:1.65; }
+  .kv b { color:#0f2a43; }
+  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; word-break:break-all; color:#33475c; }
+  .fact { border-top:1px solid #e3eaf0; padding:9px 0; }
+  .fact:first-of-type { border-top:none; }
+  .fact .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:#6b8299; }
+  footer { max-width:1280px; margin:0 auto; padding:0 28px 24px; font-size:12.5px; color:#6b8299; }
+
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { border:1px solid #d9e1e8; padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef4fa; color:#0f2a43; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pass { color:#14532d; font-weight:700; } .fail { color:#7f1d1d; font-weight:700; }
+  .warn { color:#7c4a03; font-weight:700; }
+  pre.term { background:#0f2a43; color:#d7e5f2; border-radius:10px; padding:14px 16px;
+    font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.55;
+    overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+  pre.term .ok { color:#8fd0a2; } pre.term .bad { color:#f0a3a3; }
+  .steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .steps button.sel { background:#1d4e79; border-color:#1d4e79; }
+  .hidden { display:none; }
+  .big { font-size:20px; font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width: 900px){ .grid2{ grid-template-columns:1fr; } }
+  .row .type { width:172px; }
+  .sigline { border-bottom:1px solid #8496a8; height:26px; margin:4px 0 14px; }
+  .siglbl { font-size:12px; color:#47617a; text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AgentTrace — the assessor's view</h1>
+  <p>Coverage and completeness, measured on the real production record with the project's own checks: which AU-2 event classes are captured, which are not, and how the verifier refuses to call a partial record complete.</p>
+</header>
+
+<main style="display:block">
+  <div class="card" style="margin-bottom:18px">
+    <h2>The assessor's first question: what does this record actually capture?</h2>
+    <p class="small">NIST SP 800-53 AU-2 names the minimum event types an audit record should hold. The project's
+    own check (<span class="mono">checks/au2_coverage.py</span>) applies one explicit rule per type to the real
+    production record — all 6,341 events, run 2026-12-29 — and counts matches. A type passes only when an event
+    matches <i>with the required detail</i>; the rules are printed with the results so the counting itself can be audited.</p>
+    <table><tr><th>AU-2 event type</th><th style="text-align:right">Matches</th><th>Verdict</th></tr><tr><td><b>a · Prompts and tasks</b><br><span class='small' style='color:#47617a'>Rule: type == run_started AND payload.command non-empty (the dispatched task, recorded verbatim)</span><br><span class='small' style='color:#47617a'>2728 run_started events carry payload.command; no separate free-text prompt field exists in this store</span></td><td class='num big'>2728</td><td class='pass'>PASS</td></tr><tr><td><b>b · Model calls with version</b><br><span class='small' style='color:#47617a'>Rule: type == dispatch_started AND payload.model contains a dotted version number (\d+\.\d+); a bare model family name is NOT a version</span><br><span class='small' style='color:#47617a'>12 of 86 dispatch_started events name a model with a dotted version; the rest name a model family with no dotted version</span></td><td class='num big'>12</td><td class='pass'>PASS</td></tr><tr><td><b>c · Tool calls with arguments and results</b><br><span class='small' style='color:#47617a'>Rule: type == run_finished AND payload.command non-empty AND exit_code present (call + arguments + result)</span><br><span class='small' style='color:#47617a'>2712 run_finished events carry payload.command (call + arguments) AND payload.exit_code (the result)</span></td><td class='num big'>2712</td><td class='pass'>PASS</td></tr><tr><td><b>d · Policy decisions</b><br><span class='small' style='color:#47617a'>Rule: kind == decision_record OR type in {decision_record, policy_decision}</span><br><span class='small' style='color:#47617a'>0 events have kind/type decision_record or policy_decision; this store records execution, not policy decisions</span></td><td class='num big'>0</td><td class='fail'>NOT CAPTURED</td></tr><tr><td><b>e · Identity use</b><br><span class='small' style='color:#47617a'>Rule: payload contains an identity key (identity, user, account, key_id, principal, credential_id, api_key_id, actor_identity) — source/agent attribution alone does NOT count</span><br><span class='small' style='color:#47617a'>0 payloads record an identity/credential being used; every event carries source/agent attribution, which is not identity use</span></td><td class='num big'>0</td><td class='fail'>NOT CAPTURED</td></tr><tr><td><b>f · Configuration changes</b><br><span class='small' style='color:#47617a'>Rule: type contains "config" OR payload contains a change key (config, setting, old_value, new_value, previous_value, config_change, changed_setting)</span><br><span class='small' style='color:#47617a'>0 events record a configuration change (no config type or change keys in any payload)</span></td><td class='num big'>0</td><td class='fail'>NOT CAPTURED</td></tr></table>
+    <p class="small">Three classes are captured with depth — every dispatched task verbatim, every tool call with
+    its result, and model calls (only 12 of 86 name a dotted version; the check refuses to count a bare model
+    family as a version, which is why the count is 12 and not 86). Three classes are <b>not captured at all</b> by
+    this record's producers: it records execution, not policy decisions, identity use, or configuration changes.
+    The map says so in the open, because an assessor will find it anyway — and a record that states its own
+    coverage is worth more than one that implies total coverage.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2>The second question: is the record complete — or just intact?</h2>
+    <p class="small">A hash chain proves nothing was altered. It cannot, by itself, prove nothing is <i>missing</i>.
+    AgentTrace separates the two verdicts. Producers that attest their capture sessions (an opening and a closing
+    event with a declared count) let the verifier re-derive whether every attested session closed with its count
+    intact. Try both runs — both are the real verifier's output on real files:</p>
+    <div class="btnrow">
+      <button id="btn-full">Verify the full production record</button>
+      <button id="btn-trunc" class="secondary">Verify the same record cut at event 2,181</button>
+    </div>
+    <pre class="term" id="term">Choose a run.</pre>
+    <p class="small" id="explain"></p>
+    <table>
+      <tr><th>Exit code</th><th>Meaning</th></tr>
+      <tr><td class="num">0</td><td>Chain intact (and, when attested, capture COMPLETE)</td></tr>
+      <tr><td class="num">1</td><td>Verification failed — the chain is broken at the reported event</td></tr>
+      <tr><td class="num">3</td><td>Chain intact but capture completeness INCOMPLETE — a distinct verdict, so a partial record can never pass itself off as a whole one</td></tr>
+    </table>
+  </div>
+</main>
+<footer>Demo 4 of the AgentTrace suite · Coverage check and both verify runs executed 2026-12-29 on the real
+production record and a truncated byte copy of it; raw outputs in prov-assessor/ beside this file.</footer>
+
+<script>
+"use strict";
+function pyStr(s){
+  let out = '"';
+  for (let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i);
+    if (c === 0x22) out += '\\"';
+    else if (c === 0x5c) out += '\\\\';
+    else if (c === 0x08) out += '\\b';
+    else if (c === 0x09) out += '\\t';
+    else if (c === 0x0a) out += '\\n';
+    else if (c === 0x0c) out += '\\f';
+    else if (c === 0x0d) out += '\\r';
+    else if (c < 0x20 || c > 0x7e) out += '\\u' + c.toString(16).padStart(4, '0');
+    else out += s[i];
+  }
+  return out + '"';
+}
+function pyNum(v){
+  if (Number.isInteger(v)) return String(v);
+  const m = v.toExponential().match(/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/);
+  const sign = m[1], digits = m[2] + (m[3] || ''), E = parseInt(m[4], 10);
+  if (E >= -4 && E < 16){
+    let s;
+    if (E >= digits.length - 1) s = digits + '0'.repeat(E - digits.length + 1) + '.0';
+    else if (E >= 0) s = digits.slice(0, E + 1) + '.' + digits.slice(E + 1);
+    else s = '0.' + '0'.repeat(-E - 1) + digits;
+    return sign + s;
+  }
+  const mant = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits[0];
+  return sign + mant + 'e' + (E < 0 ? '-' : '+') + String(Math.abs(E)).padStart(2, '0');
+}
+function canonical(v){
+  if (v === null) return 'null';
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') return pyNum(v);
+  if (typeof v === 'string') return pyStr(v);
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  const keys = Object.keys(v).sort((a, b) => {
+    const A = [...a], B = [...b];
+    for (let i = 0; i < Math.min(A.length, B.length); i++){
+      const d = A[i].codePointAt(0) - B[i].codePointAt(0);
+      if (d) return d;
+    }
+    return A.length - B.length;
+  });
+  return '{' + keys.map(k => pyStr(k) + ':' + canonical(v[k])).join(',') + '}';
+}
+async function sha256hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function eventHash(ev){
+  const copy = Object.assign({}, ev);
+  delete copy.hash;
+  return sha256hex(canonical(copy));
+}
+
+const $ = id => document.getElementById(id);
+const FULL = 'Chain OK \u2014 6341 events, every hash verified.\n' +
+  'Completeness: COMPLETE \u2014 11 attested run(s), all closed, counts re-derived from the record and matching, no gaps declared.\n' +
+  '(exit code 0)';
+const TRUNC = 'Chain OK \u2014 2181 events, every hash verified.\n' +
+  'Completeness: INCOMPLETE \u2014 1 attested run(s); the record is intact where present but capture has known holes:\n' +
+  '  run \u2018ingest-0a14e35dcd51\u2019: run never closed: capture_run_started at seq 2131 has no capture_run_finished\n' +
+  '(exit code 3)';
+$('btn-full').onclick = () => {
+  $('term').textContent = FULL;
+  $('explain').innerHTML = 'The whole record: every seal checks out <b>and</b> all 11 attested capture sessions ' +
+    'closed with their declared counts re-derived and matching. Integrity and completeness both pass.';
+};
+$('btn-trunc').onclick = () => {
+  $('term').textContent = TRUNC;
+  $('explain').innerHTML = 'The same record, cut at event 2,181 \u2014 mid-way through a capture session that ' +
+    'opened at event 2,131. The chain is still perfectly intact (nothing was altered), but the session never ' +
+    'closed, so the verifier returns <b>exit 3: INCOMPLETE</b> instead of a pass. Intact is not the same as ' +
+    'complete, and the tool keeps the two verdicts separate.';
+};
+
+</script>
+</body>
+</html>

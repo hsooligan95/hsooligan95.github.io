@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentTrace — Replay & Diff Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:#f4f6f8; color:#1c2733; }
+  header { background:#0f2a43; color:#fff; padding:20px 28px; }
+  header h1 { margin:0 0 6px; font-size:24px; letter-spacing:.2px; }
+  header p { margin:0; max-width:900px; font-size:14.5px; line-height:1.5; color:#cfdde9; }
+  header b { color:#fff; }
+  main { display:grid; grid-template-columns: 1fr 380px; gap:18px; padding:18px 28px 28px; max-width:1280px; margin:0 auto; }
+  @media (max-width: 900px){ main{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid #d9e1e8; border-radius:10px; padding:16px 18px; }
+  .card h2 { margin:0 0 8px; font-size:16px; }
+  .card p.small { font-size:13px; color:#47617a; line-height:1.5; margin:6px 0; }
+  #verdict { font-size:16.5px; font-weight:600; padding:14px 18px; border-radius:10px; margin-bottom:14px; border:1px solid #d9e1e8; background:#fff; }
+  #verdict.ok { background:#e7f6ec; border-color:#8fd0a2; color:#14532d; }
+  #verdict.bad { background:#fdecec; border-color:#f0a3a3; color:#7f1d1d; }
+  #verdict small { display:block; font-weight:400; font-size:13.5px; margin-top:4px; }
+  .row { display:flex; gap:14px; align-items:baseline; padding:7px 10px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
+  .row:hover { background:#eef4fa; }
+  .row.sel { background:#e3eefb; border-color:#9dbfdd; }
+  .row.edited { background:#fff7e6; }
+  .row .seq { font-weight:700; width:34px; color:#0f2a43; }
+  .row .type { font-weight:600; width:110px; }
+  .row .meta { color:#47617a; font-size:12.5px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .hash { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; color:#6b8299; }
+  .chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:#e8edf1; color:#47617a; min-width:52px; text-align:center; }
+  .chip.ok { background:#cdeed6; color:#14532d; }
+  .chip.bad { background:#fbd5d5; color:#7f1d1d; }
+  .chip.edited { background:#fde9bd; color:#7c4a03; }
+  button { font-size:14px; font-weight:600; border-radius:8px; border:1px solid #0f2a43; padding:9px 16px; cursor:pointer; background:#0f2a43; color:#fff; }
+  button.secondary { background:#fff; color:#0f2a43; }
+  button:disabled { opacity:.45; cursor:default; }
+  .btnrow { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  textarea { width:100%; min-height:170px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.45; border:1px solid #c4d2de; border-radius:8px; padding:10px; }
+  .kv { font-size:13px; line-height:1.65; }
+  .kv b { color:#0f2a43; }
+  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; word-break:break-all; color:#33475c; }
+  .fact { border-top:1px solid #e3eaf0; padding:9px 0; }
+  .fact:first-of-type { border-top:none; }
+  .fact .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:#6b8299; }
+  footer { max-width:1280px; margin:0 auto; padding:0 28px 24px; font-size:12.5px; color:#6b8299; }
+
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { border:1px solid #d9e1e8; padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef4fa; color:#0f2a43; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pass { color:#14532d; font-weight:700; } .fail { color:#7f1d1d; font-weight:700; }
+  .warn { color:#7c4a03; font-weight:700; }
+  pre.term { background:#0f2a43; color:#d7e5f2; border-radius:10px; padding:14px 16px;
+    font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.55;
+    overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+  pre.term .ok { color:#8fd0a2; } pre.term .bad { color:#f0a3a3; }
+  .steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .steps button.sel { background:#1d4e79; border-color:#1d4e79; }
+  .hidden { display:none; }
+  .big { font-size:20px; font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width: 900px){ .grid2{ grid-template-columns:1fr; } }
+  .row .type { width:172px; }
+  .sigline { border-bottom:1px solid #8496a8; height:26px; margin:4px 0 14px; }
+  .siglbl { font-size:12px; color:#47617a; text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AgentTrace — replay the run, diff the runs</h1>
+  <p>Deterministic replay and run comparison on real records: step through a run, re-derive recorded decisions, and see two runs declared identical — or the exact events where they diverged.</p>
+</header>
+
+<main style="display:block">
+  <div class="card" style="margin-bottom:18px">
+    <h2>Replay — step through a run the way it happened</h2>
+    <p class="small">The verifier's companion tool reconstructs a trace event by event
+    (<span class="mono">agenttrace replay --step</span>). This is a real trace from the production record —
+    the vibe-demo run of 2026-12-08, events #7–#12, three pytest invocations including one that failed
+    with exit code 4 because it named a test file that does not exist. Step through it:</p>
+    <div class="btnrow">
+      <button id="btn-step">Step</button>
+      <button id="btn-step-reset" class="secondary">Reset</button>
+    </div>
+    <div id="events"></div>
+    <pre class="term" id="replay-state">state @ seq 6 — press Step to replay events #7–#12.</pre>
+    <p class="small">The CLI's own summary of this replay, verbatim: <i>state @ seq 12 (6 events, last
+    2026-12-08T03:35:09.590083+00:00) · vibe-demo running · events=6 · last=run_finished ·
+    cost so far: $0.00000 (0 spans, 0 billable steps)</i>.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2>Decision replay — re-derive every decision from its recorded inputs</h2>
+    <p class="small">Where a trace carries <b>decision records</b>, AgentTrace re-derives each decision from the
+    inputs the record itself carries and compares. This run uses the project's shipped sample producer
+    artifacts (agent-canary, agent-gate, factory-floor-agent), ingested with the real CLI into a scratch
+    store on 2026-12-29 — labelled as samples, because that is what they are:</p>
+    <pre class="term"><span class="ok">  #2 agent-canary.compare: VERIFIED — evidence (base_success_rate, candidate_success_rate, candidate_forbidden_hits, base_version, candidate_version) and choice match the compare_verdict event verbatim
+  #6 agent-gate.policy: VERIFIED — call_id '8de97882-fac0-4d45-9e92-a0adf19d3fbe' matches the trace's policy_decision event at seq 5; tool 'get_incident_notes' agrees
+  #9 agent-gate.screening: VERIFIED — call_id '8de97882-fac0-4d45-9e92-a0adf19d3fbe' matches the trace's policy_decision event at seq 5; tool 'get_incident_notes' agrees
+  #14 factory-floor-agent.groundedness: VERIFIED — recomputed 4 claim(s) against threshold 0.35 from the decision record and groundedness event: every grounded flag and the choice 'answered' agree
+replay verdict for trace-spike-efadd3b5: VERIFIED (4 verified, 0 diverged, 0 unverifiable)</span>
+(exit code 0)</pre>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Diff — two runs that match</h2>
+      <p class="small">Two <i>different</i> production traces — two separate Hermes model dispatches,
+      2026-12-15 04:54 and 05:03 UTC — compared event class by event class, decisions and cost included:</p>
+      <pre class="term"><span class="ok">trace-hermes-20261215T045454Z-1646286: 2 events · trace-hermes-20261215T050322Z-1647926: 2 events
+traces are behaviorally identical (event classes, order, decisions, cost)</span>
+replay-verdict --against: MATCH (exit code 0)</pre>
+      <p class="small">The Roth converter's record makes the same point at full scale: its two complete
+      154-event runs of the same scenario (2026-12-15) also diff as <b>behaviorally identical</b>, in a
+      record whose chain and anchor both verify (314 events, anchored 2026-12-16T03:08:39+00:00).</p>
+    </div>
+    <div class="card">
+      <h2>Diff — two runs that diverged</h2>
+      <p class="small">Two production codex-lane windows, compared the same way. They are <i>not</i> the same
+      run, and the diff says exactly where:</p>
+      <pre class="term"><span class="bad">trace-codex-window-1796713423: 36 events · trace-codex-window-1796767566: 56 events
+DIVERGENCE [class_count_differs] codex-lane/run_finished/event: 18x in trace-codex-window-1796713423 vs 28x in trace-codex-window-1796767566
+DIVERGENCE [class_count_differs] codex-lane/run_started/event: 18x in trace-codex-window-1796713423 vs 28x in trace-codex-window-1796767566
+DIVERGENCE [length_differs] trace-codex-window-1796713423 has 36 events, trace-codex-window-1796767566 has 56; the shorter is a prefix of the longer
+-- 3 divergence(s)</span>
+(exit code 1)</pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>When the tool refuses to grade: NO DECISIONS</h2>
+    <p class="small">The production traces above carry no decision records — they record executions, not
+    decisions. Run decision replay on one and the tool does not improvise a grade:</p>
+    <pre class="term">replay verdict for trace-hermes-20261215T045454Z-1646286: NO DECISIONS (0 verified, 0 diverged, 0 unverifiable)
+(exit code 2)</pre>
+    <p class="small">That restraint is a designed verdict, not a missing feature. The replay spec reserves
+    <b>UNVERIFIABLE</b> as a first-class outcome for decision records whose inputs cannot be re-derived —
+    it is never folded silently into VERIFIED — and NO DECISIONS for traces with nothing to re-derive.
+    On the real records on this system, the verdicts actually returned are VERIFIED (sample decision
+    traces), MATCH, DIVERGED, and NO DECISIONS; no available record produced UNVERIFIABLE, and this page
+    does not pretend one did. The Roth record's verdict is the same NO DECISIONS: AgentTrace cannot
+    recompute a Roth schedule, and it says so rather than issuing a pass it cannot back.</p>
+  </div>
+</main>
+<footer>Demo 6 of the AgentTrace suite · Every verdict quoted was returned by the real CLI on 2026-12-29;
+commands and full outputs are in prov-replay/ beside this file.</footer>
+
+<script>
+"use strict";
+function pyStr(s){
+  let out = '"';
+  for (let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i);
+    if (c === 0x22) out += '\\"';
+    else if (c === 0x5c) out += '\\\\';
+    else if (c === 0x08) out += '\\b';
+    else if (c === 0x09) out += '\\t';
+    else if (c === 0x0a) out += '\\n';
+    else if (c === 0x0c) out += '\\f';
+    else if (c === 0x0d) out += '\\r';
+    else if (c < 0x20 || c > 0x7e) out += '\\u' + c.toString(16).padStart(4, '0');
+    else out += s[i];
+  }
+  return out + '"';
+}
+function pyNum(v){
+  if (Number.isInteger(v)) return String(v);
+  const m = v.toExponential().match(/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/);
+  const sign = m[1], digits = m[2] + (m[3] || ''), E = parseInt(m[4], 10);
+  if (E >= -4 && E < 16){
+    let s;
+    if (E >= digits.length - 1) s = digits + '0'.repeat(E - digits.length + 1) + '.0';
+    else if (E >= 0) s = digits.slice(0, E + 1) + '.' + digits.slice(E + 1);
+    else s = '0.' + '0'.repeat(-E - 1) + digits;
+    return sign + s;
+  }
+  const mant = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits[0];
+  return sign + mant + 'e' + (E < 0 ? '-' : '+') + String(Math.abs(E)).padStart(2, '0');
+}
+function canonical(v){
+  if (v === null) return 'null';
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') return pyNum(v);
+  if (typeof v === 'string') return pyStr(v);
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  const keys = Object.keys(v).sort((a, b) => {
+    const A = [...a], B = [...b];
+    for (let i = 0; i < Math.min(A.length, B.length); i++){
+      const d = A[i].codePointAt(0) - B[i].codePointAt(0);
+      if (d) return d;
+    }
+    return A.length - B.length;
+  });
+  return '{' + keys.map(k => pyStr(k) + ':' + canonical(v[k])).join(',') + '}';
+}
+async function sha256hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function eventHash(ev){
+  const copy = Object.assign({}, ev);
+  delete copy.hash;
+  return sha256hex(canonical(copy));
+}
+const RAW = ["{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:34:34.802127+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"cwd\": \"/home/hatch/workspace/command-center/agenttrace-pilot\"}, \"seq\": 7, \"prev_hash\": \"12140755017dfae5f03d93aa49a1cb255c8e3b759830d44f2ef67c02073175bb\", \"hash\": \"295480bb92395ae123dd2ff450e915f40ec0c735316edbb3f4637060db744d8d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:34:55.885102+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"exit_code\": 0, \"duration_s\": 21.082, \"ingested_events\": 0}, \"seq\": 8, \"prev_hash\": \"295480bb92395ae123dd2ff450e915f40ec0c735316edbb3f4637060db744d8d\", \"hash\": \"4f0087f8355c8cebaad7ed07f719be65c3636ede29519f758584ec27d3abe054\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:34:56.319865+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py tests/test_DOES_NOT_EXIST.py -q\"], \"cwd\": \"/home/hatch/workspace/command-center/agenttrace-pilot\"}, \"seq\": 9, \"prev_hash\": \"4f0087f8355c8cebaad7ed07f719be65c3636ede29519f758584ec27d3abe054\", \"hash\": \"c457f4eb0c67199f7d5e7e211c542f579b1c16d5bd61f71e3dd733a83a708eec\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:35:02.798730+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py tests/test_DOES_NOT_EXIST.py -q\"], \"exit_code\": 4, \"duration_s\": 6.478, \"ingested_events\": 0}, \"seq\": 10, \"prev_hash\": \"c457f4eb0c67199f7d5e7e211c542f579b1c16d5bd61f71e3dd733a83a708eec\", \"hash\": \"42b5fd75e36eb0ce16cd19949ea27bcbc456c1785a4f6c4dc6195be1acd299d9\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:35:03.226285+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"cwd\": \"/home/hatch/workspace/command-center/agenttrace-pilot\"}, \"seq\": 11, \"prev_hash\": \"42b5fd75e36eb0ce16cd19949ea27bcbc456c1785a4f6c4dc6195be1acd299d9\", \"hash\": \"037fc06e7eb17cee5a533e07481e28a76c2b236611f1714e3b4c92d511fab94b\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:35:09.590083+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"exit_code\": 0, \"duration_s\": 6.361, \"ingested_events\": 0}, \"seq\": 12, \"prev_hash\": \"037fc06e7eb17cee5a533e07481e28a76c2b236611f1714e3b4c92d511fab94b\", \"hash\": \"783889c088571ca2629c279f6284c63daea5ec43359e46bbae29158c492e0497\"}"];
+
+const $ = id => document.getElementById(id);
+const ALL = RAW.map(l => JSON.parse(l));
+let shown = 0;
+function renderShown(){
+  const listEl = $('events');
+  listEl.innerHTML = '';
+  ALL.slice(0, shown).forEach(ev => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const p = ev.payload || {};
+    const detail = p.command ? (Array.isArray(p.command) ? p.command.join(' ') : p.command)
+      : '';
+    row.innerHTML = '<span class="seq">#' + ev.seq + '</span>' +
+      '<span class="type"></span><span class="meta"></span>' +
+      '<span class="hash">' + ev.hash.slice(0, 12) + '\u2026</span>' +
+      '<span class="chip ok">replayed</span>';
+    row.querySelector('.type').textContent = ev.type;
+    row.querySelector('.meta').textContent = detail.slice(0, 110) +
+      (p.exit_code !== undefined ? '  \u00b7 exit ' + p.exit_code : '') +
+      (p.duration_s !== undefined ? ' \u00b7 ' + p.duration_s + 's' : '');
+    listEl.appendChild(row);
+  });
+}
+$('btn-step').onclick = () => {
+  if (shown >= ALL.length) return;
+  shown++;
+  renderShown();
+  const last = ALL[shown - 1];
+  $('replay-state').textContent =
+    'state @ seq ' + last.seq + ' (' + shown + ' of 6 events replayed, last ' + last.ts + ')\n' +
+    '  vibe-demo            running  events=' + shown + ' last=' + last.type + '\n' +
+    '  cost so far: $0.00000 (0 spans, 0 billable steps)';
+  if (shown === ALL.length) $('btn-step').disabled = true;
+};
+$('btn-step-reset').onclick = () => {
+  shown = 0;
+  renderShown();
+  $('btn-step').disabled = false;
+  $('replay-state').textContent = 'state @ seq 6 \u2014 press Step to replay events #7\u2013#12.';
+};
+renderShown();
+
+</script>
+</body>
+</html>

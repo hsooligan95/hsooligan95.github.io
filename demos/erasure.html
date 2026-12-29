@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentTrace — Erasure Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:#f4f6f8; color:#1c2733; }
+  header { background:#0f2a43; color:#fff; padding:20px 28px; }
+  header h1 { margin:0 0 6px; font-size:24px; letter-spacing:.2px; }
+  header p { margin:0; max-width:900px; font-size:14.5px; line-height:1.5; color:#cfdde9; }
+  header b { color:#fff; }
+  main { display:grid; grid-template-columns: 1fr 380px; gap:18px; padding:18px 28px 28px; max-width:1280px; margin:0 auto; }
+  @media (max-width: 900px){ main{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid #d9e1e8; border-radius:10px; padding:16px 18px; }
+  .card h2 { margin:0 0 8px; font-size:16px; }
+  .card p.small { font-size:13px; color:#47617a; line-height:1.5; margin:6px 0; }
+  #verdict { font-size:16.5px; font-weight:600; padding:14px 18px; border-radius:10px; margin-bottom:14px; border:1px solid #d9e1e8; background:#fff; }
+  #verdict.ok { background:#e7f6ec; border-color:#8fd0a2; color:#14532d; }
+  #verdict.bad { background:#fdecec; border-color:#f0a3a3; color:#7f1d1d; }
+  #verdict small { display:block; font-weight:400; font-size:13.5px; margin-top:4px; }
+  .row { display:flex; gap:14px; align-items:baseline; padding:7px 10px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
+  .row:hover { background:#eef4fa; }
+  .row.sel { background:#e3eefb; border-color:#9dbfdd; }
+  .row.edited { background:#fff7e6; }
+  .row .seq { font-weight:700; width:34px; color:#0f2a43; }
+  .row .type { font-weight:600; width:110px; }
+  .row .meta { color:#47617a; font-size:12.5px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .hash { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; color:#6b8299; }
+  .chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; background:#e8edf1; color:#47617a; min-width:52px; text-align:center; }
+  .chip.ok { background:#cdeed6; color:#14532d; }
+  .chip.bad { background:#fbd5d5; color:#7f1d1d; }
+  .chip.edited { background:#fde9bd; color:#7c4a03; }
+  button { font-size:14px; font-weight:600; border-radius:8px; border:1px solid #0f2a43; padding:9px 16px; cursor:pointer; background:#0f2a43; color:#fff; }
+  button.secondary { background:#fff; color:#0f2a43; }
+  button:disabled { opacity:.45; cursor:default; }
+  .btnrow { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  textarea { width:100%; min-height:170px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.45; border:1px solid #c4d2de; border-radius:8px; padding:10px; }
+  .kv { font-size:13px; line-height:1.65; }
+  .kv b { color:#0f2a43; }
+  .mono { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; word-break:break-all; color:#33475c; }
+  .fact { border-top:1px solid #e3eaf0; padding:9px 0; }
+  .fact:first-of-type { border-top:none; }
+  .fact .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:#6b8299; }
+  footer { max-width:1280px; margin:0 auto; padding:0 28px 24px; font-size:12.5px; color:#6b8299; }
+
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { border:1px solid #d9e1e8; padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef4fa; color:#0f2a43; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .pass { color:#14532d; font-weight:700; } .fail { color:#7f1d1d; font-weight:700; }
+  .warn { color:#7c4a03; font-weight:700; }
+  pre.term { background:#0f2a43; color:#d7e5f2; border-radius:10px; padding:14px 16px;
+    font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; line-height:1.55;
+    overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+  pre.term .ok { color:#8fd0a2; } pre.term .bad { color:#f0a3a3; }
+  .steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .steps button.sel { background:#1d4e79; border-color:#1d4e79; }
+  .hidden { display:none; }
+  .big { font-size:20px; font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width: 900px){ .grid2{ grid-template-columns:1fr; } }
+  .row .type { width:172px; }
+  .sigline { border-bottom:1px solid #8496a8; height:26px; margin:4px 0 14px; }
+  .siglbl { font-size:12px; color:#47617a; text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AgentTrace — erasure that keeps the proof</h1>
+  <p>Crypto-shredded erasure on real record events: destroy one subject's key and the payloads are gone for good — while the chain, the receipt, and everyone else's evidence still verify.</p>
+</header>
+
+<main style="display:block">
+  <div id="verdict" class="ok">Erasure VERIFIED — chain still OK, key absent, 8 of 8 decrypt attempts failed.
+    <small>The standalone erasure report's verdict on the post-shred record (prov-erasure/erasure-report.md).</small></div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2>The problem this solves</h2>
+    <p class="small">An append-only, hash-chained record cannot delete an event without breaking every seal
+    after it — yet a data subject can demand erasure (GDPR Art. 17). AgentTrace's answer is
+    <b>crypto-shredding</b>: a subject's payloads are encrypted at capture under a per-subject
+    AES-256-GCM key held in an operator keyring <i>outside</i> the record. Erasure destroys the key.
+    The ciphertext stays, the chain still verifies, and the content is computationally unrecoverable.
+    The record never holds the subject's identifier — only <span class="mono">subject_ref</span>,
+    a one-way hash of it.</p>
+    <p class="small"><b>What was done for this demo, exactly:</b> the production swarm record's payloads were
+    captured unencrypted, so 8 real events from it (the Hermes lane's first dispatch trace, source seqs in
+    prov-erasure/source-seqs.txt) were re-captured into a scratch store through AgentTrace's own
+    subject-encryption capture path (<span class="mono">erasure.append_subject_event</span>) under the subject
+    <span class="mono">hermes-lane</span> — the capture path a producer uses when payloads are personal data.
+    The shred, the verify and the report below were then run with the real CLI on that scratch store.
+    The production record was not touched.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2>Before erasure — the key exists, the payloads read</h2>
+    <p class="small">Subject key fingerprint <span class="mono">8c2712ceac99e0c9</span> ·
+    subject_ref <span class="mono">235e4be1a16c62a5…</span>. With the keyring, each stored envelope
+    decrypts back to the original payload (left). As stored, the record holds only ciphertext (right).</p>
+    <table><tr><th>Seq</th><th>Type</th><th>Payload with key (decrypted)</th><th>Payload as stored (ciphertext)</th></tr><tr><td class='num'>1</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "provider": "nvidia", "tier": "light"}</td><td class='mono'>sIAoYGfK82weApwvxwy9eFAKuJHOwyWW8upS6WmjBNxd…</td></tr><tr><td class='num'>2</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>/aZc/fbsv2raC9CTz2YrUCMXx0RfF0YnbVvdEK3AbA==…</td></tr><tr><td class='num'>3</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>3y4j4QUQOy4RzyVi5pF7Jo2lMTX+mnTYXX0Pw3lK79n6…</td></tr><tr><td class='num'>4</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>jQfPPxalN/eC8Ly3Pvh2+NRH2UBKx2l0CINaBoErdw==…</td></tr><tr><td class='num'>5</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>48vCmIrkASY4oaQ4SPkLcEbKZf0SdPa+6+YHQJNI22b6…</td></tr><tr><td class='num'>6</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>5NetscrUqVceEj92PPRN+jglk9o374vZVL0g7jQgOw==…</td></tr><tr><td class='num'>7</td><td>dispatch_started</td><td class='mono'>{"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia", "tier": "standard"}</td><td class='mono'>pn03X2PRK1JGRZvPe3egmtzrf6BJhvClShQx1i2toLsI…</td></tr><tr><td class='num'>8</td><td>dispatch_finished</td><td class='mono'>{"exit_code": 0}</td><td class='mono'>i2q1CYJDFGYNyoU+o0LIUl+OfmKJZiDpWBvxCWUWjQ==…</td></tr></table>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2>The shred — one command, one receipt, key destroyed</h2>
+    <pre class="term">$ agenttrace erase --subject hermes-lane --confirm shred
+erasure receipt recorded at seq 9: 8 encrypted event(s) shredded (key fingerprint 8c2712ceac99e0c9); the chain still verifies and the receipt is signed at the next anchor. Plaintext events and event metadata are not affected — see docs/CONCEPTS.md.</pre>
+    <p class="small">The erasure itself becomes part of the evidence: an <span class="mono">erasure_receipt</span>
+    event is appended to the chain (seq 9), naming the subject_ref, the destroyed key's fingerprint and the
+    count — so the act of erasure is itself auditable, without revealing what was erased.</p>
+    <pre class="term">$ agenttrace erase report
+erasure report: VERIFIED (1 receipt(s), chain OK)
+  receipt seq 9 · subject_ref 235e4be1a16c62a5… · key fingerprint 8c2712ceac99e0c9
+  events shredded (receipt): 8 · sealed events found: 8 · key status: KEY ABSENT · decrypt attempts failed: 8 · status: VERIFIED</pre>
+    <p class="small">And after the shred, the same decryption that worked above now fails — permanently:</p>
+    <pre class="term">keyring subjects after shred: []
+decrypt attempt -> KeyUnavailable: no key available for subject_ref 235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461 (never created, or destroyed by erasure)</pre>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h2>After erasure — the record still proves itself</h2>
+    <p class="small">The post-shred store (9 events: the 8 envelopes plus the receipt) still verifies end to end —
+    erasure removed the <i>content</i>, not the <i>evidence</i>. Check it in your browser:</p>
+    <div class="btnrow"><button id="btn-verify">Verify the post-shred chain</button></div>
+    <div id="events"></div>
+    <p class="small" style="margin-top:12px">The report states its own limits, and so does this demo: metadata
+    (timestamps, source, agent, trace) is <b>not</b> erased; only payloads captured as encrypted envelopes can be
+    shredded — plaintext events are unshreddable by this method; and a backed-up copy of the key would defeat
+    the erasure, which is why keyring custody is an operator duty. The report is evidence <i>for</i> an erasure
+    attestation; whether crypto-shredding satisfies a given regulator's reading of Art. 17 is a legal judgement
+    for the operator.</p>
+  </div>
+</main>
+<footer>Demo 5 of the AgentTrace suite · All operations run with the real CLI/API on 2026-12-29; the scratch
+store before and after shredding, the keyring state, and the full report are in prov-erasure/ beside this file.</footer>
+
+<script>
+"use strict";
+function pyStr(s){
+  let out = '"';
+  for (let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i);
+    if (c === 0x22) out += '\\"';
+    else if (c === 0x5c) out += '\\\\';
+    else if (c === 0x08) out += '\\b';
+    else if (c === 0x09) out += '\\t';
+    else if (c === 0x0a) out += '\\n';
+    else if (c === 0x0c) out += '\\f';
+    else if (c === 0x0d) out += '\\r';
+    else if (c < 0x20 || c > 0x7e) out += '\\u' + c.toString(16).padStart(4, '0');
+    else out += s[i];
+  }
+  return out + '"';
+}
+function pyNum(v){
+  if (Number.isInteger(v)) return String(v);
+  const m = v.toExponential().match(/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/);
+  const sign = m[1], digits = m[2] + (m[3] || ''), E = parseInt(m[4], 10);
+  if (E >= -4 && E < 16){
+    let s;
+    if (E >= digits.length - 1) s = digits + '0'.repeat(E - digits.length + 1) + '.0';
+    else if (E >= 0) s = digits.slice(0, E + 1) + '.' + digits.slice(E + 1);
+    else s = '0.' + '0'.repeat(-E - 1) + digits;
+    return sign + s;
+  }
+  const mant = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits[0];
+  return sign + mant + 'e' + (E < 0 ? '-' : '+') + String(Math.abs(E)).padStart(2, '0');
+}
+function canonical(v){
+  if (v === null) return 'null';
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  if (typeof v === 'number') return pyNum(v);
+  if (typeof v === 'string') return pyStr(v);
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  const keys = Object.keys(v).sort((a, b) => {
+    const A = [...a], B = [...b];
+    for (let i = 0; i < Math.min(A.length, B.length); i++){
+      const d = A[i].codePointAt(0) - B[i].codePointAt(0);
+      if (d) return d;
+    }
+    return A.length - B.length;
+  });
+  return '{' + keys.map(k => pyStr(k) + ':' + canonical(v[k])).join(',') + '}';
+}
+async function sha256hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function eventHash(ev){
+  const copy = Object.assign({}, ev);
+  delete copy.hash;
+  return sha256hex(canonical(copy));
+}
+
+const VERDICT_OK = 'Chain OK \u2014 all 9 events verified, after erasure.' +
+  '<small>Every seal recomputed in your browser matches \u2014 including the 8 events whose payloads are now ' +
+  'unreadable ciphertext and the erasure receipt at #9. Erasure destroyed the content, not the proof.</small>';
+const RAW = ["{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-15T04:54:54Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"QATradlGLdwYTAlO\", \"ct\": \"sIAoYGfK82weApwvxwy9eFAKuJHOwyWW8upS6WmjBNxdSXeYBWHczdK6IExKp+LK/iRk7ybjQSUEFyDA+wHcg/1ZG4oDuqRS7uSJK6ImLqvhiNlGYLM8Q67tzlYalWACf5slaQ==\"}, \"seq\": 1, \"prev_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"8d04809f074f623bec36be79418e08917c862cf5dccfaad7efd59156f2d4602e\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-15T04:54:59Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"dRqGFGTXFkw0ZYkA\", \"ct\": \"/aZc/fbsv2raC9CTz2YrUCMXx0RfF0YnbVvdEK3AbA==\"}, \"seq\": 2, \"prev_hash\": \"8d04809f074f623bec36be79418e08917c862cf5dccfaad7efd59156f2d4602e\", \"hash\": \"6b09c69897320b64b804c195cabbc9e7b511d0b11c13ab119ef6716c075a9dc1\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T050322Z-1647926\", \"ts\": \"2026-12-15T05:03:22Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"kNxoX1jcKNpoB13t\", \"ct\": \"3y4j4QUQOy4RzyVi5pF7Jo2lMTX+mnTYXX0Pw3lK79n6XeQ8IXR0kiN5WzqLjXx0Fysrk0Ln5QBWIu3/6Dsjv9MZj/+T3/BpwcAErw0RaLZHywNumWdlsXlvzlRejHbtE4e0\"}, \"seq\": 3, \"prev_hash\": \"6b09c69897320b64b804c195cabbc9e7b511d0b11c13ab119ef6716c075a9dc1\", \"hash\": \"7f538b4a3955db43ea4d4cb511760e74afcd04433fd366124a063aff1af2d116\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T050322Z-1647926\", \"ts\": \"2026-12-15T05:04:22Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"sf6nMjPHo8k78l3m\", \"ct\": \"jQfPPxalN/eC8Ly3Pvh2+NRH2UBKx2l0CINaBoErdw==\"}, \"seq\": 4, \"prev_hash\": \"7f538b4a3955db43ea4d4cb511760e74afcd04433fd366124a063aff1af2d116\", \"hash\": \"f2726d26d6623a8a2e7ffc88a0e1008a39cb138fe9f77e01932836a9a285f459\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T053134Z-1653200\", \"ts\": \"2026-12-15T05:31:34Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"BanW2UApuP0q9Ta3\", \"ct\": \"48vCmIrkASY4oaQ4SPkLcEbKZf0SdPa+6+YHQJNI22b64OPZ6Em44plf0/DcIM7iG3iu/e/ztn5PPCHtweglAPnXW4e7dn/dSsbOeznzVtjf1iFYQ712bNXnflX5VEjZmkl7\"}, \"seq\": 5, \"prev_hash\": \"f2726d26d6623a8a2e7ffc88a0e1008a39cb138fe9f77e01932836a9a285f459\", \"hash\": \"45b5dab6c2292b280cfee697066065c601f38475aa4fd4e6b9b51bf17392ed8d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T053134Z-1653200\", \"ts\": \"2026-12-15T05:33:46Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"eTo+EH3WIvdIL5EH\", \"ct\": \"5NetscrUqVceEj92PPRN+jglk9o374vZVL0g7jQgOw==\"}, \"seq\": 6, \"prev_hash\": \"45b5dab6c2292b280cfee697066065c601f38475aa4fd4e6b9b51bf17392ed8d\", \"hash\": \"f5e675edcc9c856a6f0ce0f62dd8f924390839a8abaca462d6cb470eba1c3bff\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T060244Z-1659005\", \"ts\": \"2026-12-15T06:02:44Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"k2lepP7IJaCj5a/M\", \"ct\": \"pn03X2PRK1JGRZvPe3egmtzrf6BJhvClShQx1i2toLsInBR7sOOdo4Cegi2sAYWNCWTSn70PT0J5j2WFBOD7sGRcKrKrf3N5vdJl5zR+o+Iel0PmC2Iz2fzRjwfyHGdWzsn8\"}, \"seq\": 7, \"prev_hash\": \"f5e675edcc9c856a6f0ce0f62dd8f924390839a8abaca462d6cb470eba1c3bff\", \"hash\": \"b7e995ef7ea9a994e1de177c49256fb603856fafdb747484ce6b0295750fa192\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T060244Z-1659005\", \"ts\": \"2026-12-15T06:03:57Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"__enc\": \"v1\", \"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"nonce\": \"OdiYjdS1cuMXZcXf\", \"ct\": \"i2q1CYJDFGYNyoU+o0LIUl+OfmKJZiDpWBvxCWUWjQ==\"}, \"seq\": 8, \"prev_hash\": \"b7e995ef7ea9a994e1de177c49256fb603856fafdb747484ce6b0295750fa192\", \"hash\": \"42fe7c08badeddfb833ebbc01b68571bb5f6641b2d91ff31368ed80ade1ffe2f\"}", "{\"schema_version\": \"1\", \"trace_id\": \"attest\", \"ts\": \"2026-12-29T11:03:05.372483+00:00\", \"source\": \"agenttrace\", \"agent\": \"agenttrace-cli\", \"type\": \"erasure_receipt\", \"kind\": \"event\", \"payload\": {\"subject_ref\": \"235e4be1a16c62a594752c1918e28cc3ed57af4f6c4c7d83f8ccc4822c1f2461\", \"events_shredded\": 8, \"key_fingerprint\": \"8c2712ceac99e0c9\", \"method\": \"crypto-shredding: per-subject AES-256-GCM key destroyed\", \"erased_at\": \"2026-12-29T11:03:05.372458+00:00\"}, \"seq\": 9, \"prev_hash\": \"42fe7c08badeddfb833ebbc01b68571bb5f6641b2d91ff31368ed80ade1ffe2f\", \"hash\": \"4effb86b3640c9b053077b1994e047575dc62fdb60857b951e2aec7375100c3c\"}"];
+
+const $ = id => document.getElementById(id);
+let events = RAW.map(l => JSON.parse(l));
+function setChip(seq, cls, text){
+  const chip = $('chip-' + seq);
+  if (chip){ chip.className = 'chip ' + cls; chip.textContent = text; }
+}
+function renderList(){
+  const listEl = $('events');
+  listEl.innerHTML = '';
+  events.forEach(ev => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="seq">#' + ev.seq + '</span>' +
+      '<span class="type"></span><span class="meta"></span>' +
+      '<span class="hash">' + ev.hash.slice(0, 12) + '\u2026</span>' +
+      '<span class="chip" id="chip-' + ev.seq + '">sealed</span>';
+    row.querySelector('.type').textContent = ev.type;
+    row.querySelector('.meta').textContent = ev.source + ' \u00b7 ' + String(ev.ts).replace('T', ' ').slice(0, 19);
+    listEl.appendChild(row);
+  });
+}
+async function verify(){
+  const btn = $('btn-verify');
+  btn.disabled = true;
+  const verdictEl = $('verdict');
+  verdictEl.className = '';
+  let prev = '0'.repeat(64), broken = null;
+  for (const ev of events){
+    if (ev.prev_hash !== prev){ broken = ev.seq; break; }
+    const h = await eventHash(ev);
+    if (h !== ev.hash){ broken = ev.seq; break; }
+    prev = ev.hash;
+    setChip(ev.seq, 'ok', 'OK');
+    await new Promise(r => setTimeout(r, 20));
+  }
+  btn.disabled = false;
+  if (!broken){
+    verdictEl.className = 'ok';
+    verdictEl.innerHTML = VERDICT_OK;
+  } else {
+    setChip(broken, 'bad', 'FAILED');
+    verdictEl.className = 'bad';
+    verdictEl.textContent = 'Verification FAILED at event #' + broken + '.';
+  }
+  return broken;
+}
+$('btn-verify').onclick = verify;
+renderList();
+
+</script>
+</body>
+</html>
