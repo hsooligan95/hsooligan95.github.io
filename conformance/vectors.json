@@ -1,0 +1,526 @@
+{
+  "kit": "agenttrace-format-conformance",
+  "format_spec": "docs/FORMAT.md",
+  "source": {
+    "description": "Copy of the Roth converter production-shaped record (314 events, 5 Ed25519 anchors); the original was never modified \u2014 see the lane proof for its sha256 before/after.",
+    "store_sha256": "43aab19a2b76801871b6111a0c6b41545a450943e00bf4daaeec23a671f398fc",
+    "anchors_sha256": "2a161fc1e6f518d0d4fa5256456a580134136997268f473f83b055eb56f83840",
+    "event_count": 314,
+    "anchor_count": 5
+  },
+  "vectors": [
+    {
+      "id": "golden-event-hash-seq-1",
+      "check": "event_hash",
+      "store": "store.jsonl",
+      "seq": 1,
+      "expect": {
+        "hash": "a6e55fa33dfd513cc5abf8b6af19f0c85e41d70b88c796ad170bde0fed4d8f53"
+      },
+      "produced_by": "agenttrace.store.event_hash over the stored event minus its 'hash' field"
+    },
+    {
+      "id": "golden-event-hash-seq-2",
+      "check": "event_hash",
+      "store": "store.jsonl",
+      "seq": 2,
+      "expect": {
+        "hash": "6ef21d954e2186a26774e07b8e52b40fa2f54ffeafc8d41438ef5718250129a2"
+      },
+      "produced_by": "agenttrace.store.event_hash over the stored event minus its 'hash' field"
+    },
+    {
+      "id": "golden-event-hash-seq-100",
+      "check": "event_hash",
+      "store": "store.jsonl",
+      "seq": 100,
+      "expect": {
+        "hash": "71679d25dee49f03b18759bfe1245c16cba92d1b55ac43cdb4304d4a26254652"
+      },
+      "produced_by": "agenttrace.store.event_hash over the stored event minus its 'hash' field"
+    },
+    {
+      "id": "golden-event-hash-seq-314",
+      "check": "event_hash",
+      "store": "store.jsonl",
+      "seq": 314,
+      "expect": {
+        "hash": "991b68f8ef0be4549472feb60864e516fb4a4eb8356f9f4845a4e856cce016b1"
+      },
+      "produced_by": "agenttrace.store.event_hash over the stored event minus its 'hash' field"
+    },
+    {
+      "id": "golden-head",
+      "check": "head",
+      "store": "store.jsonl",
+      "expect": {
+        "event_count": 314,
+        "head": "991b68f8ef0be4549472feb60864e516fb4a4eb8356f9f4845a4e856cce016b1"
+      },
+      "produced_by": "agenttrace.anchor.store_head"
+    },
+    {
+      "id": "golden-chain-verify",
+      "check": "chain_verify",
+      "store": "store.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 314
+      },
+      "produced_by": "agenttrace.store.verify"
+    },
+    {
+      "id": "golden-anchor-log-verify",
+      "check": "anchor_log_verify",
+      "anchors": "anchors.jsonl",
+      "expect": {
+        "ok": true,
+        "anchors_checked": 5
+      },
+      "produced_by": "agenttrace.anchor.verify_anchor_log"
+    },
+    {
+      "id": "golden-anchored-verify",
+      "check": "anchored_verify",
+      "store": "store.jsonl",
+      "anchors": "anchors.jsonl",
+      "expect": {
+        "ok": true
+      },
+      "produced_by": "agenttrace.anchor.verify_against_anchors"
+    },
+    {
+      "id": "golden-merkle-proof-seq-42",
+      "check": "merkle_proof",
+      "store": "store.jsonl",
+      "anchors": "anchors.jsonl",
+      "anchor_index": 5,
+      "seq": 42,
+      "proof": {
+        "leaf_index": 41,
+        "leaf_hash": "081e22988e4f1ae398132b394a44f83784fbc32e9bc4f0e5a2a113f3be6297ac",
+        "siblings": [
+          {
+            "side": "left",
+            "hash": "120283f00ec427eb8925fdc49bc4e60b7dfe3655c08a8e369c81f674b60e8242"
+          },
+          {
+            "side": "right",
+            "hash": "44116ba58a884ca7ddf70b90af844ba14ac5484d71a8892b9c29ac62eeae873f"
+          },
+          {
+            "side": "right",
+            "hash": "3a93430cbd1b9e38536f8542d9058b7ce926f5723a0cd71db85cd5f44aff9569"
+          },
+          {
+            "side": "left",
+            "hash": "b014bd6b24b33abead876d2e61b4ec9e68bb8d29985120bd33d8f4df0544b852"
+          },
+          {
+            "side": "right",
+            "hash": "72343e30bf2822c3f6474f3bc6c1f1375b5fb0fb59b04613fd08c34441791346"
+          },
+          {
+            "side": "left",
+            "hash": "0a4ac1e47ad300717381cf23d4fae2f21007ecec777505c7ecc89395306c8761"
+          },
+          {
+            "side": "right",
+            "hash": "db5e9c7f93e89b9ded44221a73122132a28d5075537095fe48b8b0c106d3b671"
+          },
+          {
+            "side": "right",
+            "hash": "9d63def99656eb00d510facf13355a289f03cb50835f3bfe1f6d04dd3645658a"
+          },
+          {
+            "side": "right",
+            "hash": "00013ecd22e498382732d2d86263fdab48e44c740b6c3e36130a355fd56288cb"
+          }
+        ],
+        "root": "66adc52fb8bdffce9c44ea29ed5cffc5346cdca3335e205cb87a1c4404c625ac",
+        "leaf_count": 314
+      },
+      "expect": {
+        "ok": true,
+        "root": "66adc52fb8bdffce9c44ea29ed5cffc5346cdca3335e205cb87a1c4404c625ac"
+      },
+      "produced_by": "agenttrace.merkle.prove over the store's event hashes; root cross-checked against the last anchor's signed merkle_root"
+    },
+    {
+      "id": "golden-ed25519-anchor-1",
+      "check": "ed25519_anchor_signature",
+      "anchors": "anchors.jsonl",
+      "anchor_index": 1,
+      "public_key": "+GPSXsVShfWqXLHkGP2A8obOP+VTQSpKUZya3HdeKuc=",
+      "expect": {
+        "ok": true,
+        "key_id": "ca63fca17234f85f",
+        "sig_alg": "ed25519"
+      },
+      "produced_by": "agenttrace.anchor._verify_ed25519 over the anchor entry minus 'signature'/'tsa'; key_id is sha256(raw public key bytes)[:16] hex"
+    },
+    {
+      "id": "golden-witness-verify",
+      "check": "witness_verify",
+      "anchors": "anchors.jsonl",
+      "witness": "witness.jsonl",
+      "expect": {
+        "ok": true
+      },
+      "produced_by": "agenttrace.witness.witness_latest + agenttrace.witness.verify_witness"
+    },
+    {
+      "id": "negative-tampered-payload",
+      "check": "chain_verify",
+      "store": "negatives/tampered-payload-store.jsonl",
+      "expect": {
+        "ok": false,
+        "broken_seq": 10,
+        "count": 9,
+        "detail_contains": "hash mismatch"
+      },
+      "produced_by": "one character flipped in seq 10's payload.line of the copied store; agenttrace.store.verify must fail at seq 10"
+    },
+    {
+      "id": "negative-reordered-events",
+      "check": "chain_verify",
+      "store": "negatives/reordered-store.jsonl",
+      "expect": {
+        "ok": false,
+        "broken_seq": 6,
+        "count": 4,
+        "detail_contains": "seq discontinuity"
+      },
+      "produced_by": "store lines for seq 5 and seq 6 swapped; agenttrace.store.verify must fail at position 5, whose line holds seq 6"
+    },
+    {
+      "id": "negative-rechained-store",
+      "check": "anchored_verify",
+      "store": "negatives/rechained-store.jsonl",
+      "anchors": "anchors.jsonl",
+      "expect": {
+        "ok": false,
+        "detail_contains": "no anchor matches"
+      },
+      "produced_by": "seq 10 payload altered and all later hashes recomputed via agenttrace.store.event_hash; the chain verifies, agenttrace.anchor.verify_against_anchors must refuse it"
+    },
+    {
+      "id": "negative-wrong-key-anchor",
+      "check": "anchor_log_verify",
+      "anchors": "negatives/wrong-key-anchors.jsonl",
+      "expect": {
+        "ok": false,
+        "detail_contains": "key_id does not match"
+      },
+      "produced_by": "last anchor's public_key replaced with a fresh Ed25519 public key; agenttrace.anchor.verify_anchor_log must fail on the key_id / public-key fingerprint check"
+    },
+    {
+      "id": "negative-truncated-store",
+      "check": "anchored_verify",
+      "store": "negatives/truncated-store.jsonl",
+      "anchors": "anchors.jsonl",
+      "expect": {
+        "ok": false,
+        "detail_contains": "extends the anchored head by 40"
+      },
+      "produced_by": "store cut to its first 200 events; the prefix chain is intact, so only agenttrace.anchor.verify_against_anchors can (and must) refuse it \u2014 it reports the cut store as an unanchored extension of the seq-160 anchor, because 200 events match no anchor exactly"
+    },
+    {
+      "id": "negative-wrong-root-anchor",
+      "check": "anchored_verify",
+      "store": "store.jsonl",
+      "anchors": "negatives/anchors-wrong-root.jsonl",
+      "expect": {
+        "ok": false,
+        "detail_contains": "merkle root does not match"
+      },
+      "produced_by": "full-store exact-match anchor with the root of the count-1 prefix, signed by agenttrace.anchor._sign_ed25519 with a fresh throwaway key; verify_anchor_log succeeds"
+    },
+    {
+      "id": "negative-proof-wrong-index",
+      "check": "merkle_proof",
+      "store": "store.jsonl",
+      "anchors": "anchors.jsonl",
+      "anchor_index": 5,
+      "seq": 42,
+      "proof": {
+        "leaf_index": 40,
+        "leaf_hash": "081e22988e4f1ae398132b394a44f83784fbc32e9bc4f0e5a2a113f3be6297ac",
+        "siblings": [
+          {
+            "side": "left",
+            "hash": "120283f00ec427eb8925fdc49bc4e60b7dfe3655c08a8e369c81f674b60e8242"
+          },
+          {
+            "side": "right",
+            "hash": "44116ba58a884ca7ddf70b90af844ba14ac5484d71a8892b9c29ac62eeae873f"
+          },
+          {
+            "side": "right",
+            "hash": "3a93430cbd1b9e38536f8542d9058b7ce926f5723a0cd71db85cd5f44aff9569"
+          },
+          {
+            "side": "left",
+            "hash": "b014bd6b24b33abead876d2e61b4ec9e68bb8d29985120bd33d8f4df0544b852"
+          },
+          {
+            "side": "right",
+            "hash": "72343e30bf2822c3f6474f3bc6c1f1375b5fb0fb59b04613fd08c34441791346"
+          },
+          {
+            "side": "left",
+            "hash": "0a4ac1e47ad300717381cf23d4fae2f21007ecec777505c7ecc89395306c8761"
+          },
+          {
+            "side": "right",
+            "hash": "db5e9c7f93e89b9ded44221a73122132a28d5075537095fe48b8b0c106d3b671"
+          },
+          {
+            "side": "right",
+            "hash": "9d63def99656eb00d510facf13355a289f03cb50835f3bfe1f6d04dd3645658a"
+          },
+          {
+            "side": "right",
+            "hash": "00013ecd22e498382732d2d86263fdab48e44c740b6c3e36130a355fd56288cb"
+          }
+        ],
+        "root": "66adc52fb8bdffce9c44ea29ed5cffc5346cdca3335e205cb87a1c4404c625ac",
+        "leaf_count": 314
+      },
+      "expect": {
+        "ok": false,
+        "root": "66adc52fb8bdffce9c44ea29ed5cffc5346cdca3335e205cb87a1c4404c625ac"
+      },
+      "produced_by": "golden seq-42 proof from agenttrace.merkle.prove with leaf_index changed from 41 to 40; all other fields unchanged"
+    },
+    {
+      "id": "golden-required-signer",
+      "check": "anchored_verify",
+      "store": "store.jsonl",
+      "anchors": "anchors.jsonl",
+      "require_key": "ca63fca17234f85f",
+      "expect": {
+        "ok": true
+      },
+      "produced_by": "the genuine record, verified with its own signer's key_id as the required key"
+    },
+    {
+      "id": "negative-resigned-by-another-key",
+      "check": "anchored_verify",
+      "store": "negatives/resigned-store.jsonl",
+      "anchors": "negatives/resigned-anchors.jsonl",
+      "require_key": "ca63fca17234f85f",
+      "expect": {
+        "ok": false,
+        "detail_contains": "signer mismatch"
+      },
+      "produced_by": "ten 'No Conversion' lines changed to 'Convert $5,000,000 in 2026', all hashes rebuilt, all anchors re-signed with a throwaway key. Without require_key it verifies; with the genuine signer's key_id it must fail as a signer mismatch"
+    },
+    {
+      "id": "golden-anchored-at-steps-back",
+      "check": "anchored_verify",
+      "store": "store.jsonl",
+      "anchors": "anchors-clock-stepped-back.jsonl",
+      "expect": {
+        "ok": true
+      },
+      "produced_by": "the last two anchors re-signed by a throwaway key with the later one stamped a day earlier; order comes from the signature links, not the clock"
+    },
+    {
+      "id": "negative-witness-metadata",
+      "check": "witness_verify",
+      "anchors": "anchors.jsonl",
+      "witness": "negatives/witness-wrong-count.jsonl",
+      "expect": {
+        "ok": false,
+        "detail_contains": "event_count does not match"
+      },
+      "produced_by": "the golden witness record with event_count raised by one and witness_hash recomputed; its digest still names a real anchor"
+    },
+    {
+      "id": "golden-cost-totals",
+      "check": "cost_totals",
+      "store": "costs-store.jsonl",
+      "expect": {
+        "ok": true,
+        "totals": {
+          "acme": "0.303",
+          "globex": "12"
+        }
+      },
+      "produced_by": "agenttrace.costing.customer_totals"
+    },
+    {
+      "id": "negative-stored-negative-cost",
+      "check": "cost_totals",
+      "store": "negatives/negative-cost-store.jsonl",
+      "expect": {
+        "ok": false,
+        "broken_seq": 2,
+        "detail_contains": "seq 2"
+      },
+      "produced_by": "an intact chain holding a cost_record of -4.00, which the producer refuses to write; the reader must refuse to total it"
+    },
+    {
+      "id": "adv-bigint-2pow53-plus1",
+      "check": "chain_verify",
+      "store": "adversarial/adv-bigint-2pow53-plus1.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-bigint-2pow53-plus1-hash",
+      "check": "event_hash",
+      "store": "adversarial/adv-bigint-2pow53-plus1.jsonl",
+      "seq": 2,
+      "expect": {
+        "hash": "94bdf6e8479451f5a0230b0af88b473221b0ea6120eb4235cef5eec18acdb369"
+      },
+      "produced_by": "agenttrace.store.event_hash over the stored event minus its 'hash' field"
+    },
+    {
+      "id": "adv-bigint-2pow63-minus1",
+      "check": "chain_verify",
+      "store": "adversarial/adv-bigint-2pow63-minus1.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-bigint-2pow63",
+      "check": "chain_verify",
+      "store": "adversarial/adv-bigint-2pow63.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-bigint-neg-2pow63",
+      "check": "chain_verify",
+      "store": "adversarial/adv-bigint-neg-2pow63.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-bigint-1e30",
+      "check": "chain_verify",
+      "store": "adversarial/adv-bigint-1e30.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-float-exponent-pad",
+      "check": "chain_verify",
+      "store": "adversarial/adv-float-exponent-pad.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-float-long-decimal",
+      "check": "chain_verify",
+      "store": "adversarial/adv-float-long-decimal.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-float-long-decimal-hash",
+      "check": "event_hash",
+      "store": "adversarial/adv-float-long-decimal.jsonl",
+      "seq": 2,
+      "expect": {
+        "hash": "400f7d8ef828a9c6201397e079f58a28248b5066f652f23a8eef0d84289e0ab2"
+      },
+      "produced_by": "agenttrace.store.event_hash over the stored event minus its 'hash' field"
+    },
+    {
+      "id": "adv-del-in-value",
+      "check": "chain_verify",
+      "store": "adversarial/adv-del-in-value.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-del-in-key",
+      "check": "chain_verify",
+      "store": "adversarial/adv-del-in-key.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-keysort-bmp-astral",
+      "check": "chain_verify",
+      "store": "adversarial/adv-keysort-bmp-astral.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-keysort-bmp-astral-hash",
+      "check": "event_hash",
+      "store": "adversarial/adv-keysort-bmp-astral.jsonl",
+      "seq": 2,
+      "expect": {
+        "hash": "ea2e0029f3d1ad459da30dfcd582e1f2ee6a593efb930fb319b8e036aa33c24a"
+      },
+      "produced_by": "agenttrace.store.event_hash over the stored event minus its 'hash' field"
+    },
+    {
+      "id": "adv-keysort-private-astral",
+      "check": "chain_verify",
+      "store": "adversarial/adv-keysort-private-astral.jsonl",
+      "expect": {
+        "ok": true,
+        "count": 3
+      },
+      "produced_by": "agenttrace.store writer + verify; the shape rides in event 2's payload"
+    },
+    {
+      "id": "adv-bigint-tampered",
+      "check": "chain_verify",
+      "store": "adversarial/adv-bigint-tampered.jsonl",
+      "expect": {
+        "ok": false,
+        "count": 1,
+        "broken_seq": 2
+      },
+      "produced_by": "the adv-bigint-2pow53-plus1 store with event 2's payload altered after sealing"
+    },
+    {
+      "id": "adv-duplicate-key",
+      "check": "duplicate_key_refusal",
+      "store": "adversarial/adv-duplicate-key.jsonl",
+      "expect": {
+        "refused": true,
+        "detail_contains": "duplicate JSON key"
+      },
+      "produced_by": "a sealed line whose payload text was edited to carry the key 'x' twice; every conforming parser must refuse the record, not pick a value"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[package]
+name = "agenttrace-verify"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone Rust verifier for AgentTrace hash-chained stores: the speed/portability accent. The Python verifier remains primary."
+license = "MIT"
+
+[dependencies]
+# arbitrary_precision: integers beyond u64/i64 (a 10^30 payload
+# value, a 64-bit ID) must survive parsing exactly — without it
+# serde_json falls back to f64 and the canonical form diverges
+# from Python's, falsely breaking the chain at the carrying event.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
