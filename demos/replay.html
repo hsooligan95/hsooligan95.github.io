@@ -100,17 +100,17 @@
   <div class="card" style="margin-bottom:18px">
     <h2>Replay — step through a run the way it happened</h2>
     <p class="small">The verifier's companion tool reconstructs a trace event by event
-    (<span class="mono">agenttrace replay --step</span>). This is a real trace from the production record —
-    the vibe-demo run of 2026-12-08, events #7–#12, three pytest invocations including one that failed
-    with exit code 4 because it named a test file that does not exist. Step through it:</p>
+    (<span class="mono">agenttrace replay --step</span>). This is a real trace from the demo-workspace
+    record — the demo-session run of 2026-12-29, events #1–#6, three pytest invocations including one
+    that failed with exit code 4 because it named a test file that does not exist. Step through it:</p>
     <div class="btnrow">
       <button id="btn-step">Step</button>
       <button id="btn-step-reset" class="secondary">Reset</button>
     </div>
     <div id="events"></div>
-    <pre class="term" id="replay-state">state @ seq 6 — press Step to replay events #7–#12.</pre>
-    <p class="small">The CLI's own summary of this replay, verbatim: <i>state @ seq 12 (6 events, last
-    2026-12-08T03:35:09.590083+00:00) · vibe-demo running · events=6 · last=run_finished ·
+    <pre class="term" id="replay-state">state @ seq 0 — press Step to replay events #1–#6.</pre>
+    <p class="small">The CLI's own summary of this replay, verbatim: <i>state @ seq 6 (6 events, last
+    2026-12-29T13:07:35.788304+00:00) · demo-session running · events=6 · last=run_finished ·
     cost so far: $0.00000 (0 spans, 0 billable steps)</i>.</p>
   </div>
 
@@ -131,23 +131,22 @@ replay verdict for trace-spike-efadd3b5: VERIFIED (4 verified, 0 diverged, 0 unv
   <div class="grid2">
     <div class="card">
       <h2>Diff — two runs that match</h2>
-      <p class="small">Two <i>different</i> production traces — two separate model-dispatch runs,
-      2026-12-15 04:54 and 05:03 UTC — compared event class by event class, decisions and cost included:</p>
-      <pre class="term"><span class="ok">trace-hermes-20261215T045454Z-1646286: 2 events · trace-hermes-20261215T050322Z-1647926: 2 events
+      <p class="small">Two <i>different</i> traces from the demo-workspace record — the same traced
+      pytest run executed twice, as trace-demo-repeat-1 and trace-demo-repeat-2 — compared event class
+      by event class, decisions and cost included:</p>
+      <pre class="term"><span class="ok">trace-demo-repeat-1: 2 events · trace-demo-repeat-2: 2 events
 traces are behaviorally identical (event classes, order, decisions, cost)</span>
-replay-verdict --against: MATCH (exit code 0)</pre>
-      <p class="small">The Roth converter's record makes the same point at full scale: its two complete
-      154-event runs of the same scenario (2026-12-15) also diff as <b>behaviorally identical</b>, in a
-      record whose chain and anchor both verify (314 events, anchored 2026-12-16T03:08:39+00:00).</p>
+replay verdict against trace-demo-repeat-2: MATCH (exit code 0)</pre>
     </div>
     <div class="card">
       <h2>Diff — two runs that diverged</h2>
-      <p class="small">Two production codex-lane windows, compared the same way. They are <i>not</i> the same
-      run, and the diff says exactly where:</p>
-      <pre class="term"><span class="bad">trace-codex-window-1796713423: 36 events · trace-codex-window-1796767566: 56 events
-DIVERGENCE [class_count_differs] codex-lane/run_finished/event: 18x in trace-codex-window-1796713423 vs 28x in trace-codex-window-1796767566
-DIVERGENCE [class_count_differs] codex-lane/run_started/event: 18x in trace-codex-window-1796713423 vs 28x in trace-codex-window-1796767566
-DIVERGENCE [length_differs] trace-codex-window-1796713423 has 36 events, trace-codex-window-1796767566 has 56; the shorter is a prefix of the longer
+      <p class="small">Two traces from the same record that are <i>not</i> the same run, compared the
+      same way: the three-invocation trace-demo-runs against the single-run trace-demo-repeat-1.
+      The diff says exactly where:</p>
+      <pre class="term"><span class="bad">trace-demo-runs: 6 events · trace-demo-repeat-1: 2 events
+DIVERGENCE [class_count_differs] demo-session/run_finished/event: 3x in trace-demo-runs vs 1x in trace-demo-repeat-1
+DIVERGENCE [class_count_differs] demo-session/run_started/event: 3x in trace-demo-runs vs 1x in trace-demo-repeat-1
+DIVERGENCE [length_differs] trace-demo-runs has 6 events, trace-demo-repeat-1 has 2; the shorter is a prefix of the longer
 -- 3 divergence(s)</span>
 (exit code 1)</pre>
     </div>
@@ -155,17 +154,16 @@ DIVERGENCE [length_differs] trace-codex-window-1796713423 has 36 events, trace-c
 
   <div class="card" style="margin-top:18px">
     <h2>When the tool refuses to grade: NO DECISIONS</h2>
-    <p class="small">The production traces above carry no decision records — they record executions, not
+    <p class="small">The demo-session traces above carry no decision records — they record executions, not
     decisions. Run decision replay on one and the tool does not improvise a grade:</p>
-    <pre class="term">replay verdict for trace-hermes-20261215T045454Z-1646286: NO DECISIONS (0 verified, 0 diverged, 0 unverifiable)
+    <pre class="term">replay verdict for trace-demo-runs: NO DECISIONS (0 verified, 0 diverged, 0 unverifiable)
 (exit code 2)</pre>
     <p class="small">That restraint is a designed verdict, not a missing feature. The replay spec reserves
     <b>UNVERIFIABLE</b> as a first-class outcome for decision records whose inputs cannot be re-derived —
     it is never folded silently into VERIFIED — and NO DECISIONS for traces with nothing to re-derive.
-    On the real records on this system, the verdicts actually returned are VERIFIED (sample decision
+    On the records on this page, the verdicts actually returned are VERIFIED (sample decision
     traces), MATCH, DIVERGED, and NO DECISIONS; no available record produced UNVERIFIABLE, and this page
-    does not pretend one did. The Roth record's verdict is the same NO DECISIONS: AgentTrace cannot
-    recompute a Roth schedule, and it says so rather than issuing a pass it cannot back.</p>
+    does not pretend one did.</p>
   </div>
 </main>
 
@@ -237,7 +235,7 @@ async function eventHash(ev){
   delete copy.hash;
   return sha256hex(canonical(copy));
 }
-const RAW = ["{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:34:34.802127+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"cwd\": \"/home/hatch/workspace/command-center/agenttrace-pilot\"}, \"seq\": 7, \"prev_hash\": \"12140755017dfae5f03d93aa49a1cb255c8e3b759830d44f2ef67c02073175bb\", \"hash\": \"295480bb92395ae123dd2ff450e915f40ec0c735316edbb3f4637060db744d8d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:34:55.885102+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"exit_code\": 0, \"duration_s\": 21.082, \"ingested_events\": 0}, \"seq\": 8, \"prev_hash\": \"295480bb92395ae123dd2ff450e915f40ec0c735316edbb3f4637060db744d8d\", \"hash\": \"4f0087f8355c8cebaad7ed07f719be65c3636ede29519f758584ec27d3abe054\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:34:56.319865+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py tests/test_DOES_NOT_EXIST.py -q\"], \"cwd\": \"/home/hatch/workspace/command-center/agenttrace-pilot\"}, \"seq\": 9, \"prev_hash\": \"4f0087f8355c8cebaad7ed07f719be65c3636ede29519f758584ec27d3abe054\", \"hash\": \"c457f4eb0c67199f7d5e7e211c542f579b1c16d5bd61f71e3dd733a83a708eec\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:35:02.798730+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py tests/test_DOES_NOT_EXIST.py -q\"], \"exit_code\": 4, \"duration_s\": 6.478, \"ingested_events\": 0}, \"seq\": 10, \"prev_hash\": \"c457f4eb0c67199f7d5e7e211c542f579b1c16d5bd61f71e3dd733a83a708eec\", \"hash\": \"42b5fd75e36eb0ce16cd19949ea27bcbc456c1785a4f6c4dc6195be1acd299d9\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:35:03.226285+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"cwd\": \"/home/hatch/workspace/command-center/agenttrace-pilot\"}, \"seq\": 11, \"prev_hash\": \"42b5fd75e36eb0ce16cd19949ea27bcbc456c1785a4f6c4dc6195be1acd299d9\", \"hash\": \"037fc06e7eb17cee5a533e07481e28a76c2b236611f1714e3b4c92d511fab94b\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-vibe-demo-2026-12-07\", \"ts\": \"2026-12-08T03:35:09.590083+00:00\", \"source\": \"vibe-demo\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"bash\", \"-c\", \"cd ~/workspace/github-portfolio/agent-trace && .venv/bin/python -m pytest tests/test_anchor.py -q\"], \"exit_code\": 0, \"duration_s\": 6.361, \"ingested_events\": 0}, \"seq\": 12, \"prev_hash\": \"037fc06e7eb17cee5a533e07481e28a76c2b236611f1714e3b4c92d511fab94b\", \"hash\": \"783889c088571ca2629c279f6284c63daea5ec43359e46bbae29158c492e0497\"}"];
+const RAW = ["{\"schema_version\": \"1\", \"trace_id\": \"trace-demo-runs\", \"ts\": \"2026-12-29T13:06:23.519068+00:00\", \"source\": \"demo-session\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"python3\", \"-m\", \"pytest\", \"agent-trace/tests/test_anchor.py\", \"-q\"], \"cwd\": \"/home/demo/agenttrace-demo\"}, \"seq\": 1, \"prev_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"79095da3dfd0f0411139eb47f90dc62c972940da3be4d0a05120097182b3b29b\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-demo-runs\", \"ts\": \"2026-12-29T13:07:02.211629+00:00\", \"source\": \"demo-session\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"python3\", \"-m\", \"pytest\", \"agent-trace/tests/test_anchor.py\", \"-q\"], \"exit_code\": 0, \"duration_s\": 38.628, \"ingested_events\": 0}, \"seq\": 2, \"prev_hash\": \"79095da3dfd0f0411139eb47f90dc62c972940da3be4d0a05120097182b3b29b\", \"hash\": \"ad0d4bca4efaaa6a9bfe299b0bd60d310228e931a2f7f93def2c10b0d5c098d2\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-demo-runs\", \"ts\": \"2026-12-29T13:07:04.018709+00:00\", \"source\": \"demo-session\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"python3\", \"-m\", \"pytest\", \"agent-trace/tests/test_anchor.py\", \"agent-trace/tests/test_DOES_NOT_EXIST.py\", \"-q\"], \"cwd\": \"/home/demo/agenttrace-demo\"}, \"seq\": 3, \"prev_hash\": \"ad0d4bca4efaaa6a9bfe299b0bd60d310228e931a2f7f93def2c10b0d5c098d2\", \"hash\": \"14a9459b6fa448c9baba56f0d65ff586183d45d5cae6fce7c5ae0abcee606a25\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-demo-runs\", \"ts\": \"2026-12-29T13:07:23.816392+00:00\", \"source\": \"demo-session\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"python3\", \"-m\", \"pytest\", \"agent-trace/tests/test_anchor.py\", \"agent-trace/tests/test_DOES_NOT_EXIST.py\", \"-q\"], \"exit_code\": 4, \"duration_s\": 19.728, \"ingested_events\": 0}, \"seq\": 4, \"prev_hash\": \"14a9459b6fa448c9baba56f0d65ff586183d45d5cae6fce7c5ae0abcee606a25\", \"hash\": \"0f0cde7ffa12097447c5496f37802f282807e1bf2132e8bb0fa6babf4d05b86c\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-demo-runs\", \"ts\": \"2026-12-29T13:07:24.103825+00:00\", \"source\": \"demo-session\", \"agent\": \"agenttrace-run\", \"type\": \"run_started\", \"kind\": \"event\", \"payload\": {\"command\": [\"python3\", \"-m\", \"pytest\", \"agent-trace/tests/test_store.py\", \"-q\"], \"cwd\": \"/home/demo/agenttrace-demo\"}, \"seq\": 5, \"prev_hash\": \"0f0cde7ffa12097447c5496f37802f282807e1bf2132e8bb0fa6babf4d05b86c\", \"hash\": \"77c5cc9185cfa3d48a23425e41867b349d2cf173115d1face2b0d79fd8df584f\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-demo-runs\", \"ts\": \"2026-12-29T13:07:35.788304+00:00\", \"source\": \"demo-session\", \"agent\": \"agenttrace-run\", \"type\": \"run_finished\", \"kind\": \"event\", \"payload\": {\"command\": [\"python3\", \"-m\", \"pytest\", \"agent-trace/tests/test_store.py\", \"-q\"], \"exit_code\": 0, \"duration_s\": 11.683, \"ingested_events\": 0}, \"seq\": 6, \"prev_hash\": \"77c5cc9185cfa3d48a23425e41867b349d2cf173115d1face2b0d79fd8df584f\", \"hash\": \"053bcec00bf08c5e074b37dd8d79453e9316b4b9edeadf5f69542acb63003aa4\"}"];
 
 const $ = id => document.getElementById(id);
 const ALL = RAW.map(l => JSON.parse(l));
@@ -269,7 +267,7 @@ $('btn-step').onclick = () => {
   const last = ALL[shown - 1];
   $('replay-state').textContent =
     'state @ seq ' + last.seq + ' (' + shown + ' of 6 events replayed, last ' + last.ts + ')\n' +
-    '  vibe-demo            running  events=' + shown + ' last=' + last.type + '\n' +
+    '  demo-session         running  events=' + shown + ' last=' + last.type + '\n' +
     '  cost so far: $0.00000 (0 spans, 0 billable steps)';
   if (shown === ALL.length) $('btn-step').disabled = true;
 };
@@ -277,7 +275,7 @@ $('btn-step-reset').onclick = () => {
   shown = 0;
   renderShown();
   $('btn-step').disabled = false;
-  $('replay-state').textContent = 'state @ seq 6 \u2014 press Step to replay events #7\u2013#12.';
+  $('replay-state').textContent = 'state @ seq 0 \u2014 press Step to replay events #1\u2013#6.';
 };
 renderShown();
 

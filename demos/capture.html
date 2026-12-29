@@ -103,18 +103,19 @@
       <h2>The raw material — a real producer drop file</h2>
       <p class="small">Producers that cannot link the AgentTrace library hand it a <b>drop file</b>: one JSON
       event per line, in the order things happened. This is a real drop file from a working producer
-      (<span class="mono">hermes-drop.jsonl</span>, 171 lines, 2026-12-15) — model dispatches to NVIDIA
-      models, with the model, tier and provider on every call. Its first three lines, verbatim:</p>
-      <pre class="term">{"type": "dispatch_started", "trace_id": "trace-hermes-20261215T045454Z-1646286", "source": "hermes", "ts": "2026-12-15T04:54:54Z", "payload": {"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "tier": "light", "provider": "nvidia"}}
-{"type": "dispatch_finished", "trace_id": "trace-hermes-20261215T045454Z-1646286", "source": "hermes", "ts": "2026-12-15T04:54:59Z", "payload": {"exit_code": 0}}
-{"type": "dispatch_started", "trace_id": "trace-hermes-20261215T050322Z-1647926", "source": "hermes", "ts": "2026-12-15T05:03:22Z", "payload": {"model": "nvidia/nemotron-3-ultra-550b-a55b", "tier": "standard", "provider": "nvidia"}}</pre>
+      (<span class="mono">factory-floor-trace.jsonl</span>, 6 lines) — a factory-floor agent's run:
+      a question, a plan, a retrieval, groundedness checks, a decision and an outcome.
+      Its first three lines, verbatim:</p>
+      <pre class="term">{&quot;trace_id&quot;: &quot;trace-spike-efadd3b5&quot;, &quot;ts&quot;: &quot;2026-11-21T19:24:04.958760Z&quot;, &quot;source&quot;: &quot;factory-floor-agent&quot;, &quot;agent&quot;: &quot;factory-floor-agent&quot;, &quot;type&quot;: &quot;run_start&quot;, &quot;payload&quot;: {&quot;question&quot;: &quot;What is a state graph in LangGraph and how does state flow through it?&quot;}}
+{&quot;trace_id&quot;: &quot;trace-spike-efadd3b5&quot;, &quot;ts&quot;: &quot;2026-11-21T19:24:04.958776Z&quot;, &quot;source&quot;: &quot;factory-floor-agent&quot;, &quot;agent&quot;: &quot;factory-floor-agent&quot;, &quot;type&quot;: &quot;plan&quot;, &quot;payload&quot;: {&quot;plan&quot;: &quot;concept lookup&quot;, &quot;query&quot;: &quot;What is a state graph in LangGraph and how does state flow through it?&quot;}}
+{&quot;trace_id&quot;: &quot;trace-spike-efadd3b5&quot;, &quot;ts&quot;: &quot;2026-11-21T19:24:04.958790Z&quot;, &quot;source&quot;: &quot;factory-floor-agent&quot;, &quot;agent&quot;: &quot;factory-floor-agent&quot;, &quot;type&quot;: &quot;retrieval&quot;, &quot;payload&quot;: {&quot;attempts&quot;: 1, &quot;hits&quot;: [{&quot;source&quot;: &quot;LangGraph documentation - Graph API / StateGraph (docs.langchain.com/oss/python/langgraph/graph-api)&quot;, &quot;score&quot;: 0.9341}, {&quot;source&quot;: &quot;LangGraph documentation - Overview (docs.langchain.com/oss/python/langgraph/overview)&quot;, &quot;score&quot;: 0.9303}, {&quot;source&quot;: &quot;LangGraph documentation - Graph API / StateGraph (docs.langchain.com/oss/python/langgraph/graph-api)&quot;, &quot;score&quot;: 0.8594}, {&quot;source&quot;: &quot;LangGraph documentation - Overview (docs.langchain.com/oss/python/langgraph/overview)&quot;, &quot;score&quot;: 0.7024}]}}</pre>
       <p class="small">On 2026-12-29 this file was fed to the real CLI:
-      <span class="mono">agenttrace ingest --drop hermes-drop.jsonl --attest-completeness</span></p>
-      <pre class="term">ingested 171 events from drop file (hermes-drop.jsonl)
-store now holds 173 events; chain ok=True</pre>
-      <p class="small">173, not 171: ingest wraps the batch in a <b>capture-completeness attestation</b> —
+      <span class="mono">agenttrace ingest --store capture-store.jsonl --drop samples/factory-floor-trace.jsonl --attest-completeness</span></p>
+      <pre class="term">ingested 6 events from drop file (samples/factory-floor-trace.jsonl)
+store now holds 8 events; chain ok=True</pre>
+      <p class="small">8, not 6: ingest wraps the batch in a <b>capture-completeness attestation</b> —
       a <span class="mono">capture_run_started</span> event before the batch and a
-      <span class="mono">capture_run_finished</span> after it, declaring the expected count (171).
+      <span class="mono">capture_run_finished</span> after it, declaring the expected count (6).
       Verification later re-derives the count from the record itself; a batch that lost events
       in transit cannot close cleanly.</p>
     </div>
@@ -122,21 +123,22 @@ store now holds 173 events; chain ok=True</pre>
       <h2>The record being built</h2>
       <div class="btnrow">
         <button id="btn-build">Build the record</button>
-        <button id="btn-verify" class="secondary" disabled>Verify the opening 30</button>
+        <button id="btn-verify" class="secondary" disabled>Verify the record</button>
       </div>
-      <p class="small" id="build-note">The first 30 events of the ingested store, appended one at a time —
-      each new event's seal covers its contents and the seal before it. The full store holds 173 events.</p>
+      <p class="small" id="build-note">All 8 events of the ingested store, appended one at a time —
+      each new event's seal covers its contents and the seal before it.</p>
       <div id="events"></div>
     </div>
   </div>
   <div class="card" style="margin-top:18px">
     <h2>What the verifier said about the finished capture</h2>
-    <pre class="term"><span class="ok">Chain OK — 173 events, every hash verified.
-Completeness: COMPLETE — 1 attested run(s), all closed, counts re-derived from the record and matching, no gaps declared.</span>
-(exit code 0 — agenttrace verify)</pre>
+    <pre class="term"><span class="ok">Chain OK — 8 events, every hash verified.
+Completeness: COMPLETE — 1 attested run(s), all closed, counts re-derived from the record and matching, no gaps declared.
+Anchor OK — chain intact and head anchored (8 events, head 66d2e0c3926bb685..., anchored 2026-12-29T13:12:07+00:00)</span>
+(exit code 0 — agenttrace verify --store capture-store.jsonl --anchors capture-anchors.jsonl)</pre>
     <p class="small">Mid-capture the same check reads differently, and that is by design: verifying the
-    opening 30 events — after the attestation opened but before it closed — reports
-    <b>Completeness: INCOMPLETE</b> (exit code 3): <i>run 'ingest-f5ffda9234cf': run never closed:
+    opening 7 events — after the attestation opened but before it closed — reports
+    <b>Completeness: INCOMPLETE</b>: <i>run 'ingest-ddd03b768a17': run never closed:
     capture_run_started at seq 1 has no capture_run_finished</i>. A capture session only earns
     COMPLETE when its closing event lands and the re-derived count matches the declared one.</p>
   </div>
@@ -185,7 +187,84 @@ function pyNum(v){
   const mant = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits[0];
   return sign + mant + 'e' + (E < 0 ? '-' : '+') + String(Math.abs(E)).padStart(2, '0');
 }
+var AT_FLOAT = typeof Symbol === "function" ? Symbol("at-float") : "__at_float__";
+function pyFloat(v) {
+  // Python repr of a float whose token carried a "." or an exponent:
+  // pyNum's fixed/scientific logic without the integer shortcut, so a
+  // whole-number float keeps its ".0" (2.0 -> "2.0", never "2").
+  if (v === 0) return Object.is(v, -0) ? "-0.0" : "0.0";
+  var m = v.toExponential().match(/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/);
+  var sign = m[1], digits = m[2] + (m[3] || ""), E = parseInt(m[4], 10);
+  if (E >= -4 && E < 16) {
+    var s;
+    if (E >= digits.length - 1) s = digits + "0".repeat(E - digits.length + 1) + ".0";
+    else if (E >= 0) s = digits.slice(0, E + 1) + "." + digits.slice(E + 1);
+    else s = "0." + "0".repeat(-E - 1) + digits;
+    return sign + s;
+  }
+  var mant = digits.length > 1 ? digits[0] + "." + digits.slice(1) : digits[0];
+  return sign + mant + "e" + (E < 0 ? "-" : "+") + String(Math.abs(E)).padStart(2, "0");
+}
+function parsePy(text) {
+  // JSON.parse erases the int/float distinction (2.0 -> 2), and Python's
+  // canonical form keeps it (2.0 hashes as "2.0"). This parser preserves
+  // it: a number token containing "." or an exponent becomes a tagged
+  // float wrapper that canonical() formats with pyFloat(). (Ported from
+  // the evidence pack's own verifier, agenttrace/evidence.py.)
+  var i = 0, n = text.length;
+  var numRe = /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  function ws() { while (i < n && " \t\n\r".indexOf(text[i]) >= 0) i++; }
+  function parseStr() {
+    i++;
+    var out = "", esc = { '"': '"', "\\": "\\", "/": "/", b: "\b", f: "\f", n: "\n", r: "\r", t: "\t" };
+    while (i < n) {
+      var c = text[i];
+      if (c === '"') { i++; return out; }
+      if (c === "\\") {
+        var e = text[i + 1];
+        if (e === "u") { out += String.fromCharCode(parseInt(text.substr(i + 2, 4), 16)); i += 6; }
+        else { out += esc[e]; i += 2; }
+      } else { out += c; i++; }
+    }
+    return out;
+  }
+  function parseVal() {
+    ws();
+    var c = text[i];
+    if (c === "{") {
+      i++; var o = {}; ws();
+      if (text[i] === "}") { i++; return o; }
+      while (true) {
+        ws(); var k = parseStr(); ws(); i++;
+        o[k] = parseVal(); ws();
+        if (text[i] === ",") { i++; continue; }
+        i++; return o;
+      }
+    }
+    if (c === "[") {
+      i++; var arr = []; ws();
+      if (text[i] === "]") { i++; return arr; }
+      while (true) {
+        arr.push(parseVal()); ws();
+        if (text[i] === ",") { i++; continue; }
+        i++; return arr;
+      }
+    }
+    if (c === '"') return parseStr();
+    if (text.startsWith("true", i)) { i += 4; return true; }
+    if (text.startsWith("false", i)) { i += 5; return false; }
+    if (text.startsWith("null", i)) { i += 4; return null; }
+    numRe.lastIndex = i;
+    var tok = numRe.exec(text)[0];
+    i += tok.length;
+    var v = Number(tok);
+    if (/[.eE]/.test(tok)) { var w = {}; w[AT_FLOAT] = v; return w; }
+    return v;
+  }
+  return parseVal();
+}
 function canonical(v){
+  if (v !== null && typeof v === 'object' && !Array.isArray(v) && v[AT_FLOAT] !== undefined) return pyFloat(v[AT_FLOAT]);
   if (v === null) return 'null';
   if (typeof v === 'boolean') return v ? 'true' : 'false';
   if (typeof v === 'number') return pyNum(v);
@@ -210,9 +289,9 @@ async function eventHash(ev){
   delete copy.hash;
   return sha256hex(canonical(copy));
 }
-const RAW = ["{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-29T11:02:43.540174+00:00\", \"source\": \"hermes\", \"agent\": \"agenttrace-ingest\", \"type\": \"capture_run_started\", \"kind\": \"event\", \"payload\": {\"run_id\": \"ingest-f5ffda9234cf\", \"producer\": \"hermes\", \"scope\": \"session\"}, \"seq\": 1, \"prev_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"85f4454cc4d61dbddb0cb42907555ebd8b6e43dbef7ca1d1487100bdbcb0f0b2\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-15T04:54:54Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3.5-lightning-30b-a3b\", \"tier\": \"light\", \"provider\": \"nvidia\"}, \"drop_id\": \"b03cb948f527f7f966d84778a600b9a39533d520818ecc4dd6640b1a9eef8c9f\", \"seq\": 2, \"prev_hash\": \"85f4454cc4d61dbddb0cb42907555ebd8b6e43dbef7ca1d1487100bdbcb0f0b2\", \"hash\": \"d18fd01f50447e0749db63d13d357baa53a565d08744d8899b354b83270258ec\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T045454Z-1646286\", \"ts\": \"2026-12-15T04:54:59Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"215dde9f2bd5aaf0aad1c8061cae8082457643f0ff48070d524c52d5a0821a3f\", \"seq\": 3, \"prev_hash\": \"d18fd01f50447e0749db63d13d357baa53a565d08744d8899b354b83270258ec\", \"hash\": \"663631f98f159374483a12bfd50ff9e4e5a4e0d5c54a4f65ae936bf2d642d2bd\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T050322Z-1647926\", \"ts\": \"2026-12-15T05:03:22Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"3bb2ff2ba1256efb4710823673b7444812c67cfe0cdd28d0968a3dfe47fec4f4\", \"seq\": 4, \"prev_hash\": \"663631f98f159374483a12bfd50ff9e4e5a4e0d5c54a4f65ae936bf2d642d2bd\", \"hash\": \"56a5023ab40fbe942f0e968e4ec3eb79d621534c2afa711adba376c88a9cd3d6\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T050322Z-1647926\", \"ts\": \"2026-12-15T05:04:22Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"1eb7e75dfd5f54bb8c9c84d2e55b6c6f10afad1aa9491d44205b6a2093ac329a\", \"seq\": 5, \"prev_hash\": \"56a5023ab40fbe942f0e968e4ec3eb79d621534c2afa711adba376c88a9cd3d6\", \"hash\": \"7835d172b4229a482a954b80822ecd7dda757cfc9b232d0d54201c5166074cb4\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T053134Z-1653200\", \"ts\": \"2026-12-15T05:31:34Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"649c253e40e72940a9e598893a91a3eb871ee8044f02a754aa9dae93802371d7\", \"seq\": 6, \"prev_hash\": \"7835d172b4229a482a954b80822ecd7dda757cfc9b232d0d54201c5166074cb4\", \"hash\": \"64ea2b063839b97207555b0bf7ba0307d91bc44a24203b313eb394a54bc44de2\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T053134Z-1653200\", \"ts\": \"2026-12-15T05:33:46Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"d62a89b6cc46058a7c39aac20fcda33c5d66172c60e0f79ad90449fed41b15cc\", \"seq\": 7, \"prev_hash\": \"64ea2b063839b97207555b0bf7ba0307d91bc44a24203b313eb394a54bc44de2\", \"hash\": \"2be8702b11d2d42a940148bc7919f05223a331bd062efa33ee93d78a29a830f6\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T060244Z-1659005\", \"ts\": \"2026-12-15T06:02:44Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"f591a793904adf3cd540842658ef3ce129e3b8c32a32fe100d9547f15a8ed5f1\", \"seq\": 8, \"prev_hash\": \"2be8702b11d2d42a940148bc7919f05223a331bd062efa33ee93d78a29a830f6\", \"hash\": \"b0658d6740e60bd1a1043827098c194859b51e3a7233829f0babf32c4316340e\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T060244Z-1659005\", \"ts\": \"2026-12-15T06:03:57Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"dfe1e36393640c89b7fc507a93b2090a83708f5126eaf7e3fc2f0cc6745c95a9\", \"seq\": 9, \"prev_hash\": \"b0658d6740e60bd1a1043827098c194859b51e3a7233829f0babf32c4316340e\", \"hash\": \"80ec585a9a2427130988f589cd0d24dded15f3dbe5acf0d3c343d0b63b1637bf\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T063142Z-1664498\", \"ts\": \"2026-12-15T06:31:42Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"03d12f526ddc50de92937c8a9862a17f1b28a3e33d8bdec3d81ba5454a995f3d\", \"seq\": 10, \"prev_hash\": \"80ec585a9a2427130988f589cd0d24dded15f3dbe5acf0d3c343d0b63b1637bf\", \"hash\": \"c617dc20d4ac129772535da87cde07243fb190060fb144c8986a0b3abc135c0d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T063142Z-1664498\", \"ts\": \"2026-12-15T06:32:36Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"02ae2c274d420a3a0efeedc4fd1c504dc2e5ef856b79bf72ba77aa021e7f6b65\", \"seq\": 11, \"prev_hash\": \"c617dc20d4ac129772535da87cde07243fb190060fb144c8986a0b3abc135c0d\", \"hash\": \"ee3d1b07fc622d5b18af4a17742caad51994153e5b0114fc0280780e026d197f\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T070149Z-1670373\", \"ts\": \"2026-12-15T07:01:49Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"c66344fd9ca1436259cc933359370c4d284956f81dfa6d895b3587a8adcf5ac1\", \"seq\": 12, \"prev_hash\": \"ee3d1b07fc622d5b18af4a17742caad51994153e5b0114fc0280780e026d197f\", \"hash\": \"9dc01098bfe76f6031fc421496fb7f61dee8c66bdb8a7a4f99056c4b56a9dce7\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T070149Z-1670373\", \"ts\": \"2026-12-15T07:03:15Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"89c3e6b66d7b6e4ec7299b499bc0d545d04c2d17b3d6f4a2b0717713d8f05b7d\", \"seq\": 13, \"prev_hash\": \"9dc01098bfe76f6031fc421496fb7f61dee8c66bdb8a7a4f99056c4b56a9dce7\", \"hash\": \"0eda9cd83e1ad12dfecfae5efc38a0d30bb9b29948c877003c3cf728cf1d9235\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T073201Z-1675967\", \"ts\": \"2026-12-15T07:32:01Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"db6a2a3a92d6aa6f983544bcf8bcba2d83745f45763df36545c72ab0b8f42a86\", \"seq\": 14, \"prev_hash\": \"0eda9cd83e1ad12dfecfae5efc38a0d30bb9b29948c877003c3cf728cf1d9235\", \"hash\": \"a852d8667fb759d29883883ef854354b2985d84cb7428c5e3a16660409ba3bef\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T073201Z-1675967\", \"ts\": \"2026-12-15T07:33:38Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"1089079f6f10827f15495d9c044a745b2f3f9694fc317456ac8a55dfa89bad33\", \"seq\": 15, \"prev_hash\": \"a852d8667fb759d29883883ef854354b2985d84cb7428c5e3a16660409ba3bef\", \"hash\": \"2458306da4abf02bdd7743cc13098f57b2ede730b15e68d881f411bdcd5ce551\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T080200Z-1681512\", \"ts\": \"2026-12-15T08:02:00Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"26c5a5b202ac35271f336135fbdfc075c98cf774aaa9e907d2677f3d2ac9dba4\", \"seq\": 16, \"prev_hash\": \"2458306da4abf02bdd7743cc13098f57b2ede730b15e68d881f411bdcd5ce551\", \"hash\": \"b9721c1fc1477e537a66e685a8701bf4cf43dd5675cf43212b932f8c78feb26d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T080200Z-1681512\", \"ts\": \"2026-12-15T08:02:47Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"ef79d7913c35f7f53333873cfc1da99d89bf4188f12b2f00ecab8bb692d0586b\", \"seq\": 17, \"prev_hash\": \"b9721c1fc1477e537a66e685a8701bf4cf43dd5675cf43212b932f8c78feb26d\", \"hash\": \"2c5e01de6d1c80c7a58658c7ba9c9c2f3884da119b41995e6cafca1aadce7381\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T083340Z-1688096\", \"ts\": \"2026-12-15T08:33:40Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"a630d736ba56612df8e9b18519f1ad32060906bf9848b2a6c5584c7a710c13a3\", \"seq\": 18, \"prev_hash\": \"2c5e01de6d1c80c7a58658c7ba9c9c2f3884da119b41995e6cafca1aadce7381\", \"hash\": \"0b68f2671b6d2fac0a0d3e426fe52e42df0c548e1d8fed888f76e30abd06dba4\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T083340Z-1688096\", \"ts\": \"2026-12-15T08:35:11Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"887f0aac1beea01d22e07b5b532454372bf9af7db8a43802a770c9e23e398c1d\", \"seq\": 19, \"prev_hash\": \"0b68f2671b6d2fac0a0d3e426fe52e42df0c548e1d8fed888f76e30abd06dba4\", \"hash\": \"c10e0f5ba557acf3da76433c4d95bb3699b8968a1f7a942df1d89fb723926c7d\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T090324Z-1693952\", \"ts\": \"2026-12-15T09:03:24Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"7ed744df351c21f8a0336580515d9e96b79f47f6df7335a8aed1d5f414c7bff6\", \"seq\": 20, \"prev_hash\": \"c10e0f5ba557acf3da76433c4d95bb3699b8968a1f7a942df1d89fb723926c7d\", \"hash\": \"533340dc872fc6d32adb392a4b819117579f488ab4209ee83a8c63d156c7478c\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T090324Z-1693952\", \"ts\": \"2026-12-15T09:05:10Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"bb075ff23c5eb6a4aa8d186b4530b52e3bea1da273d39437a64661b5b4fc057a\", \"seq\": 21, \"prev_hash\": \"533340dc872fc6d32adb392a4b819117579f488ab4209ee83a8c63d156c7478c\", \"hash\": \"d6a395876fef8019184ed5e71926c69147775241265d7003882042db8db0cac5\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T093229Z-1699560\", \"ts\": \"2026-12-15T09:32:29Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"16bf7d629522d43537057b87fdaa06456e6a0be2bd9fdaf97645a47025c52caf\", \"seq\": 22, \"prev_hash\": \"d6a395876fef8019184ed5e71926c69147775241265d7003882042db8db0cac5\", \"hash\": \"8df0c533b25f64265bf3427b6b65e555092127e2c5bec9daadbc05cd71727277\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T093229Z-1699560\", \"ts\": \"2026-12-15T09:34:15Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"80ca4c5c7238e74167cc45590d1414741d273365b7a676b3510e1a2aac94215e\", \"seq\": 23, \"prev_hash\": \"8df0c533b25f64265bf3427b6b65e555092127e2c5bec9daadbc05cd71727277\", \"hash\": \"0edc31a195a15366a8ec6a70417dbc617a1cf2997fc42024f36ce8d9f1e5234b\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T100240Z-1705620\", \"ts\": \"2026-12-15T10:02:40Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"b939205f97201c12bd26c9c485a2f980a642fd81bd06332ca708a1c55c6f799b\", \"seq\": 24, \"prev_hash\": \"0edc31a195a15366a8ec6a70417dbc617a1cf2997fc42024f36ce8d9f1e5234b\", \"hash\": \"38fb5ada2fa65bcd03ce88062b4a51bb6acddaef45644e17d2fb2638d1d19f9b\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T100240Z-1705620\", \"ts\": \"2026-12-15T10:04:34Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"4d9af554e98b50ea1747f899da391a0bfc308c15c740612616fb8d4f87f4f97d\", \"seq\": 25, \"prev_hash\": \"38fb5ada2fa65bcd03ce88062b4a51bb6acddaef45644e17d2fb2638d1d19f9b\", \"hash\": \"1385671d2d1723ae6a19a93a0651512d89ca409936bb1d82d234f8c8fca5e20a\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T103148Z-1711201\", \"ts\": \"2026-12-15T10:31:48Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"6b5447c2e1dcc6d60ac6434994ad1c7f81ff7f537544a936cc840e75778ab3ed\", \"seq\": 26, \"prev_hash\": \"1385671d2d1723ae6a19a93a0651512d89ca409936bb1d82d234f8c8fca5e20a\", \"hash\": \"1f4a8dff9d98b1c60147d5b2703cc5b8fa366377684c181e735888a3ad6724b8\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T103148Z-1711201\", \"ts\": \"2026-12-15T10:33:19Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"ba7c7c6df33255cf668d9a015fea51bc6d21f8027c904efc3b8f8f01320bc169\", \"seq\": 27, \"prev_hash\": \"1f4a8dff9d98b1c60147d5b2703cc5b8fa366377684c181e735888a3ad6724b8\", \"hash\": \"75a8bcc4e2c5088f3cb28712af4eca771b8ff267d6dd1bdd8776263ec49f0c46\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T110156Z-1716878\", \"ts\": \"2026-12-15T11:01:56Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"f47bd9b0ddb103c84225ffa8cb9e036b6c48a633e2931ca0e03e0a94d03e1dd9\", \"seq\": 28, \"prev_hash\": \"75a8bcc4e2c5088f3cb28712af4eca771b8ff267d6dd1bdd8776263ec49f0c46\", \"hash\": \"42ec4b8ed5c75025fd417a7a5d0959ae3a466de6ba211113083e5d4670d1ab51\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T110156Z-1716878\", \"ts\": \"2026-12-15T11:05:21Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_finished\", \"kind\": \"event\", \"payload\": {\"exit_code\": 0}, \"drop_id\": \"d07a23a9bd41e1548a610b2fa53d9a2475c6532797671fa0f423ef5268f55075\", \"seq\": 29, \"prev_hash\": \"42ec4b8ed5c75025fd417a7a5d0959ae3a466de6ba211113083e5d4670d1ab51\", \"hash\": \"f349f410f3fb9569b99205ccbf8ba6e779e13d41f77745b88afbbc343e535646\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-hermes-20261215T113155Z-1723328\", \"ts\": \"2026-12-15T11:31:55Z\", \"source\": \"hermes\", \"agent\": \"hermes\", \"type\": \"dispatch_started\", \"kind\": \"event\", \"payload\": {\"model\": \"nvidia/nemotron-3-ultra-550b-a55b\", \"tier\": \"standard\", \"provider\": \"nvidia\"}, \"drop_id\": \"3ea451ca576411b1f055190a499e2912ff209752f02f001e5ff8fe8d6e4068dd\", \"seq\": 30, \"prev_hash\": \"f349f410f3fb9569b99205ccbf8ba6e779e13d41f77745b88afbbc343e535646\", \"hash\": \"44180ab123d6cb33c39007fbe50da70b260f4fbe2e189be4a517e78e22024c4c\"}"];
+const RAW = ["{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-12-29T13:10:17.791441+00:00\", \"source\": \"factory-floor-agent\", \"agent\": \"agenttrace-ingest\", \"type\": \"capture_run_started\", \"kind\": \"event\", \"payload\": {\"run_id\": \"ingest-ddd03b768a17\", \"producer\": \"factory-floor-agent\", \"scope\": \"session\"}, \"seq\": 1, \"prev_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"a23211bda2ac874f1992cc49711416c8dd1b245ee54bc0a60db5b0b8477cf2eb\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-11-21T19:24:04.958760Z\", \"source\": \"factory-floor-agent\", \"agent\": \"factory-floor-agent\", \"type\": \"run_start\", \"kind\": \"event\", \"payload\": {\"question\": \"What is a state graph in LangGraph and how does state flow through it?\"}, \"drop_id\": \"711e19e1b1e9495ba85964a0fd6f9c5378113965e46df66ddb658331c8eb51f1\", \"seq\": 2, \"prev_hash\": \"a23211bda2ac874f1992cc49711416c8dd1b245ee54bc0a60db5b0b8477cf2eb\", \"hash\": \"28429eecab096275f1c5cb5e51865b09ca7fa5ba2b713ebf9c4d5acc5cd6f525\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-11-21T19:24:04.958776Z\", \"source\": \"factory-floor-agent\", \"agent\": \"factory-floor-agent\", \"type\": \"plan\", \"kind\": \"event\", \"payload\": {\"plan\": \"concept lookup\", \"query\": \"What is a state graph in LangGraph and how does state flow through it?\"}, \"drop_id\": \"7761798b79efe8eead5f224ec94511d3ec0b228a77cb52b2c2c73f1ac86ae325\", \"seq\": 3, \"prev_hash\": \"28429eecab096275f1c5cb5e51865b09ca7fa5ba2b713ebf9c4d5acc5cd6f525\", \"hash\": \"6fe6565650940676bc6e6114e4184b2f5164870e834fdba49319dd681095a0b7\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-11-21T19:24:04.958790Z\", \"source\": \"factory-floor-agent\", \"agent\": \"factory-floor-agent\", \"type\": \"retrieval\", \"kind\": \"event\", \"payload\": {\"attempts\": 1, \"hits\": [{\"source\": \"LangGraph documentation - Graph API / StateGraph (docs.langchain.com/oss/python/langgraph/graph-api)\", \"score\": 0.9341}, {\"source\": \"LangGraph documentation - Overview (docs.langchain.com/oss/python/langgraph/overview)\", \"score\": 0.9303}, {\"source\": \"LangGraph documentation - Graph API / StateGraph (docs.langchain.com/oss/python/langgraph/graph-api)\", \"score\": 0.8594}, {\"source\": \"LangGraph documentation - Overview (docs.langchain.com/oss/python/langgraph/overview)\", \"score\": 0.7024}]}, \"drop_id\": \"19bdcc1a10c9d29e54a81b1033ea2752023b1f756ec7a6e61e0279d596988adf\", \"seq\": 4, \"prev_hash\": \"6fe6565650940676bc6e6114e4184b2f5164870e834fdba49319dd681095a0b7\", \"hash\": \"75664574d459f3dafdc14ee230ef82e60b8235fd88fe2242e4419a78df678db4\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-11-21T19:24:04.958797Z\", \"source\": \"factory-floor-agent\", \"agent\": \"factory-floor-agent\", \"type\": \"groundedness\", \"kind\": \"event\", \"payload\": {\"grounded\": true, \"threshold\": 0.35, \"attempts\": 1, \"claims\": [{\"overlap\": 1.0, \"grounded\": true, \"source\": \"LangGraph documentation - Graph API / StateGraph (docs.langchain.com/oss/python/langgraph/graph-api)\"}, {\"overlap\": 1.0, \"grounded\": true, \"source\": \"LangGraph documentation - Overview (docs.langchain.com/oss/python/langgraph/overview)\"}, {\"overlap\": 1.0, \"grounded\": true, \"source\": \"LangGraph documentation - Graph API / StateGraph (docs.langchain.com/oss/python/langgraph/graph-api)\"}, {\"overlap\": 1.0, \"grounded\": true, \"source\": \"LangGraph documentation - Graph API / StateGraph (docs.langchain.com/oss/python/langgraph/graph-api)\"}]}, \"drop_id\": \"f0757d52d4f7209ea1516d696f92d60c9e2b084e0a5daea671bbf1538c037315\", \"seq\": 5, \"prev_hash\": \"75664574d459f3dafdc14ee230ef82e60b8235fd88fe2242e4419a78df678db4\", \"hash\": \"0c5b6edd69f9d902ea384c0b34b8ce4ec11fd12916a559ad2dff993eeb6846e2\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-11-21T19:24:04.958801Z\", \"source\": \"factory-floor-agent\", \"agent\": \"factory-floor-agent\", \"type\": \"outcome\", \"kind\": \"event\", \"payload\": {\"outcome\": \"answered\", \"grounded\": true, \"abstained\": false}, \"drop_id\": \"97522bd07d11a1ee42f6e69ecc960a778812b09a92831ace236da8b5e91ccdc8\", \"seq\": 6, \"prev_hash\": \"0c5b6edd69f9d902ea384c0b34b8ce4ec11fd12916a559ad2dff993eeb6846e2\", \"hash\": \"647a36b264b91631614565df697c6521991125420a99b03fca91a54f01761f56\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-11-21T19:24:04.958804Z\", \"source\": \"factory-floor-agent\", \"agent\": \"factory-floor-agent\", \"type\": \"run_end\", \"kind\": \"event\", \"payload\": {\"outcome\": \"answered\"}, \"drop_id\": \"f54f3c25c7d5c53921940c8fd2b7baeddd43fff6f63a374618bc6b3edc71466e\", \"seq\": 7, \"prev_hash\": \"647a36b264b91631614565df697c6521991125420a99b03fca91a54f01761f56\", \"hash\": \"66139b9cc05049109e08e40bd71339ae6568e828263f46b049b1302c65724869\"}", "{\"schema_version\": \"1\", \"trace_id\": \"trace-spike-efadd3b5\", \"ts\": \"2026-12-29T13:10:17.791491+00:00\", \"source\": \"factory-floor-agent\", \"agent\": \"agenttrace-ingest\", \"type\": \"capture_run_finished\", \"kind\": \"event\", \"payload\": {\"run_id\": \"ingest-ddd03b768a17\", \"producer\": \"factory-floor-agent\", \"scope\": \"session\", \"expected_event_count\": 6}, \"seq\": 8, \"prev_hash\": \"66139b9cc05049109e08e40bd71339ae6568e828263f46b049b1302c65724869\", \"hash\": \"66d2e0c3926bb685b8ed34d565ec1be5133d9db04a13e939060fc883837dc0d5\"}"];
 const $ = id => document.getElementById(id);
-const ALL = RAW.map(l => JSON.parse(l));
+const ALL = RAW.map(l => parsePy(l));
 let shown = 0;
 function renderShown(){
   const listEl = $('events');
@@ -235,14 +314,14 @@ $('btn-build').onclick = async () => {
   while (shown < ALL.length){
     shown++;
     renderShown();
-    v.innerHTML = 'Capturing\u2026 event <b>' + shown + ' of 173</b> sealed into the chain.' +
-      (shown === 1 ? '<small>Event #1 is the capture_run_started attestation \u2014 the session is open, so a verify right now would report Completeness: INCOMPLETE (exit 3).</small>' : '');
+    v.innerHTML = 'Capturing\u2026 event <b>' + shown + ' of 8</b> sealed into the chain.' +
+      (shown === 1 ? '<small>Event #1 is the capture_run_started attestation \u2014 the session is open, so a verify right now would report Completeness: INCOMPLETE.</small>' : '');
     await new Promise(r => setTimeout(r, 90));
   }
   v.className = 'ok';
-  v.innerHTML = 'Opening 30 events captured and sealed.' +
-    '<small>The remaining 141 drop events follow in the same chain, and the closing attestation at event #173 ' +
-    'declares 171 \u2014 the count verification re-derives. Press \u201cVerify the opening 30\u201d to re-check these seals yourself.</small>';
+  v.innerHTML = 'All 8 events captured and sealed.' +
+    '<small>The closing attestation at event #8 declares 6 \u2014 the count verification re-derives. ' +
+    'Press \u201cVerify the record\u201d to re-check these seals yourself.</small>';
   $('btn-verify').disabled = false;
 };
 async function verify(){
@@ -263,7 +342,7 @@ async function verify(){
   if (!broken){
     v.className = 'ok';
     v.innerHTML = 'Chain OK \u2014 all ' + shown + ' events verified in your browser.' +
-      '<small>The Python verifier reached the same verdict on this prefix and on the full 173-event store.</small>';
+      '<small>The Python verifier reached the same verdict on the full 8-event store.</small>';
   } else {
     v.className = 'bad';
     v.textContent = 'Verification FAILED at event #' + broken + '.';
