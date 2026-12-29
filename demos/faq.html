@@ -41,88 +41,1343 @@
 <main class="wrap">
   <div class="faq-body">
 <h1>AgentTrace — Complete FAQ</h1>
-<p>Every question a buyer, technical evaluator, assessor, or skeptic could plausibly ask, answered only from verified product facts. Each section ends with its sources. Anything the sources do not answer is listed, unanswered, at the end — that list is a product backlog input, not a gap in this document.</p>
-<p>Standing facts used throughout: test suite <strong>1,052 tests</strong> (repo record, 2026-12-27); the software is MIT-licensed and runs on your own machines; the PyPI distribution name is <code>agenttrace-evidence</code> — built and install-tested, <strong>not yet uploaded</strong>, so install today is from the GitHub repo.</p>
-<hr>
+<p>Every question a buyer, technical evaluator, assessor, or skeptic
+could plausibly ask, answered only from verified product facts.
+Each section ends with its sources. Anything the sources do not
+answer is listed, unanswered, at the end — that list is a product
+backlog input, not a gap in this document.</p>
+<p>Standing facts used throughout: test suite <strong>1,113 tests</strong> (repo
+record, 2026-12-29); the software is MIT-licensed and runs on your
+own machines; the PyPI distribution name is <code>agenttrace-evidence</code>
+— built and install-tested, <strong>not yet uploaded</strong>, so install today
+is from the GitHub repo.</p>
+<hr />
 <h2>1. Buyer / founder questions</h2>
-<p><strong>Q1. What is AgentTrace, in one sentence?</strong> A tamper-evident, hash-chained audit record for AI agent runs: every run, decision, and tool call lands in one append-only record whose head is signed and anchored outside the record, so an assessor can re-verify it independently — with no account with you and, with public-key anchors, no secret of yours.</p>
-<p><strong>Q2. What problem does it solve?</strong> Your prospect's security team asks: "How are your agents' actions logged, and can those logs be altered?" Logs in a database you control answer neither half — anyone with write access can edit a row, and the edited row looks like any other. AgentTrace makes an edit detectable at the exact event, and a full rewrite detectable against the signed, witnessed anchors.</p>
-<p><strong>Q3. Why not just keep our logs in Postgres / our existing database?</strong> You can, and for live debugging you probably should. The difference is what a row can prove. A database row is editable by anyone with write access and nothing in the record itself shows it changed. An AgentTrace event is bound to its neighbours by hashes, its head is signed under a key, and the anchors are witnessed outside the store — an assessor checks the record without trusting your database, your admin, or you. The trade is real: the store is a file, not a query engine (linear-filter <code>query</code>, no SQL, no indexing). AgentTrace is the evidence locker, not the database.</p>
-<p><strong>Q4. Why not just use Langfuse / LangSmith / Phoenix?</strong> Different question, different tool. Observability platforms are for <strong>debugging</strong>: live traces, sampling, retention limits, evals, prompt management — a view for the team building the agent, stored in an editable database. AgentTrace is for <strong>proof</strong>: every event kept, decision records fenced to computed decision points, a signed and externally witnessed head, verification an outsider can run. The intended shape is both: debug in your tracing platform, prove from AgentTrace. If your assessor accepts a Langfuse export as evidence, you don't need AgentTrace — some do; the product exists for the reviews where they don't.</p>
-<p><strong>Q5. How much does the software cost?</strong> The software is MIT-licensed and runs on your own machines: no hosted service, no account, no per-event pricing. Your costs are the disk the store uses and the CPU to hash events. The one optional dependency is the <code>cryptography</code> package, needed only for Ed25519 (public-key) anchors and crypto-shredded erasure: <code>pip install "agenttrace-evidence[signing]"</code> (once the PyPI upload lands; today, install from GitHub — see Q8). The paid offer is the pilot (Q6); post-pilot pricing is not yet set (see UNANSWERED).</p>
-<p><strong>Q6. What does the pilot cost, and what are the exact terms?</strong> <strong>$2,500 fixed, four weeks, one production workflow.</strong> $1,250 on signature, $1,250 on delivery. <strong>The acceptance clause:</strong> if your assessor won't accept the evidence pack format, you don't pay the second half — the second $1,250 is waived. Nothing automatic afterwards: no auto-renewal, no conversion clause. If it didn't work, you keep the record, the pack, and the report, and the instrumentation is removable in an afternoon.</p>
-<p><strong>Q7. What do we get at the end of the pilot?</strong> Four deliverables: (1) your workflow instrumented and running AgentTrace in your environment; (2) a NIST SP 800-53 / EU AI Act Article 12 evidence pack generated from the verified record — chain re-verified before generation, gaps declared in the pack, not papered over; (3) the tamper-test result on your data, in writing; (4) a short report: what the record shows about the workflow, what it doesn't cover, and what full deployment would take. Week by week: Week 1 instrument and first verified chain; Week 2 fenced decision records; Week 3 tamper test and anchor walkthrough (your assessor welcome on the call); Week 4 pack delivery, assessor walkthrough, go/no-go.</p>
-<p><strong>Q8. How do we install it today?</strong> From GitHub: <code>pip install git+https://github.com/hsooligan95/agent-trace</code> (Python 3.10+). The PyPI package <code>agenttrace-evidence</code> is built and install-tested but <strong>not yet uploaded</strong> — the upload needs the maintainer's PyPI API token (see PUBLISH.md). Only the distribution name is <code>agenttrace-evidence</code>; the import (<code>import agenttrace</code>) and commands (<code>agenttrace</code>, <code>agenttrace-run</code>) are unchanged. Note: the PyPI project named <code>agenttrace</code> belongs to someone else — never install that expecting this product.</p>
-<p><strong>Q9. How long does setup take?</strong> Self-serve setup is a plain-language wizard (<code>agenttrace setup</code>): a few questions, every one with a default; it creates your signing key, writes a 4-event starter trace, signs the first anchor, and saves your paths so everyday commands need no file arguments. <code>agenttrace demo</code> is a 60-second narrated tour (record → verify → tamper caught → sign). In the pilot, instrumentation of one workflow is Week 1's work — capture is a command wrapper, a drop-file feed, or a one-file emitter; no rewrite of your system.</p>
-<p><strong>Q10. Who is it for?</strong> The vendor who must prove, not the enterprise that demands proof: founders / heads of engineering at 10–100-person AI agencies and agent-platform teams whose deals stall in enterprise security review over agent audit trails. The forcing function today is security questionnaires in live deals, not regulation.</p>
-<p><strong>Q11. Who is it not for?</strong></p>
-<ul><li>Teams whose assessors already accept their existing log exports as evidence (Q4).</li><li>Anyone who needs a <strong>pre-execution policy gate</strong> — a tool that decides tool calls <em>before</em> they run. AgentTrace records and proves; it does not gate execution. (Tracekit ships one; AgentTrace does not.)</li><li>Buyers who need an enterprise vendor posture today — AgentTrace's own SOC 2, DPA, and SLA are unbuilt (named openly in the readiness checklist); that apparatus is required at the enterprise layer, not for agency pilots.</li><li>Anyone shopping for a debugging/observability platform: no accounts, no alerting, no evals, no analytics — the only visual surface is a read-only dashboard over the store.</li></ul>
-<p><strong>Q12. Does our data leave our environment?</strong> No. The pilot runs in your environment, on your framework and your cloud; the record of your agents' actions belongs to you. The store format is documented (docs/FORMAT.md) and the core is MIT-licensed — the pilot creates no lock-in.</p>
-<p><strong>Q13. Is there a hosted / SaaS version?</strong> Not today. A hosted evidence vault (retention, key management, multi-tenancy) is deliberately sequenced <strong>after</strong> pilot signal — building it pre-signal is the trap the readiness checklist names. Today the product is local files you hold: a store, an anchor log, and a witness log meant to be published where you choose.</p>
-<p><strong>Q14. What does it need from our stack?</strong> Nothing structural. AgentTrace never sits in your execution path, and every integration is additive: wrap a command (any language), append JSON lines to a drop file (any language that can append a line), or copy a one-file Python emitter into a Python project. Configuration is environment variables only. See §2, Q21.</p>
-<p><em>Sources §1: <code>agent-trace/README.md</code>; <code>agent-trace/docs/FAQ.md</code> §§1, 9, 10; <code>agent-trace/docs/CONCEPTS.md</code>; <code>agenttrace-pitch/PILOT.md</code>; <code>agenttrace-pitch/ONE_PAGER.md</code>; <code>agenttrace-pitch/OBJECTIONS.md</code> §§5–6; <code>agenttrace-pitch/READINESS.md</code>; <code>agent-trace/PUBLISH.md</code>; <code>dev-site/index.html</code> ("Asked in security reviews").</em></p>
-<hr>
+<p><strong>Q1. What is AgentTrace, in one sentence?</strong>
+A tamper-evident, hash-chained audit record for AI agent runs:
+every run, decision, and tool call lands in one append-only record
+whose head is signed and anchored outside the record, so an
+assessor can re-verify it independently — with no account with you
+and, with public-key anchors, no secret of yours.</p>
+<p><strong>Q2. What problem does it solve?</strong>
+Your prospect's security team asks: "How are your agents' actions
+logged, and can those logs be altered?" Logs in a database you
+control answer neither half — anyone with write access can edit a
+row, and the edited row looks like any other. AgentTrace makes an
+edit detectable at the exact event, and a full rewrite detectable
+against the signed, witnessed anchors.</p>
+<p><strong>Q3. Why not just keep our logs in Postgres / our existing database?</strong>
+You can, and for live debugging you probably should. The difference
+is what a row can prove. A database row is editable by anyone with
+write access and nothing in the record itself shows it changed. An
+AgentTrace event is bound to its neighbours by hashes, its head is
+signed under a key, and the anchors are witnessed outside the
+store — an assessor checks the record without trusting your
+database, your admin, or you. The trade is real: the store is a
+file, not a query engine (linear-filter <code>query</code>, no SQL, no
+indexing). AgentTrace is the evidence locker, not the database.</p>
+<p><strong>Q4. Why not just use Langfuse / LangSmith / Phoenix?</strong>
+Different question, different tool. Observability platforms are
+for <strong>debugging</strong>: live traces, sampling, retention limits, evals,
+prompt management — a view for the team building the agent, stored
+in an editable database. AgentTrace is for <strong>proof</strong>: every event
+kept, decision records fenced to computed decision points, a
+signed and externally witnessed head, verification an outsider can
+run. The intended shape is both: debug in your tracing platform,
+prove from AgentTrace. If your assessor accepts a Langfuse export
+as evidence, you don't need AgentTrace — some do; the product
+exists for the reviews where they don't.</p>
+<p><strong>Q5. How much does the software cost?</strong>
+The software is MIT-licensed and runs on your own machines: no
+hosted service, no account, no per-event pricing. Your costs are
+the disk the store uses and the CPU to hash events. The one
+optional dependency is the <code>cryptography</code> package, needed only for
+Ed25519 (public-key) anchors and crypto-shredded erasure:
+<code>pip install "agenttrace-evidence[signing]"</code> (once the PyPI upload
+lands; today, install from GitHub — see Q8). The paid offer is the
+pilot (Q6); post-pilot pricing is deliberately not yet set — the
+status, and why, is answered in full at Q61.</p>
+<p><strong>Q6. What does the pilot cost, and what are the exact terms?</strong>
+<strong>$2,500 fixed, four weeks, one production workflow.</strong>
+$1,250 on signature, $1,250 on delivery. <strong>The acceptance clause:</strong>
+if your assessor won't accept the evidence pack format, you don't
+pay the second half — the second $1,250 is waived. Nothing
+automatic afterwards: no auto-renewal, no conversion clause. If it
+didn't work, you keep the record, the pack, and the report, and
+the instrumentation is removable in an afternoon.</p>
+<p><strong>Q7. What do we get at the end of the pilot?</strong>
+Four deliverables: (1) your workflow instrumented and running
+AgentTrace in your environment; (2) a NIST SP 800-53 / EU AI Act
+Article 12 evidence pack generated from the verified record —
+chain re-verified before generation, gaps declared in the pack,
+not papered over; (3) the tamper-test result on your data, in
+writing; (4) a short report: what the record shows about the
+workflow, what it doesn't cover, and what full deployment would
+take. Week by week: Week 1 instrument and first verified chain;
+Week 2 fenced decision records; Week 3 tamper test and anchor
+walkthrough (your assessor welcome on the call); Week 4 pack
+delivery, assessor walkthrough, go/no-go.</p>
+<p><strong>Q8. How do we install it today?</strong>
+From GitHub: <code>pip install git+https://github.com/hsooligan95/agent-trace</code>
+(Python 3.10+). The PyPI package <code>agenttrace-evidence</code> is built
+and install-tested but <strong>not yet uploaded</strong> — the upload needs the
+maintainer's PyPI API token (see PUBLISH.md). Only the
+distribution name is <code>agenttrace-evidence</code>; the import
+(<code>import agenttrace</code>) and commands (<code>agenttrace</code>, <code>agenttrace-run</code>)
+are unchanged. Note: the PyPI project named <code>agenttrace</code> belongs
+to someone else — never install that expecting this product.</p>
+<p><strong>Q9. How long does setup take?</strong>
+Self-serve setup is a plain-language wizard (<code>agenttrace setup</code>):
+a few questions, every one with a default; it creates your signing
+key, writes a 4-event starter trace, signs the first anchor, and
+saves your paths so everyday commands need no file arguments.
+<code>agenttrace demo</code> is a 60-second narrated tour (record → verify →
+tamper caught → sign). In the pilot, instrumentation of one
+workflow is Week 1's work — capture is a command wrapper, a
+drop-file feed, or a one-file emitter; no rewrite of your system.</p>
+<p><strong>Q10. Who is it for?</strong>
+The vendor who must prove, not the enterprise that demands proof:
+founders / heads of engineering at 10–100-person AI agencies and
+agent-platform teams whose deals stall in enterprise security
+review over agent audit trails. The forcing function today is
+security questionnaires in live deals, not regulation.</p>
+<p><strong>Q11. Who is it not for?</strong>
+- Teams whose assessors already accept their existing log exports
+  as evidence (Q4).
+- Anyone who needs a <strong>pre-execution policy gate</strong> — a tool that
+  decides tool calls <em>before</em> they run. AgentTrace records and
+  proves; it does not gate execution. (Tracekit ships one;
+  AgentTrace does not.)
+- Buyers who need an enterprise vendor posture today — AgentTrace's
+  own SOC 2, DPA, and SLA are unbuilt (named openly in the
+  readiness checklist); that apparatus is required at the
+  enterprise layer, not for agency pilots.
+- Anyone shopping for a debugging/observability platform: no
+  accounts, no alerting, no evals, no analytics — the only visual
+  surface is a read-only dashboard over the store.</p>
+<p><strong>Q12. Does our data leave our environment?</strong>
+No. The pilot runs in your environment, on your framework and your
+cloud; the record of your agents' actions belongs to you. The
+store format is documented (docs/FORMAT.md) and the core is
+MIT-licensed — the pilot creates no lock-in.</p>
+<p><strong>Q13. Is there a hosted / SaaS version?</strong>
+Not today. A hosted evidence vault (retention, key management,
+multi-tenancy) is on the roadmap with a stated trigger, not a
+date: it gets built <strong>after</strong> the first paid pilot produces signal
+that buyers want it hosted — building it pre-signal is the trap
+the readiness checklist names. Today the product is local files
+you hold: a store, an anchor log, and a witness log meant to be
+published where you choose. See Q65.</p>
+<p><strong>Q14. What does it need from our stack?</strong>
+Nothing structural. AgentTrace never sits in your execution path,
+and every integration is additive: wrap a command (any language),
+append JSON lines to a drop file (any language that can append a
+line), or copy a one-file Python emitter into a Python project.
+Configuration is environment variables only. See §2, Q21.</p>
+<p><em>Sources §1: <code>agent-trace/README.md</code>; <code>agent-trace/docs/FAQ.md</code>
+§§1, 9, 10; <code>agent-trace/docs/CONCEPTS.md</code>;
+<code>agenttrace-pitch/PILOT.md</code>; <code>agenttrace-pitch/ONE_PAGER.md</code>;
+<code>agenttrace-pitch/OBJECTIONS.md</code> §§5–6; <code>agenttrace-pitch/READINESS.md</code>;
+<code>agent-trace/PUBLISH.md</code>; <code>dev-site/index.html</code> ("Asked in security
+reviews").</em></p>
+<hr />
 <h2>2. Technical evaluator questions</h2>
-<p><strong>Q15. How does the hash chain work?</strong> The record is three JSONL files: the store, the anchor log, and the witness log. Each stored event carries <code>seq</code> (1-based position), <code>prev_hash</code> (the previous event's hash; <code>"0"</code> × 64 at seq 1), and <code>hash</code> = SHA-256 of the event's canonical form, computed over the event <strong>including</strong> <code>seq</code> and <code>prev_hash</code> and excluding only the <code>hash</code> field itself. Change any byte of an old event and its hash no longer matches; delete or reorder events and the <code>seq</code>/<code>prev_hash</code> links break. Verification walks the file in order — schema gate, sequence, linkage, hash — stops at the first failure, and names the exact <code>seq</code>.</p>
-<p><strong>Q16. What is the canonical form? Is it RFC 8785 (JCS)?</strong> <code>canonical(obj) = json.dumps(obj, sort_keys=True, separators=(",", ":"))</code> encoded as UTF-8 — keys sorted, no whitespace, Python's default escaping (<code>ensure_ascii=True</code>). <strong>It is NOT RFC 8785 (JCS):</strong> it agrees with JCS on plain ASCII string/integer data and diverges elsewhere (key sorting by Unicode code point, non-ASCII escaped rather than raw, Python <code>repr</code> number formatting — <code>1e-07</code>, not JCS <code>1e-7</code>). A JCS implementation will produce different hashes for events containing floats, non-ASCII keys, or control characters and will fail verification. Verifiers must parse each store line as JSON and re-canonicalize; hashing raw line bytes is wrong. (AgentTrace's <em>receipt</em> verifier for other systems' formats does use true JCS — a different format, never mixed.)</p>
-<p><strong>Q17. Which signature algorithms sign the anchors?</strong> Two families, and one log can mix them. Anchor versions 1–2 are <strong>HMAC-SHA256</strong> over the canonical signed payload (v1 single-trace, v2 multi-trace); <code>key_id = sha256_hex(UTF-8(key))[:16]</code>. Version 3 is <strong>Ed25519</strong>: the base64 raw public key travels inside the entry, <code>key_id = sha256_hex(raw public key bytes)[:16]</code>, and a verifier must recompute that fingerprint from the entry's <code>public_key</code> and reject the entry if it differs. The signed payload is the anchor entry with <code>signature</code> and <code>tsa</code> removed. Each anchor also signs the previous anchor's signature (<code>prev_anchor_signature</code>), so the anchor log is itself a chain: editing or deleting a past anchor breaks every later signature check. Anchor <code>anchored_at</code> timestamps must be non-decreasing along the log.</p>
-<p><strong>Q18. What is an anchor, exactly?</strong> A signed statement, kept in a separate file: "At this time, the store held N events, its head hash was H, and it covered these trace IDs" — plus a Merkle root over the store's event hashes (§5 of FORMAT.md; present in every entry the current code writes for a non-empty store). Anchored verification is strict: the chain must be intact <strong>and</strong> its head must match an anchor exactly. A store that has grown past its last anchor reports "extends the anchored head by N event(s); the extension is not anchored yet" — a freshness gap, never reported as verified. A store matching no anchor fails with "no anchor matches this store's head …: the history was rewritten or never anchored".</p>
-<p><strong>Q19. What are the witness log and Rekor anchoring?</strong> The witness log is the anchor log's public counter: a hash-chained JSONL, meant to be published where the operator cannot quietly rewrite it, holding the SHA-256 digest of each complete anchor entry plus the head and event count it saw. Witness verification checks the witness chain itself, verifies the anchor log, confirms every record's digest still matches a real anchor entry, and cross-checks the fields each record echoes from its anchor (<code>head</code>, <code>event_count</code>, <code>key_id</code>, <code>sig_alg</code>). Beyond that, <code>agenttrace witness --rekor</code> publishes an Ed25519 anchor to Sigstore's public Rekor transparency log — a witness the operator does not control at all; the anchor's own signature is the submission, the entry is public permanently, and <code>witness --check-rekor</code> verifies it back (payload binding plus the RFC 6962 inclusion proof) against the live log. One production anchor sits in the public Rekor log at log index <strong>4430772253</strong>, with inclusion proof and the log-signed checkpoint verified end to end.</p>
-<p><strong>Q20. What about RFC 3161 timestamping?</strong> Anchors can carry an optional <code>tsa</code> field: an RFC 3161 timestamp token over the anchor's signature bytes (SHA-256 imprint), requested from an independent Time Stamping Authority (default <code>https://freetsa.org/tsr</code>, via <code>openssl ts</code>). The token proves the <em>signature</em> existed at the stamped time — not that the events happened then. It is self-authenticating and deliberately <strong>excluded from the signed payload</strong> (it can only be obtained after signing). Verification has two tiers, reported honestly: with the TSA's CA file, full chain verification; without, the imprint is checked against the signature and the token's own chain of trust is reported as unchecked. Token verification is a separate profile, outside the record format's verifier contract (FORMAT.md erratum E12).</p>
-<p><strong>Q21. How do Merkle inclusion proofs work?</strong> Each anchor commits a Merkle root over the store's event hashes, so one event can be proven against a signed anchor without disclosing the rest of the record. Leaves are the events' <code>hash</code> values in seq order; a parent is <code>sha256(bytes_from_hex(left) ‖ bytes_from_hex(right))</code>; an odd last node at a level is <strong>duplicated</strong> (paired with itself) — Bitcoin-style, AgentTrace's own construction, <strong>not</strong> the RFC 6962/9162 tree. The root of a single-leaf tree is the leaf itself. Proofs carry position binding (<code>leaf_index</code>, <code>leaf_count</code>, exact tree height, position-consistent sides); any violation fails verification, and malformed proofs are refused without raising. <code>agenttrace prove --seq N</code> produces a single-event proof an assessor checks with <code>prove --check</code> — which is effectively flat in store size (0.183 s at 50,000 events; see Q27). A proof is only as strong as its root's provenance: the trusted root is the one inside a verified anchor, never a root the prover supplies alongside the proof.</p>
-<p><strong>Q22. How are keys managed? What is signer isolation?</strong> Setup creates keys only when none exist and never overwrites an existing key file; the saved key sits in <code>~/.agenttrace/signing-key</code>, mode 600, never printed. HMAC keys live outside the record (environment variable or key file, minimum 16 characters) and never appear in the store, the anchor log, or any output. Ed25519 verification needs no secret at all. Anchors can carry a <strong>signer-isolation grade</strong> measured at anchor time — key class, key-file permissions, key owner vs. the anchoring process, whether the key sits where the producing environment can reach it — graded by a published rubric and covered by the anchor's signature. The maintainer's own same-user production setup honestly grades <strong>co-located</strong>. Key pinning is an operator-trust layer outside the format verdict (erratum E16): an unpinned pass establishes cryptographic consistency, not operator identity.</p>
-<p><strong>Q23. What happens if we lose the signing key?</strong> Ed25519 (v3): existing anchors keep verifying forever — the public key travels inside each anchor entry and verification needs no secret. What you lose is the ability to sign <em>new</em> anchors under that fingerprint; recovery is removing the dead key file and re-running setup, which mints a new keypair and a new fingerprint — and the fingerprint change is itself visible to anyone who pinned the old one. HMAC (v1/v2): the key is required to verify those anchors and to create new ones; lose it and HMAC anchors become uncheckable (their <code>key_id</code> still names <em>which</em> key signed them). This asymmetry is the practical reason to prefer Ed25519.</p>
-<p><strong>Q24. What if the operator's own signing key is compromised?</strong> What the cryptography still guarantees: history already witnessed cannot be quietly rewritten — anchor digests sit in the published witness log and, for Rekor-published anchors, in a public transparency log the operator does not control, so a re-signed replacement history will not match the digests already public. Key substitution is detectable before the signature check: a verifier recomputes <code>key_id</code> from the entry's public key, and an assessor pins the expected <code>key_id</code> out-of-band — a self-consistent entry under an attacker's key verifies cryptographically and is still not the operator's key, which is why the pin matters. Key rotation is an operational policy, not a format rule (erratum E16). What the sources do <strong>not</strong> contain is a documented compromise-response procedure (revocation, re-anchoring, assessor notification) — see UNANSWERED.</p>
-<p><strong>Q25. How does erasure / crypto-shredding work without breaking the chain?</strong> The store is append-only, so an event cannot be deleted without breaking the chain. Crypto-shredding resolves that at capture time: a subject's payload is encrypted under a per-subject <strong>AES-256-GCM</strong> key, and erasure destroys the key. The ciphertext stays, the chain still verifies, and the content is computationally unrecoverable. The keyring is a JSON file outside the store, operator-held, mode 600; the store itself never holds a subject identifier, only <code>subject_ref</code> — a domain-separated SHA-256 of the subject id (a pseudonym, not an anonymiser: a guessable subject id can be tested against it). An <strong>erasure receipt</strong> is recorded in the chain, and <code>agenttrace erase report</code> re-verifies a completed erasure as a standalone attestation (chain intact, key absent, envelopes undecryptable, counts matching). The receipt proves erasure only for encrypted events: it does not cover plaintext-captured events, event metadata, keyring backups, or copies made before the erasure. Losing the keyring is losing the data — by design. (Note: <code>docs/FAQ.md</code> §6 predates this feature and still says no erasure tooling exists; <code>agenttrace/erasure.py</code>, <code>docs/CONCEPTS.md</code>, and <code>docs/EVIDENCE.md</code> describe the shipped behaviour.)</p>
-<p><strong>Q26. What is the replay verdict, and what are its limits?</strong> <code>agenttrace replay-verdict</code> re-derives each decision in a trace from its recorded inputs, under the producer conventions in the record, and reports per decision: <strong>VERIFIED</strong> (the recorded inputs produce the recorded decision), <strong>DIVERGED</strong> (divergences named field by field), or <strong>UNVERIFIABLE</strong> (the decision has no recorded basis to re-derive from — reported as UNVERIFIABLE, never smoothed into a pass). The verdict itself can be recorded in the record (<code>--record</code>), where the next anchor signs it. Its limits are the point: it proves every <em>re-derivable</em> decision follows from its recorded inputs. It does not prove the producer's code is correct, or that its recorded inputs were true, and it cannot recompute a decision whose inputs were never recorded.</p>
-<p><strong>Q27. What are the performance numbers?</strong> Measured 2026-12-16 on the project's development VM (Linux x86_64, 4 vCPUs, 8 GB RAM, Python 3.12.3), CLI wall-clock including interpreter start-up, median of 3 runs. The 50,000-event store was built by cycling the 1,982-event production baseline's real events (payload mix disclosed in PERFORMANCE.md):</p>
-<table><thead><tr><th>Operation</th><th>1,982 events</th><th>50,000 events</th></tr></thead><tbody><tr><td><code>verify</code></td><td>0.158 s</td><td><strong>1.796 s</strong></td></tr><tr><td><code>anchor</code> (Ed25519)</td><td>0.213 s</td><td>3.965 s</td></tr><tr><td><code>prove</code> (generate, mid-store)</td><td>0.133 s</td><td>1.390 s</td></tr><tr><td><code>prove --check</code></td><td>0.124 s</td><td>0.183 s</td></tr><tr><td><code>evidence</code> (Markdown pack)</td><td>0.368 s</td><td>6.678 s (1.901 s after the 2026-12-17 duplicate-parse fix, paired measurement)</td></tr></tbody></table>
-<p>Verification is a single linear pass (≈33 µs/event at the 50k size); <code>prove --check</code> touches only the proof file and is effectively flat — the property an assessor verifying one event relies on. Stated limits: two sizes measured, one machine, one payload mix; nothing is extrapolated to 500k or 1M events, and <code>load_events</code>-based operations hold the whole store in memory (≈24 MB on disk at 50k). A standalone <strong>Rust verifier</strong> (no Python runtime) runs the same chain check as a fast binary and is tested to agree with the Python verifier, including naming the same broken <code>seq</code> on a tampered store. Per-event capture overhead is one SHA-256 over the canonical JSON plus the append; note that appending first verifies the existing chain, so emitting events one at a time into a very large store pays a verification pass repeatedly — batched appends amortize it.</p>
-<p><strong>Q28. Which frameworks and languages does it ingest?</strong> Built-in producers exist for <strong>LangChain</strong>, <strong>CrewAI</strong>, and <strong>MCP</strong> (Model Context Protocol tool-call sessions), plus ingestors for six systems that already emit machine-readable output (agent-canary, agent-gate, blast-radius, agent-ledger OTLP exports, factory-floor-agent, agent-chaos). Everything else uses the generic paths, which are framework- and language-agnostic because AgentTrace never sits in the execution path: (1) <strong>wrap the command</strong> — <code>agenttrace-run … -- &lt;any command&gt;</code>, zero code, any language; (2) <strong>drop file</strong> — append one JSON object per line and ingest chains it (a Node/TS project needs no AgentTrace code at all; ingest is idempotent via <code>drop_id</code>, so re-ingesting is safe); (3) <strong>emitter</strong> — copy one Python file (<code>agenttrace/emit.py</code>) into a Python project and call <code>emit(...)</code>. One trace ID follows work across agents and producers into the single record.</p>
-<p><strong>Q29. Can several machines or writers share one record?</strong> Each machine can run setup with its own environment name (recorded on its anchors) and keep its own store and anchor log; one store can also hold many traces, and v2/v3 anchors sign the whole sorted trace-ID list at once. What does <strong>not</strong> exist in this build: replication, merging, or multi-writer coordination — there is no file locking, and two processes appending to the same store file at the same moment are not a supported shape. Supported patterns: one writer per store; many stores (one per machine or project), each anchored and witnessed the same way; or a shared drop file ingested in batches.</p>
-<p><strong>Q30. How does the store grow? Is there rotation?</strong> One JSON line per event, forever: append-only by design, with <strong>no built-in rotation, compaction, or archival</strong> in this build. Wrapped commands with <code>--capture-output</code> / <code>--capture-stderr</code> record every line of output as its own event, in full, uncapped — deliberate (output is evidence), but it is your disk. A busy fleet store in the thousands to tens of thousands of events is still a text file of a few megabytes. To retire old history, the workable pattern today is: anchor the head, witness it, then start a new store — the signed anchor remains as proof of the retired history's final state. There is no tooling that does this for you yet. Retention itself is recorded: a retention policy is declared as a signed policy event in the record and compared against the EU AI Act Article 19 floor (see §3, Q40) — the record proves the declaration; enforcement of deletion on schedule is an operator duty.</p>
-<p><strong>Q31. What happens when the schema changes?</strong> Every event carries <code>schema_version</code> (currently <code>"1"</code>), and ingestion and verification <strong>fail loudly</strong> on an unknown version rather than dropping or misreading events. There is no migration tool and no multi-version reader in this build. What protects you meanwhile: the schema is small and stable (eight core fields), optional fields have been added without a version bump (<code>instance</code>, <code>drop_id</code> — old stores stay valid), and a contract test suite checks each built-in producer's real sample output against the schema. Unknown <em>additional</em> fields are not rejected by the v1 validator; they are covered by the event hash like everything else, so they cannot be altered silently.</p>
-<p><strong>Q32. What are the verification exit codes?</strong> <code>verify</code>: <strong>0</strong> = chain intact (and, with anchors, head anchored); <strong>1</strong> = verification performed and failed (broken chain, anchor or witness check failed); <strong>2</strong> = verification could not be performed (malformed input, schema-gate failure, unsupported version or algorithm, missing HMAC key material); <strong>3</strong> = chain intact but capture completeness is <strong>INCOMPLETE</strong> (see §3, Q41). Integrity failure (1) takes precedence over 3; the completeness line prints either way.</p>
-<p><strong>Q33. What exports exist — OTel, SIEM, attestations?</strong></p>
-<ul><li><strong>OpenTelemetry:</strong> an OTel GenAI exporter converts the store to OTLP/JSON traces following the OpenTelemetry GenAI semantic conventions v0.1.0 (<code>gen_ai.*</code> attributes; <code>invoke_agent</code> / <code>execute_tool</code> spans). Exported spans faithfully carry the record's hashes and the verification verdict computed at export time; once exported, the spans are ordinary telemetry again — the record remains the evidence.</li><li><strong>SIEM:</strong> one event per anchor, in ArcSight <strong>CEF</strong> or Splunk <strong>HEC</strong> form, each carrying the <em>live</em> verification verdict for that anchor — an anchor that fails verification exports as FAILED with the reason attached, never dropped, never OK.</li><li><strong>in-toto / DSSE:</strong> the verification itself as a standard in-toto Statement (subject = the record head, predicate = the live verdict), optionally DSSE-signed with the operator's Ed25519 key, so the verdict rides the same supply-chain verification tooling as a build attestation. A broken record's statement says so in the predicate.</li></ul>
-<p><strong>Q34. What is the interop stance — Tracekit, Logsiegel, other producers?</strong> AgentTrace is also a verifier of other systems' signed artifacts, checked against keys the assessor pins out-of-band — never keys the artifact carries: <strong>Tracekit <code>.tkb</code> bundles</strong> (records, key timeline, cosigned checkpoint, inclusion proofs; features outside the verified subset report <strong>UNSUPPORTED</strong>, never a guessed pass), <strong>Logsiegel inclusion receipts</strong> (the entry is in the tree the pinned log key signed, at the stated size and root — one inclusion proof covers one entry; it proves nothing about the entry's truth, its timestamp, or the log's completeness), and <strong>agent-governance / Nobulex / Acta receipt chains</strong> (signatures verify under pinned keys; hashes bind the stated inputs/results/covenant; chain linkage re-derives). An assessor does not have to standardize on one producer to verify evidence.</p>
-<p><em>Sources §2: <code>agent-trace/docs/FORMAT.md</code> (§§1–9 incl. errata E12/E16); <code>agent-trace/docs/CONCEPTS.md</code> (incl. "What each layer proves — and does not prove"); <code>agent-trace/docs/FAQ.md</code> §§2–8; <code>agent-trace/docs/PERFORMANCE.md</code>; <code>agent-trace/docs/EVIDENCE.md</code>; <code>agent-trace/docs/IMPLEMENTING.md</code>; <code>agent-trace/INTEGRATION.md</code>; <code>agent-trace/agenttrace/tsa.py</code>; <code>agent-trace/agenttrace/erasure.py</code>; <code>agent-trace/agenttrace/otel.py</code>; <code>agent-trace/agenttrace/siem.py</code>; <code>agent-trace/agenttrace/cli.py</code> (MCP ingest); <code>agent-trace/agenttrace/producers/</code> (langchain.py, crewai.py, mcp.py); <code>agent-trace/README.md</code>.</em></p>
-<hr>
+<p><strong>Q15. How does the hash chain work?</strong>
+The record is three JSONL files: the store, the anchor log, and
+the witness log. Each stored event carries <code>seq</code> (1-based
+position), <code>prev_hash</code> (the previous event's hash; <code>"0"</code> × 64 at
+seq 1), and <code>hash</code> = SHA-256 of the event's canonical form,
+computed over the event <strong>including</strong> <code>seq</code> and <code>prev_hash</code> and
+excluding only the <code>hash</code> field itself. Change any byte of an old
+event and its hash no longer matches; delete or reorder events and
+the <code>seq</code>/<code>prev_hash</code> links break. Verification walks the file in
+order — schema gate, sequence, linkage, hash — stops at the first
+failure, and names the exact <code>seq</code>.</p>
+<p><strong>Q16. What is the canonical form? Is it RFC 8785 (JCS)?</strong>
+<code>canonical(obj) = json.dumps(obj, sort_keys=True, separators=(",", ":"))</code>
+encoded as UTF-8 — keys sorted, no whitespace, Python's default
+escaping (<code>ensure_ascii=True</code>). <strong>It is NOT RFC 8785 (JCS):</strong> it
+agrees with JCS on plain ASCII string/integer data and diverges
+elsewhere (key sorting by Unicode code point, non-ASCII escaped
+rather than raw, Python <code>repr</code> number formatting — <code>1e-07</code>, not
+JCS <code>1e-7</code>). A JCS implementation will produce different hashes
+for events containing floats, non-ASCII keys, or control
+characters and will fail verification. Verifiers must parse each
+store line as JSON and re-canonicalize; hashing raw line bytes is
+wrong. (AgentTrace's <em>receipt</em> verifier for other systems' formats
+does use true JCS — a different format, never mixed.)</p>
+<p><strong>Q17. Which signature algorithms sign the anchors?</strong>
+Two families, and one log can mix them. Anchor versions 1–2 are
+<strong>HMAC-SHA256</strong> over the canonical signed payload (v1 single-trace,
+v2 multi-trace); <code>key_id = sha256_hex(UTF-8(key))[:16]</code>. Version 3
+is <strong>Ed25519</strong>: the base64 raw public key travels inside the entry,
+<code>key_id = sha256_hex(raw public key bytes)[:16]</code>, and a verifier
+must recompute that fingerprint from the entry's <code>public_key</code> and
+reject the entry if it differs. The signed payload is the anchor
+entry with <code>signature</code> and <code>tsa</code> removed. Each anchor also signs
+the previous anchor's signature (<code>prev_anchor_signature</code>), so the
+anchor log is itself a chain: editing or deleting a past anchor
+breaks every later signature check. Anchor <code>anchored_at</code>
+timestamps must be non-decreasing along the log.</p>
+<p><strong>Q18. What is an anchor, exactly?</strong>
+A signed statement, kept in a separate file: "At this time, the
+store held N events, its head hash was H, and it covered these
+trace IDs" — plus a Merkle root over the store's event hashes
+(§5 of FORMAT.md; present in every entry the current code writes
+for a non-empty store). Anchored verification is strict: the chain
+must be intact <strong>and</strong> its head must match an anchor exactly. A
+store that has grown past its last anchor reports "extends the
+anchored head by N event(s); the extension is not anchored yet" —
+a freshness gap, never reported as verified. A store matching no
+anchor fails with "no anchor matches this store's head …: the
+history was rewritten or never anchored".</p>
+<p><strong>Q19. What are the witness log and Rekor anchoring?</strong>
+The witness log is the anchor log's public counter: a hash-chained
+JSONL, meant to be published where the operator cannot quietly
+rewrite it, holding the SHA-256 digest of each complete anchor
+entry plus the head and event count it saw. Witness verification
+checks the witness chain itself, verifies the anchor log, confirms
+every record's digest still matches a real anchor entry, and
+cross-checks the fields each record echoes from its anchor
+(<code>head</code>, <code>event_count</code>, <code>key_id</code>, <code>sig_alg</code>). Beyond that,
+<code>agenttrace witness --rekor</code> publishes an Ed25519 anchor to
+Sigstore's public Rekor transparency log — a witness the operator
+does not control at all; the anchor's own signature is the
+submission, the entry is public permanently, and
+<code>witness --check-rekor</code> verifies it back (payload binding plus the
+RFC 6962 inclusion proof) against the live log. One production
+anchor sits in the public Rekor log at log index <strong>4430772253</strong>,
+with inclusion proof and the log-signed checkpoint verified end
+to end.</p>
+<p><strong>Q20. What about RFC 3161 timestamping?</strong>
+Anchors can carry an optional <code>tsa</code> field: an RFC 3161 timestamp
+token over the anchor's signature bytes (SHA-256 imprint),
+requested from an independent Time Stamping Authority (default
+<code>https://freetsa.org/tsr</code>, via <code>openssl ts</code>). The token proves the
+<em>signature</em> existed at the stamped time — not that the events
+happened then. It is self-authenticating and deliberately
+<strong>excluded from the signed payload</strong> (it can only be obtained
+after signing). Verification has two tiers, reported honestly:
+with the TSA's CA file, full chain verification; without, the
+imprint is checked against the signature and the token's own chain
+of trust is reported as unchecked. Token verification is a
+separate profile, outside the record format's verifier contract
+(FORMAT.md erratum E12).</p>
+<p><strong>Q21. How do Merkle inclusion proofs work?</strong>
+Each anchor commits a Merkle root over the store's event hashes,
+so one event can be proven against a signed anchor without
+disclosing the rest of the record. Leaves are the events' <code>hash</code>
+values in seq order; a parent is <code>sha256(bytes_from_hex(left) ‖
+bytes_from_hex(right))</code>; an odd last node at a level is
+<strong>duplicated</strong> (paired with itself) — Bitcoin-style, AgentTrace's
+own construction, <strong>not</strong> the RFC 6962/9162 tree. The root of a
+single-leaf tree is the leaf itself. Proofs carry position binding
+(<code>leaf_index</code>, <code>leaf_count</code>, exact tree height, position-consistent
+sides); any violation fails verification, and malformed proofs are
+refused without raising. <code>agenttrace prove --seq N</code> produces a
+single-event proof an assessor checks with <code>prove --check</code> —
+which is effectively flat in store size (0.183 s at 50,000 events;
+see Q27). A proof is only as strong as its root's provenance: the
+trusted root is the one inside a verified anchor, never a root the
+prover supplies alongside the proof.</p>
+<p><strong>Q22. How are keys managed? What is signer isolation?</strong>
+Setup creates keys only when none exist and never overwrites an
+existing key file; the saved key sits in <code>~/.agenttrace/signing-key</code>,
+mode 600, never printed. HMAC keys live outside the record
+(environment variable or key file, minimum 16 characters) and
+never appear in the store, the anchor log, or any output. Ed25519
+verification needs no secret at all. Anchors can carry a
+<strong>signer-isolation grade</strong> measured at anchor time — key class,
+key-file permissions, key owner vs. the anchoring process, whether
+the key sits where the producing environment can reach it — graded
+by a published rubric and covered by the anchor's signature. The
+maintainer's own same-user production setup honestly grades
+<strong>co-located</strong>. Key pinning is an operator-trust layer outside the
+format verdict (erratum E16): an unpinned pass establishes
+cryptographic consistency, not operator identity.</p>
+<p><strong>Q23. What happens if we lose the signing key?</strong>
+Ed25519 (v3): existing anchors keep verifying forever — the public
+key travels inside each anchor entry and verification needs no
+secret. What you lose is the ability to sign <em>new</em> anchors under
+that fingerprint; recovery is removing the dead key file and
+re-running setup, which mints a new keypair and a new fingerprint —
+and the fingerprint change is itself visible to anyone who pinned
+the old one. HMAC (v1/v2): the key is required to verify those
+anchors and to create new ones; lose it and HMAC anchors become
+uncheckable (their <code>key_id</code> still names <em>which</em> key signed them).
+This asymmetry is the practical reason to prefer Ed25519.</p>
+<p><strong>Q24. What if the operator's own signing key is compromised?</strong>
+What the cryptography still guarantees: history already witnessed
+cannot be quietly rewritten — anchor digests sit in the published
+witness log and, for Rekor-published anchors, in a public
+transparency log the operator does not control, so a re-signed
+replacement history will not match the digests already public. Key
+substitution is detectable before the signature check: a verifier
+recomputes <code>key_id</code> from the entry's public key, and an assessor
+pins the expected <code>key_id</code> out-of-band — a self-consistent entry
+under an attacker's key verifies cryptographically and is still
+not the operator's key, which is why the pin matters. Key rotation
+is an operational policy, not a format rule (erratum E16), and it
+is expressed in the format: several acceptable required keys
+(FORMAT.md §7.4). The compromise-response procedure built on those
+mechanisms — stop signing, declare the compromise where the
+fingerprint was published, mint and publish a replacement key,
+re-anchor, and verify pre- and post-compromise history in two
+scopes — is documented at Q71 and in full in
+<code>docs/KEY_COMPROMISE.md</code>. What no mechanism can do is listed there
+too: there is no revocation list, and anchors signed inside the
+exposure window cannot be attributed by cryptography alone.</p>
+<p><strong>Q25. How does erasure / crypto-shredding work without breaking the chain?</strong>
+The store is append-only, so an event cannot be deleted without
+breaking the chain. Crypto-shredding resolves that at capture
+time: a subject's payload is encrypted under a per-subject
+<strong>AES-256-GCM</strong> key, and erasure destroys the key. The ciphertext
+stays, the chain still verifies, and the content is
+computationally unrecoverable. The keyring is a JSON file outside
+the store, operator-held, mode 600; the store itself never holds a
+subject identifier, only <code>subject_ref</code> — a domain-separated SHA-256
+of the subject id (a pseudonym, not an anonymiser: a guessable
+subject id can be tested against it). An <strong>erasure receipt</strong> is
+recorded in the chain, and <code>agenttrace erase report</code> re-verifies a
+completed erasure as a standalone attestation (chain intact, key
+absent, envelopes undecryptable, counts matching). The receipt
+proves erasure only for encrypted events: it does not cover
+plaintext-captured events, event metadata, keyring backups, or
+copies made before the erasure. Losing the keyring is losing the
+data — by design. (Note: <code>docs/FAQ.md</code> §6 predates this feature
+and still says no erasure tooling exists; <code>agenttrace/erasure.py</code>,
+<code>docs/CONCEPTS.md</code>, and <code>docs/EVIDENCE.md</code> describe the shipped
+behaviour.)</p>
+<p><strong>Q26. What is the replay verdict, and what are its limits?</strong>
+<code>agenttrace replay-verdict</code> re-derives each decision in a trace
+from its recorded inputs, under the producer conventions in the
+record, and reports per decision: <strong>VERIFIED</strong> (the recorded inputs
+produce the recorded decision), <strong>DIVERGED</strong> (divergences named
+field by field), or <strong>UNVERIFIABLE</strong> (the decision has no recorded
+basis to re-derive from — reported as UNVERIFIABLE, never smoothed
+into a pass). The verdict itself can be recorded in the record
+(<code>--record</code>), where the next anchor signs it. Its limits are the
+point: it proves every <em>re-derivable</em> decision follows from its
+recorded inputs. It does not prove the producer's code is correct,
+or that its recorded inputs were true, and it cannot recompute a
+decision whose inputs were never recorded.</p>
+<p><strong>Q27. What are the performance numbers?</strong>
+Measured 2026-12-16 on the project's development VM (Linux x86_64,
+4 vCPUs, 8 GB RAM, Python 3.12.3), CLI wall-clock including
+interpreter start-up, median of 3 runs. The 50,000-event store was
+built by cycling the 1,982-event production baseline's real events
+(payload mix disclosed in PERFORMANCE.md):</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th style="text-align: right;">1,982 events</th>
+<th style="text-align: right;">50,000 events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>verify</code></td>
+<td style="text-align: right;">0.158 s</td>
+<td style="text-align: right;"><strong>1.796 s</strong></td>
+</tr>
+<tr>
+<td><code>anchor</code> (Ed25519)</td>
+<td style="text-align: right;">0.213 s</td>
+<td style="text-align: right;">3.965 s</td>
+</tr>
+<tr>
+<td><code>prove</code> (generate, mid-store)</td>
+<td style="text-align: right;">0.133 s</td>
+<td style="text-align: right;">1.390 s</td>
+</tr>
+<tr>
+<td><code>prove --check</code></td>
+<td style="text-align: right;">0.124 s</td>
+<td style="text-align: right;">0.183 s</td>
+</tr>
+<tr>
+<td><code>evidence</code> (Markdown pack)</td>
+<td style="text-align: right;">0.368 s</td>
+<td style="text-align: right;">6.678 s (1.901 s after the 2026-12-17 duplicate-parse fix, paired measurement)</td>
+</tr>
+</tbody>
+</table>
+<p>Verification is a single linear pass (≈33 µs/event at the 50k
+size); <code>prove --check</code> touches only the proof file and is
+effectively flat — the property an assessor verifying one event
+relies on. Stated limits: two sizes measured, one machine, one
+payload mix; nothing is extrapolated to 500k or 1M events, and
+<code>load_events</code>-based operations hold the whole store in memory
+(≈24 MB on disk at 50k). A standalone <strong>Rust verifier</strong> (no Python
+runtime) runs the same chain check as a fast binary and is tested
+to agree with the Python verifier, including naming the same
+broken <code>seq</code> on a tampered store. Per-event capture overhead is
+one SHA-256 over the canonical JSON plus the append; note that
+appending first verifies the existing chain, so emitting events
+one at a time into a very large store pays a verification pass
+repeatedly — batched appends amortize it.</p>
+<p><strong>Q28. Which frameworks and languages does it ingest?</strong>
+Built-in producers exist for <strong>LangChain</strong>, <strong>CrewAI</strong>, and
+<strong>MCP</strong> (Model Context Protocol tool-call sessions), plus ingestors
+for six systems that already emit machine-readable output
+(agent-canary, agent-gate, blast-radius, agent-ledger OTLP exports,
+factory-floor-agent, agent-chaos). Everything else uses the generic
+paths, which are framework- and language-agnostic because
+AgentTrace never sits in the execution path: (1) <strong>wrap the
+command</strong> — <code>agenttrace-run … -- &lt;any command&gt;</code>, zero code, any
+language; (2) <strong>drop file</strong> — append one JSON object per line and
+ingest chains it (a Node/TS project needs no AgentTrace code at
+all; ingest is idempotent via <code>drop_id</code>, so re-ingesting is safe);
+(3) <strong>emitter</strong> — copy one Python file (<code>agenttrace/emit.py</code>) into
+a Python project and call <code>emit(...)</code>. One trace ID follows work
+across agents and producers into the single record.</p>
+<p><strong>Q29. Can several machines or writers share one record?</strong>
+Each machine can run setup with its own environment name (recorded
+on its anchors) and keep its own store and anchor log; one store
+can also hold many traces, and v2/v3 anchors sign the whole sorted
+trace-ID list at once. What does <strong>not</strong> exist in this build:
+replication, merging, or multi-writer coordination — there is no
+file locking, and two processes appending to the same store file
+at the same moment are not a supported shape. Supported patterns:
+one writer per store; many stores (one per machine or project),
+each anchored and witnessed the same way; or a shared drop file
+ingested in batches.</p>
+<p><strong>Q30. How does the store grow? Is there rotation?</strong>
+One JSON line per event, forever: append-only by design, with <strong>no
+built-in rotation, compaction, or archival</strong> in this build.
+Wrapped commands with <code>--capture-output</code> / <code>--capture-stderr</code>
+record every line of output as its own event, in full, uncapped —
+deliberate (output is evidence), but it is your disk. A busy fleet
+store in the thousands to tens of thousands of events is still a
+text file of a few megabytes. To retire old history, the workable
+pattern today is: anchor the head, witness it, then start a new
+store — the signed anchor remains as proof of the retired
+history's final state. There is no tooling that does this for you
+yet. Retention itself is recorded: a retention policy is declared
+as a signed policy event in the record and compared against the
+EU AI Act Article 19 floor (see §3, Q40) — the record proves the
+declaration; enforcement of deletion on schedule is an operator
+duty.</p>
+<p><strong>Q31. What happens when the schema changes?</strong>
+Every event carries <code>schema_version</code> (currently <code>"1"</code>), and
+ingestion and verification <strong>fail loudly</strong> on an unknown version
+rather than dropping or misreading events. There is no migration
+tool and no multi-version reader in this build. What protects you
+meanwhile: the schema is small and stable (eight core fields),
+optional fields have been added without a version bump
+(<code>instance</code>, <code>drop_id</code> — old stores stay valid), and a contract
+test suite checks each built-in producer's real sample output
+against the schema. Unknown <em>additional</em> fields are not rejected
+by the v1 validator; they are covered by the event hash like
+everything else, so they cannot be altered silently.</p>
+<p><strong>Q32. What are the verification exit codes?</strong>
+<code>verify</code>: <strong>0</strong> = chain intact (and, with anchors, head anchored);
+<strong>1</strong> = verification performed and failed (broken chain, anchor or
+witness check failed); <strong>2</strong> = verification could not be performed
+(malformed input, schema-gate failure, unsupported version or
+algorithm, missing HMAC key material); <strong>3</strong> = chain intact but
+capture completeness is <strong>INCOMPLETE</strong> (see §3, Q41). Integrity
+failure (1) takes precedence over 3; the completeness line prints
+either way.</p>
+<p><strong>Q33. What exports exist — OTel, SIEM, attestations?</strong>
+- <strong>OpenTelemetry:</strong> an OTel GenAI exporter converts the store to
+  OTLP/JSON traces following the OpenTelemetry GenAI semantic
+  conventions v0.1.0 (<code>gen_ai.*</code> attributes; <code>invoke_agent</code> /
+  <code>execute_tool</code> spans). Exported spans faithfully carry the
+  record's hashes and the verification verdict computed at export
+  time; once exported, the spans are ordinary telemetry again —
+  the record remains the evidence.
+- <strong>SIEM:</strong> one event per anchor, in ArcSight <strong>CEF</strong> or Splunk
+  <strong>HEC</strong> form, each carrying the <em>live</em> verification verdict for
+  that anchor — an anchor that fails verification exports as
+  FAILED with the reason attached, never dropped, never OK.
+- <strong>in-toto / DSSE:</strong> the verification itself as a standard in-toto
+  Statement (subject = the record head, predicate = the live
+  verdict), optionally DSSE-signed with the operator's Ed25519
+  key, so the verdict rides the same supply-chain verification
+  tooling as a build attestation. A broken record's statement says
+  so in the predicate.</p>
+<p><strong>Q34. What is the interop stance — Tracekit, Logsiegel, other producers?</strong>
+AgentTrace is also a verifier of other systems' signed artifacts,
+checked against keys the assessor pins out-of-band — never keys
+the artifact carries: <strong>Tracekit <code>.tkb</code> bundles</strong> (records, key
+timeline, cosigned checkpoint, inclusion proofs; features outside
+the verified subset report <strong>UNSUPPORTED</strong>, never a guessed pass),
+<strong>Logsiegel inclusion receipts</strong> (the entry is in the tree the
+pinned log key signed, at the stated size and root — one inclusion
+proof covers one entry; it proves nothing about the entry's truth,
+its timestamp, or the log's completeness), and <strong>agent-governance /
+Nobulex / Acta receipt chains</strong> (signatures verify under pinned
+keys; hashes bind the stated inputs/results/covenant; chain
+linkage re-derives). An assessor does not have to standardize on
+one producer to verify evidence.</p>
+<p><em>Sources §2: <code>agent-trace/docs/FORMAT.md</code> (§§1–9 incl. errata
+E12/E16); <code>agent-trace/docs/CONCEPTS.md</code> (incl. "What each layer
+proves — and does not prove"); <code>agent-trace/docs/FAQ.md</code>
+§§2–8; <code>agent-trace/docs/PERFORMANCE.md</code>; <code>agent-trace/docs/EVIDENCE.md</code>;
+<code>agent-trace/docs/IMPLEMENTING.md</code>; <code>agent-trace/INTEGRATION.md</code>;
+<code>agent-trace/agenttrace/tsa.py</code>; <code>agent-trace/agenttrace/erasure.py</code>;
+<code>agent-trace/agenttrace/otel.py</code>; <code>agent-trace/agenttrace/siem.py</code>;
+<code>agent-trace/agenttrace/cli.py</code> (MCP ingest);
+<code>agent-trace/agenttrace/producers/</code> (langchain.py, crewai.py, mcp.py);
+<code>agent-trace/README.md</code>.</em></p>
+<hr />
 <h2>3. Assessor / compliance questions</h2>
-<p><strong>Q35. How does AgentTrace map to NIST SP 800-53 AU-9?</strong> AU-9 (Protection of Audit Information) requires audit records to be protected from unauthorized modification and deletion. The AU-9 evidence pack (docs/AU9_EVIDENCE_PACK.md) assembles the material an assessor weighs: the record is hash-chained, its heads are signed and anchored, and alteration of a stored event is detectable by an assessor who re-verifies the record independently. README states it as: a hash-chained record with signed, externally anchored heads is "a direct, demonstrable response to the modification-and-deletion protection AU-9 calls for" — the assessor re-runs the verification instead of taking the operator's word.</p>
-<p><strong>Q36. What does the AU-9 evidence pack contain, and what were the AU-2 / AU-5 results?</strong> The pack covers AU-9 plus two supporting checks:</p>
-<ul><li><strong>AU-2 (Event Logging)</strong> — which of the AU-2 minimum event types the record actually captures, measured by <code>checks/au2_coverage.py</code> against a real production store (<code>swarm-store.jsonl</code>, <strong>4,470 events</strong>, run <strong>2026-12-23</strong>). Verdict is PASS iff at least one event matches with the required detail:</li></ul>
-<p>| AU-2 event type | Matches | Verdict | |---|---:|---| | (a) Prompts and tasks | 1801 | PASS | | (b) Model calls with version | 10 (of 79 dispatch_started events naming a model; the rest name a model family with no dotted version) | PASS | | (c) Tool calls with arguments and results | 1795 | PASS | | (d) Policy decisions | 0 | FAIL | | (e) Identity use | 0 | FAIL | | (f) Configuration changes | 0 | FAIL |</p>
-<p>The three FAILs are properties of what that store's producers capture, stated plainly in the pack: the swarm record captures dispatched tasks, model dispatches, and tool executions; it does not capture policy decisions, identity use, or configuration changes.</p>
-<ul><li><strong>AU-5 (Response to Audit Logging Process Failures)</strong> — a runnable check (<code>checks/au5_fail_closed.py</code>, run 2026-12-23) that a guarded executor performs each action only after an audit append succeeds through the production store path. <strong>Overall: PASS</strong> — with the audit store healthy, file write, payment (local ledger), access change, and external send (local outbox; no network, no real send) executed; with the store pre-filled with a corrupt record, every append was refused and all four actions were blocked with no side effects.</li></ul>
-<p>The pack itself is generated <em>from</em> a verification run — a tampered record can only produce a pack stamped NOT VERIFIED. It ships as Markdown, as a <strong>self-verifying HTML pack</strong> (re-verifies the record — hashes recomputed, Ed25519 signatures checked — in the assessor's browser, no install, nothing sent to a server), and as a <strong>PDF</strong> ending in an auditor signature block (head hash, event count, anchor reference, and verdict printed beside the signature lines; a NOT VERIFIED record's PDF is stamped on page 1 and cannot look signable). The usual delivery form is one zip from <code>agenttrace bundle</code>: the evidence set, the pack, a retention declaration (RETENTION.md), and a verification guide.</p>
-<p><strong>Q37. What does AgentTrace NOT certify? Say it plainly.</strong> AgentTrace certifies nothing. The AU-9 pack's own disclaimer: "This pack is <strong>evidence only</strong>. It is not a certification, not a compliance claim, and not a conformity representation of any kind. Nothing in it states or implies that any system is 'certified' or 'compliant' with NIST SP 800-53, the EU AI Act, or any other framework. It presents observed, reproducible check results that an assessor may weigh as one input among others." The pilot terms say the same: the pack is evidence for your assessor, not a verdict from one. This software does not by itself make a record GDPR-compliant either — redaction reduces exposure; it does not eliminate it, and erasure duties are decided by what may enter payloads before capture (see Q25, Q42).</p>
-<p><strong>Q38. How does it map to the EU AI Act?</strong> Article 12 is the logging article the evidence pack maps to; the pack's control mapping also covers Article 19 (log retention) and SOC 2 CC7. The dates, verified: for high-risk AI systems in <strong>Annex III</strong>, the Act's logging duties apply from <strong>2 December 2027</strong> (Regulation (EU) 2026/1744); for <strong>Annex I</strong> systems, from <strong>2 August 2028</strong>. Article 19 addresses keeping logs under the deployer's control for a period appropriate to the purpose — in the Act's terms, at least six months; AgentTrace records retention as a policy event in the record and compares the declared period against that floor. And the limit, stated by the project itself: <strong>the Act does not require tamper-evidence</strong>, and AgentTrace never claims it does. Article 12 mandates that logging be possible and automatic; it prescribes no format, no schema, and does not say logs must be tamper-evident, third-party held, or signed.</p>
-<p><strong>Q39. What is AgentTrace's involvement with the NIST SI frameworks (SP 2400-101, COSIS)?</strong> The verified dates: comments on the SI RMF 2.0 draft, published as <strong>NIST SP 2400-101</strong>, are due <strong>February 8, 2027</strong>; comments on <strong>COSIS IR 8605 / IR 8605A</strong> are due <strong>February 12, 2027</strong>. Two things must not be read into that: <strong>no NIST agent-specific audit overlay exists</strong> — IR 8605A covers predictive systems, and NIST states it plans additional volumes in 2027 to address generative and agentic SI systems, i.e. the agentic volume is planned only — and participation in a comment process is not endorsement: NIST has not endorsed, certified, or evaluated AgentTrace, and nothing here claims otherwise. Whether a comment has been or will be filed is not documented in the sources — see UNANSWERED.</p>
-<p><strong>Q40. How are CAIQ / SIG questionnaires handled?</strong> <code>agenttrace questionnaire</code> answers CAIQ/SIG-style control questions <strong>from the record's live verified state</strong>, each answer with its evidence pointer (seq numbers an assessor can check against the store). The honesty rules are the feature: an unsupported claim prints <strong>NOT EVIDENCED</strong>, not a smoothed-over answer; a questionnaire generated from an unverified or broken record degrades accordingly. The labels are CAIQ/SIG-style with the closest control area at domain granularity (e.g. "CAIQ v4 LOG (Logging &amp; Monitoring); NIST SP 800-53 AU-9") — they are <strong>not</strong> the official CAIQ or SIG instruments, and ANSWERED means "this record evidences this", nothing more.</p>
-<p><strong>Q41. What is a capture-completeness verdict? What does completeness require from producers?</strong> Integrity and completeness are separate verdicts. <code>verify</code> reports completeness on its own line: runs whose producers <strong>attested</strong> their expected event counts are re-counted from the events actually present between their run markers, and producer-declared gaps are carried in the record. The verdict is <strong>COMPLETE</strong>, <strong>INCOMPLETE</strong> (named runs — exit code <strong>3</strong>, chain intact), or <strong>NOT ATTESTED</strong> (no attestation — a statement about the record, never a pass: no attestation is NOT ATTESTED, never COMPLETE). What completeness requires from producers: attest the run's declared event count, declare known capture gaps in the record, and emit the events in the first place. Verification cannot cover what was never recorded — a run that emitted nothing leaves nothing to verify — so completeness is a capture question: ask what is wrapped, what emits, and what is known not to be captured. Honest deployments declare their gaps (see the AU-2 FAILs in Q36).</p>
-<p><strong>Q42. How does redaction work, and what are its limits?</strong> Payloads are scrubbed <strong>before</strong> they are hashed or written, on every path into the store. The pattern set covers SSNs, card numbers, AWS access keys, private-key headers, emails, phone numbers, and injection/exfiltration shapes like exfil URLs. A scrubbed event carries a <code>redaction</code> record naming the pattern classes and the match count — never the values, not even excerpts. The scrub runs on in-memory events at ingest and again (idempotently) inside the store's append path, so no caller bypasses it; raw producer artifacts are never modified. The limit, stated in the docs: pattern-based scrubbing catches classic shapes and misses novel ones — spaced-out digits, encoded secrets, values split across fields. It makes leaks visible and rare, not impossible. Erasure of data that does land in a payload is the crypto-shredding path (Q25) where payloads were encrypted at capture; for plaintext captures there is no after-the-fact redact operation — the fallback is retiring the store under a final signed anchor (Q30).</p>
-<p><strong>Q43. As an assessor, what exactly do I receive and how do I check it myself?</strong> Ask for the bundle (Q36) or the files individually: the store, the anchor log, the witness log (use the <strong>published</strong> copy — a copy handed to you alongside a rewritten anchor log proves nothing), the evidence pack, and the operator's Ed25519 <strong>public fingerprint</strong> (16 hex characters) obtained <strong>out-of-band</strong> — from their website, a contract, a prior exchange, never from the same message that carried the files. Then three checks, all recomputation: (1) <code>agenttrace verify --store &lt;store&gt;</code> — "Chain OK — N events, every hash verified", or the exact broken <code>seq</code>; (2) <code>verify --anchors &lt;anchors&gt;</code> — every anchor signature verifies, the anchors chain to each other, the store's head matches one anchor exactly, and the anchors' <code>key_id</code> equals the fingerprint you obtained out-of-band (if it does not, stop there — the record was signed under a different key than the one you were told to trust); (3) <code>agenttrace witness --verify</code> — the witnessed digests still match the anchor log; and <code>--check-rekor</code> for Rekor-published anchors, checked against the public log itself. For HMAC-only records, check 2 requires the operator to share the secret — and anyone holding it could also have signed a rewritten record; for independently checkable evidence, ask for Ed25519 anchors. You can also cross-check with the independent <strong>Rust verifier</strong> or the clean-room <strong>TypeScript verifier</strong> (written from FORMAT.md and the conformance kit alone; the kit pins golden hashes and verdicts plus named negative fixtures — altered content, reorder, rechaining, substituted anchor key, unanchored extension — 18/18 vectors). And <code>prove --seq N</code> lets the operator hand you one event with its Merkle proof and signed anchor, without disclosing the rest of the record.</p>
-<p><strong>Q44. What should I ask the operator?</strong> The docs' own list: Which anchors are Ed25519 (v3)? What is the fingerprint, and where is it published? Where is the witness log published, and how often is it updated? How often is the head anchored — after every run, nightly, on demand? (The gap between the last anchor and now is your unsigned window.) What produces events, and what is known not to be captured? Who holds the signing keys, and what happens on rotation or loss? Do the anchors carry signer-isolation grades, and what grade does this deployment honestly get? Which producers attest capture completeness, and does <code>verify</code> report COMPLETE — or NOT ATTESTED?</p>
-<p><em>Sources §3: <code>agent-trace/docs/AU9_EVIDENCE_PACK.md</code> (incl. the disclaimer, AU-2 table, AU-5 table, EU context); <code>agent-trace/docs/EVIDENCE.md</code>; <code>agent-trace/docs/CONCEPTS.md</code> (layer table, questionnaire and completeness rows); <code>agent-trace/agenttrace/questionnaire.py</code> (CAIQ/SIG-style header); <code>agent-trace/docs/COMMANDS.md</code> (exit codes); <code>agent-trace/docs/IMPLEMENTING.md</code> (conformance kit); <code>agent-trace/README.md</code> (EU dates, AU-9 framing); <code>agenttrace-pitch/PILOT.md</code>; <code>agenttrace-pitch/OBJECTIONS.md</code> §1; NIST dates and the no-overlay fact as verified 2026-12-27 (per brief).</em></p>
-<hr>
+<p><strong>Q35. How does AgentTrace map to NIST SP 800-53 AU-9?</strong>
+AU-9 (Protection of Audit Information) requires audit records to
+be protected from unauthorized modification and deletion. The
+AU-9 evidence pack (docs/AU9_EVIDENCE_PACK.md) assembles the
+material an assessor weighs: the record is hash-chained, its heads
+are signed and anchored, and alteration of a stored event is
+detectable by an assessor who re-verifies the record independently.
+README states it as: a hash-chained record with signed, externally
+anchored heads is "a direct, demonstrable response to the
+modification-and-deletion protection AU-9 calls for" — the
+assessor re-runs the verification instead of taking the operator's
+word.</p>
+<p><strong>Q36. What does the AU-9 evidence pack contain, and what were the AU-2 / AU-5 results?</strong>
+The pack covers AU-9 plus two supporting checks:
+- <strong>AU-2 (Event Logging)</strong> — which of the AU-2 minimum event types
+  the record actually captures, measured by <code>checks/au2_coverage.py</code>
+  against a real production store (<code>swarm-store.jsonl</code>, <strong>4,470
+  events</strong>, run <strong>2026-12-23</strong>). Verdict is PASS iff at least one
+  event matches with the required detail:</p>
+<table>
+<thead>
+<tr>
+<th>AU-2 event type</th>
+<th style="text-align: right;">Matches</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) Prompts and tasks</td>
+<td style="text-align: right;">1801</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>(b) Model calls with version</td>
+<td style="text-align: right;">10 (of 79 dispatch_started events naming a model; the rest name a model family with no dotted version)</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>(c) Tool calls with arguments and results</td>
+<td style="text-align: right;">1795</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>(d) Policy decisions</td>
+<td style="text-align: right;">0</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>(e) Identity use</td>
+<td style="text-align: right;">0</td>
+<td>FAIL</td>
+</tr>
+<tr>
+<td>(f) Configuration changes</td>
+<td style="text-align: right;">0</td>
+<td>FAIL</td>
+</tr>
+</tbody>
+</table>
+<p>The three FAILs are properties of what that store's producers
+  capture, stated plainly in the pack: the swarm record captures
+  dispatched tasks, model dispatches, and tool executions; it does
+  not capture policy decisions, identity use, or configuration
+  changes.
+- <strong>AU-5 (Response to Audit Logging Process Failures)</strong> — a runnable
+  check (<code>checks/au5_fail_closed.py</code>, run 2026-12-23) that a guarded
+  executor performs each action only after an audit append succeeds
+  through the production store path. <strong>Overall: PASS</strong> — with the
+  audit store healthy, file write, payment (local ledger),
+  access change, and external send (local outbox; no network, no
+  real send) executed; with the store pre-filled with a corrupt
+  record, every append was refused and all four actions were
+  blocked with no side effects.</p>
+<p>The pack itself is generated <em>from</em> a verification run — a
+tampered record can only produce a pack stamped NOT VERIFIED. It
+ships as Markdown, as a <strong>self-verifying HTML pack</strong> (re-verifies
+the record — hashes recomputed, Ed25519 signatures checked — in
+the assessor's browser, no install, nothing sent to a server), and
+as a <strong>PDF</strong> ending in an auditor signature block (head hash,
+event count, anchor reference, and verdict printed beside the
+signature lines; a NOT VERIFIED record's PDF is stamped on page 1
+and cannot look signable). The usual delivery form is one zip from
+<code>agenttrace bundle</code>: the evidence set, the pack, a retention
+declaration (RETENTION.md), and a verification guide.</p>
+<p><strong>Q37. What does AgentTrace NOT certify? Say it plainly.</strong>
+AgentTrace certifies nothing. The AU-9 pack's own disclaimer:
+"This pack is <strong>evidence only</strong>. It is not a certification, not a
+compliance claim, and not a conformity representation of any kind.
+Nothing in it states or implies that any system is 'certified' or
+'compliant' with NIST SP 800-53, the EU AI Act, or any other
+framework. It presents observed, reproducible check results that
+an assessor may weigh as one input among others." The pilot terms
+say the same: the pack is evidence for your assessor, not a verdict
+from one. This software does not by itself make a record
+GDPR-compliant either — redaction reduces exposure; it does not
+eliminate it, and erasure duties are decided by what may enter
+payloads before capture (see Q25, Q42).</p>
+<p><strong>Q38. How does it map to the EU AI Act?</strong>
+Article 12 is the logging article the evidence pack maps to; the
+pack's control mapping also covers Article 19 (log retention) and
+SOC 2 CC7. The dates, verified: for high-risk AI systems in
+<strong>Annex III</strong>, the Act's logging duties apply from <strong>2 December
+2027</strong> (Regulation (EU) 2026/1744); for <strong>Annex I</strong> systems, from
+<strong>2 August 2028</strong>. Article 19 addresses keeping logs under the
+deployer's control for a period appropriate to the purpose — in
+the Act's terms, at least six months; AgentTrace records retention
+as a policy event in the record and compares the declared period
+against that floor. And the limit, stated by the project itself:
+<strong>the Act does not require tamper-evidence</strong>, and AgentTrace never
+claims it does. Article 12 mandates that logging be possible and
+automatic; it prescribes no format, no schema, and does not say
+logs must be tamper-evident, third-party held, or signed.</p>
+<p><strong>Q39. What is AgentTrace's involvement with the NIST SI frameworks (SP 2400-101, COSIS)?</strong>
+The verified dates: comments on the SI RMF 2.0 draft, published as
+<strong>NIST SP 2400-101</strong>, are due <strong>February 8, 2027</strong>; comments on
+<strong>COSIS IR 8605 / IR 8605A</strong> are due <strong>February 12, 2027</strong>. Two
+things must not be read into that: <strong>no NIST agent-specific audit
+overlay exists</strong> — IR 8605A covers predictive systems, and NIST
+states it plans additional volumes in 2027 to address generative
+and agentic SI systems, i.e. the agentic volume is planned only —
+and participation in a comment process is not endorsement: NIST
+has not endorsed, certified, or evaluated AgentTrace, and nothing
+here claims otherwise. Filing status, stated factually: a comment
+pack on SP 2400-101 has been <strong>prepared</strong> and is held for the
+founder's approval; as of 2026-12-29 <strong>nothing has been
+submitted</strong> to NIST on either deadline.</p>
+<p><strong>Q40. How are CAIQ / SIG questionnaires handled?</strong>
+<code>agenttrace questionnaire</code> answers CAIQ/SIG-style control
+questions <strong>from the record's live verified state</strong>, each answer
+with its evidence pointer (seq numbers an assessor can check
+against the store). The honesty rules are the feature: an
+unsupported claim prints <strong>NOT EVIDENCED</strong>, not a smoothed-over
+answer; a questionnaire generated from an unverified or broken
+record degrades accordingly. The labels are CAIQ/SIG-style with the
+closest control area at domain granularity (e.g. "CAIQ v4 LOG
+(Logging &amp; Monitoring); NIST SP 800-53 AU-9") — they are <strong>not</strong>
+the official CAIQ or SIG instruments, and ANSWERED means "this
+record evidences this", nothing more.</p>
+<p><strong>Q41. What is a capture-completeness verdict? What does completeness require from producers?</strong>
+Integrity and completeness are separate verdicts. <code>verify</code> reports
+completeness on its own line: runs whose producers <strong>attested</strong>
+their expected event counts are re-counted from the events
+actually present between their run markers, and producer-declared
+gaps are carried in the record. The verdict is <strong>COMPLETE</strong>,
+<strong>INCOMPLETE</strong> (named runs — exit code <strong>3</strong>, chain intact), or
+<strong>NOT ATTESTED</strong> (no attestation — a statement about the record,
+never a pass: no attestation is NOT ATTESTED, never COMPLETE).
+What completeness requires from producers: attest the run's
+declared event count, declare known capture gaps in the record,
+and emit the events in the first place. Verification cannot cover
+what was never recorded — a run that emitted nothing leaves
+nothing to verify — so completeness is a capture question: ask
+what is wrapped, what emits, and what is known not to be captured.
+Honest deployments declare their gaps (see the AU-2 FAILs in Q36).</p>
+<p><strong>Q42. How does redaction work, and what are its limits?</strong>
+Payloads are scrubbed <strong>before</strong> they are hashed or written, on
+every path into the store. The pattern set covers SSNs, card
+numbers, AWS access keys, private-key headers, emails, phone
+numbers, and injection/exfiltration shapes like exfil URLs. A
+scrubbed event carries a <code>redaction</code> record naming the pattern
+classes and the match count — never the values, not even excerpts.
+The scrub runs on in-memory events at ingest and again
+(idempotently) inside the store's append path, so no caller
+bypasses it; raw producer artifacts are never modified. The limit,
+stated in the docs: pattern-based scrubbing catches classic shapes
+and misses novel ones — spaced-out digits, encoded secrets, values
+split across fields. It makes leaks visible and rare, not
+impossible. Erasure of data that does land in a payload is the
+crypto-shredding path (Q25) where payloads were encrypted at
+capture; for plaintext captures there is no after-the-fact redact
+operation — the fallback is retiring the store under a final
+signed anchor (Q30).</p>
+<p><strong>Q43. As an assessor, what exactly do I receive and how do I check it myself?</strong>
+Ask for the bundle (Q36) or the files individually: the store, the
+anchor log, the witness log (use the <strong>published</strong> copy — a copy
+handed to you alongside a rewritten anchor log proves nothing),
+the evidence pack, and the operator's Ed25519 <strong>public fingerprint</strong>
+(16 hex characters) obtained <strong>out-of-band</strong> — from their website,
+a contract, a prior exchange, never from the same message that
+carried the files. Then three checks, all recomputation:
+(1) <code>agenttrace verify --store &lt;store&gt;</code> — "Chain OK — N events,
+every hash verified", or the exact broken <code>seq</code>;
+(2) <code>verify --anchors &lt;anchors&gt;</code> — every anchor signature verifies,
+the anchors chain to each other, the store's head matches one
+anchor exactly, and the anchors' <code>key_id</code> equals the fingerprint
+you obtained out-of-band (if it does not, stop there — the record
+was signed under a different key than the one you were told to
+trust);
+(3) <code>agenttrace witness --verify</code> — the witnessed digests still
+match the anchor log; and <code>--check-rekor</code> for Rekor-published
+anchors, checked against the public log itself.
+For HMAC-only records, check 2 requires the operator to share the
+secret — and anyone holding it could also have signed a rewritten
+record; for independently checkable evidence, ask for Ed25519
+anchors. You can also cross-check with the independent <strong>Rust
+verifier</strong> or the clean-room <strong>TypeScript verifier</strong> (written from
+FORMAT.md and the conformance kit alone; the kit pins golden
+hashes and verdicts plus named negative fixtures — altered content,
+reorder, rechaining, substituted anchor key, unanchored extension —
+18/18 vectors). And <code>prove --seq N</code> lets the operator hand you one
+event with its Merkle proof and signed anchor, without disclosing
+the rest of the record.</p>
+<p><strong>Q44. What should I ask the operator?</strong>
+The docs' own list: Which anchors are Ed25519 (v3)? What is the
+fingerprint, and where is it published? Where is the witness log
+published, and how often is it updated? How often is the head
+anchored — after every run, nightly, on demand? (The gap between
+the last anchor and now is your unsigned window.) What produces
+events, and what is known not to be captured? Who holds the
+signing keys, and what happens on rotation or loss? Do the anchors
+carry signer-isolation grades, and what grade does this deployment
+honestly get? Which producers attest capture completeness, and
+does <code>verify</code> report COMPLETE — or NOT ATTESTED?</p>
+<p><em>Sources §3: <code>agent-trace/docs/AU9_EVIDENCE_PACK.md</code> (incl. the
+disclaimer, AU-2 table, AU-5 table, EU context);
+<code>agent-trace/docs/EVIDENCE.md</code>; <code>agent-trace/docs/CONCEPTS.md</code>
+(layer table, questionnaire and completeness rows);
+<code>agent-trace/agenttrace/questionnaire.py</code> (CAIQ/SIG-style header);
+<code>agent-trace/docs/COMMANDS.md</code> (exit codes);
+<code>agent-trace/docs/IMPLEMENTING.md</code> (conformance kit);
+<code>agent-trace/README.md</code> (EU dates, AU-9 framing);
+<code>agenttrace-pitch/PILOT.md</code>; <code>agenttrace-pitch/OBJECTIONS.md</code> §1;
+NIST dates and the no-overlay fact as verified 2026-12-27 (per
+brief).</em></p>
+<hr />
 <h2>4. Skeptic / objection questions</h2>
-<p><strong>Q45. Couldn't the operator just forge the whole chain from scratch?</strong> Against the chain alone: yes — and the spec says so in plain words. Chain verification proves the file is internally consistent and no event was edited, deleted, or reordered without breaking a named link; it does <strong>not</strong> prove provenance: "anyone who can write the file can rewrite it wholesale and recompute every hash." That is what the other layers are for. A wholesale rewrite produces a head that matches <strong>no anchor</strong> — anchored verification fails with exactly that verdict. Rewriting the anchor log too breaks its own signature chain, and its entries no longer hash to the digests in the <strong>published witness log</strong>. Rewriting history that was also published to <strong>Rekor</strong> means rewriting a public transparency log the operator does not control. And signing the forgery under a fresh key fails the assessor's out-of-band <strong>fingerprint pin</strong> (Q24). Each layer catches the forgery the previous layer cannot.</p>
-<p><strong>Q46. What if events were never recorded in the first place?</strong> Then verification has nothing to say about them — and AgentTrace does not pretend otherwise. Verification covers what is in the record; completeness is reported as its <strong>own verdict</strong>, separate from integrity (Q41): attested runs are re-counted from the events actually present, declared gaps are carried in the record, and a record with no attestations reports NOT ATTESTED — never COMPLETE. Completeness is forward-looking discipline, not retroactive magic: it is established by what producers attest and declare from the moment capture is switched on. The honest question to any operator, including this one, is Q44's: what is wrapped, what emits, and what is known not to be captured?</p>
-<p><strong>Q47. Why not a blockchain?</strong> What the sources establish factually: AgentTrace is three local JSONL files and a CLI — no hosted service, no account, no network or consensus layer in the record path; the public-witness function is served by publishing the witness log where the operator cannot quietly rewrite it, and by Sigstore's existing public Rekor transparency log for the witness the operator does not control at all. No source document states an explicit "why not a blockchain" design rationale — that gap is listed in UNANSWERED rather than filled in here.</p>
-<p><strong>Q48. Why not just use Git? Signed commits exist.</strong> No source document answers this comparison — it is listed in UNANSWERED rather than improvised. What the sources do establish is the database case (Q3), which is the same shape of question: the record itself must show tampering to a verifier who holds none of your secrets, at the exact event, with signed heads witnessed outside the store.</p>
-<p><strong>Q49. How is this different from Langfuse and the observability platforms, really?</strong> See Q4 for the full answer. The one-line version from the project: "Other tools help you watch an agent. AgentTrace helps you prove what an agent did — to someone who doesn't have to trust you." And the honest boundary in the other direction: AgentTrace is not the only tamper-evident agent record — signed- receipt and verifiable-audit products exist. The claim is the <strong>combination</strong>, working in one runnable system: hash chain + signed externally-anchored heads + fenced decision records + redaction at capture + a cross-producer drill that re-proves it nightly (117 events, six producers, one trace ID, from a fresh checkout).</p>
-<p><strong>Q50. Won't the platforms just absorb this feature?</strong> The risk is named in the pitch kit, with a pre-committed kill criterion: if any incumbent ships signed or hash-chained audit export as a GA feature before the first paid pilot closes, the wedge is absorbed and this stops. The counter-position, also from the kit: platform roadmaps serve their suites and clouds govern only agents inside their own cloud; AgentTrace is cross-framework and cross-cloud, its job is evidence for a third party, and the wedge buyer (10–100-person agencies) is below the platforms' sales motion. The cryptography was never the claimed moat — the candidate moats are assessor acceptance of the evidence format, integration breadth, and a customer's witnessed anchor history, which cannot be re-created retroactively by a competitor. None of these exist yet at scale; all are buildable; none is a patent.</p>
-<p><strong>Q51. The EU AI Act doesn't require tamper-evidence. So why buy this?</strong> Correct on the law (Q38), and the pitch doesn't depend on it. AgentTrace is not sold as an EU compliance product. It is sold to vendors whose enterprise security reviews are <strong>already asking, today</strong>, whether agent logs can be altered — questionnaires, not regulations, are the forcing function. Regulation is the dated tailwind: when the 2027 duties land, "we log it" stops being the differentiator and "we can prove it" starts. The honest limit from the kit: if questionnaire pain turns out to be weaker than it looks — if vendors answer those questions with a PDF and a shrug and still close — the demand thesis fails; that is why the first test is a paid pilot with a pass bar, not a launch.</p>
-<p><strong>Q52. What if AgentTrace the company disappears?</strong> Everything an assessor needs survives the company: the software is MIT-licensed and public; the format is a published canonical specification (docs/FORMAT.md) with a conformance kit of golden vectors derived from a real record; <strong>three independent implementations</strong> verify the same contract (the Python reference, the standalone Rust verifier, and the clean-room TypeScript verifier written from the spec and kit alone); evidence packs are self-verifying in a browser with no install and nothing sent to a server; and Ed25519 anchors verify with no secret and no account. There is no hosted service to shut down — your record, your anchors, and your published witness log are files you already hold.</p>
-<p><strong>Q53. Is this proven in production, or a demo?</strong> It runs in production on the maintainer's own agent fleet: a record of 1,982 events (the PERFORMANCE.md baseline, 2026-12-16), signed and anchored daily, with every anchor recording a measured signer-isolation grade — honestly graded co-located for that same-user setup, in the anchor, under the signature. The nightly CI drill re-proves the stack from a fresh checkout (117 events, six producers, one trace ID). The suite is 1,052 tests, including the Rust-verifier agreement test and a fuzz battery of ~370 adversarial probes across every verifier surface — malformed, truncated, type-confused, and signature-edge inputs — with <strong>0 false VERIFIED</strong> verdicts. One production anchor is published to the public Rekor log (index 4430772253; Q19). What does <strong>not</strong> exist yet, stated in the readiness checklist: external validation — an assessor accepting a pack, a design partner running a real workload. That is what the pilot is for.</p>
-<p><strong>Q54. Who is behind it, and what happens if we need support?</strong> A solo founder (Andrew Hsu), pre-seed, with the state of play printed in the one-pager: revenue $0, paying customers 0 — "this page says what is true today and nothing more." The burn is near zero because the founder's agent fleet does the fleet work, which is also how the pilot can be priced at $2,500. The kit names the weak side plainly: distribution, not building. On support, the sources commit to little: the security policy (SECURITY.md) is a personal open-source project's — vulnerability reports via GitHub private vulnerability reporting, acknowledgement expected within 7 days, no bug bounty — and no support SLA for pilot customers is documented anywhere in the sources (see UNANSWERED). Employer IP / moonlighting was checked and resolved 2026-12-15: Athena Sciences terms are fine, so nothing on the commercial side is gated on that.</p>
-<p><strong>Q55. A record proves the log wasn't altered. It doesn't prove the agent actually did those things, does it?</strong> No — and the format spec says so in its "Honest limits" section, in terms: verification proves the events are byte-identical (after canonical re-serialization) to the events that were chained; the head at anchor time is the head the key holder signed; witnessed anchor digests match a published log the operator does not control. It does <strong>not</strong> prove the underlying actions happened, that payload contents are true, that capture was complete, or that an Ed25519 key holder is organizationally independent of the agent whose work is recorded — with same-user key custody, the agent could in principle reach the key (which is why signer-isolation grades are measured and published in the anchor, Q22). A producer that records false events produces a verifiably intact record of false events. Decision records carry more weight than narration — they are emitted by the code branch that made the decision, from the values that decided it — but which decision points are instrumented that way is a question to ask (Q44).</p>
-<p><em>Sources §4: <code>agent-trace/docs/FORMAT.md</code> §§3.1, 7.2, 8; <code>agent-trace/docs/CONCEPTS.md</code> (worked example, layer table); <code>agent-trace/docs/EVIDENCE.md</code> ("What a passing record proves — and what it does not"); <code>agent-trace/docs/FAQ.md</code> §§9–10; <code>agenttrace-pitch/OBJECTIONS.md</code> §§1–3, 9; <code>agenttrace-pitch/ONE_PAGER.md</code>; <code>agenttrace-pitch/READINESS.md</code>; <code>agent-trace/README.md</code> (production proof, fuzz battery); <code>agent-trace/SECURITY.md</code>.</em></p>
-<hr>
+<p><strong>Q45. Couldn't the operator just forge the whole chain from scratch?</strong>
+Against the chain alone: yes — and the spec says so in plain
+words. Chain verification proves the file is internally consistent
+and no event was edited, deleted, or reordered without breaking a
+named link; it does <strong>not</strong> prove provenance: "anyone who can
+write the file can rewrite it wholesale and recompute every hash."
+That is what the other layers are for. A wholesale rewrite produces
+a head that matches <strong>no anchor</strong> — anchored verification fails
+with exactly that verdict. Rewriting the anchor log too breaks
+its own signature chain, and its entries no longer hash to the
+digests in the <strong>published witness log</strong>. Rewriting history that
+was also published to <strong>Rekor</strong> means rewriting a public
+transparency log the operator does not control. And signing the
+forgery under a fresh key fails the assessor's out-of-band
+<strong>fingerprint pin</strong> (Q24). Each layer catches the forgery the
+previous layer cannot.</p>
+<p><strong>Q46. What if events were never recorded in the first place?</strong>
+Then verification has nothing to say about them — and AgentTrace
+does not pretend otherwise. Verification covers what is in the
+record; completeness is reported as its <strong>own verdict</strong>, separate
+from integrity (Q41): attested runs are re-counted from the events
+actually present, declared gaps are carried in the record, and a
+record with no attestations reports NOT ATTESTED — never COMPLETE.
+Completeness is forward-looking discipline, not retroactive magic:
+it is established by what producers attest and declare from the
+moment capture is switched on. The honest question to any
+operator, including this one, is Q44's: what is wrapped, what
+emits, and what is known not to be captured?</p>
+<p><strong>Q47. Why not a blockchain?</strong>
+Because the one thing a consensus chain would add is the one
+thing this design gets from witnesses it does not have to run.
+What an audit record needs from the outside world is narrow: a
+digest of history, published somewhere the operator cannot
+quietly rewrite, so a later rewrite is detectable. AgentTrace
+gets that from the <strong>witness log</strong> — published wherever the
+operator chooses to make it public — and, for the witness the
+operator does not control at all, from Sigstore's existing public
+<strong>Rekor</strong> transparency log, which already provides append-only,
+publicly checkable inclusion proofs. A dedicated blockchain would
+add a consensus network, a token or a validator set, and a network
+dependency in the record path, in exchange for ordering and
+double-spend guarantees an append-only audit log does not need:
+events are ordered by the chain itself, and there is no asset to
+double-spend. So the record path stays three local JSONL files
+and a CLI — no hosted service, no account, no network call — and
+the public-witness layer rides on infrastructure that already
+exists. (Design rationale, stated from the facts in FORMAT.md and
+docs/CONCEPTS.md; no competitor is named or needed for it.)</p>
+<p><strong>Q48. Why not just use Git? Signed commits exist.</strong>
+Git is a fine integrity tool for what it was built for — and
+three properties of its model fight the audit use case. First,
+<strong>history rewriting is a feature</strong>: rebase, amend, and force-push
+are normal Git operations, and a signed commit proves a key
+signed that tree, not that no other signed history existed
+alongside it; there is no built-in witness that the history you
+are shown is the only one there was. AgentTrace's anchors +
+published witness log exist precisely to close that gap (Q45).
+Second, <strong>the unit of proof is wrong</strong>: a commit attests a whole
+tree snapshot, while an assessor asks about one event — AgentTrace
+verifies a linear chain event by event, names the exact broken
+<code>seq</code>, and proves a single event against a signed anchor with a
+Merkle proof (Q21), without disclosing the rest of the record.
+Third, <strong>the record carries audit semantics Git has no place
+for</strong>: capture-completeness attestations with their own verdict
+(Q41), redaction at capture with the scrub recorded in the event
+(Q42), per-subject crypto-shredded erasure that keeps the chain
+verifiable (Q25), and decision records fenced to computed decision
+points (Q26). Encoding those as commit conventions would mean
+inventing this format inside Git, with worse tooling at the end.
+The database case (Q3) is the same shape of answer: the record
+itself must show tampering to a verifier who holds none of your
+secrets, at the exact event, with signed heads witnessed outside
+the store. (Design rationale, stated from the facts in FORMAT.md
+and docs/CONCEPTS.md.)</p>
+<p><strong>Q49. How is this different from Langfuse and the observability platforms, really?</strong>
+See Q4 for the full answer. The one-line version from the
+project: "Other tools help you watch an agent. AgentTrace helps
+you prove what an agent did — to someone who doesn't have to
+trust you." And the honest boundary in the other direction:
+AgentTrace is not the only tamper-evident agent record — signed-
+receipt and verifiable-audit products exist. The claim is the
+<strong>combination</strong>, working in one runnable system: hash chain +
+signed externally-anchored heads + fenced decision records +
+redaction at capture + a cross-producer drill that re-proves it
+nightly (117 events, six producers, one trace ID, from a fresh
+checkout).</p>
+<p><strong>Q50. Won't the platforms just absorb this feature?</strong>
+The risk is named in the pitch kit, with a pre-committed kill
+criterion: if any incumbent ships signed or hash-chained audit
+export as a GA feature before the first paid pilot closes, the
+wedge is absorbed and this stops. The counter-position, also from
+the kit: platform roadmaps serve their suites and clouds govern
+only agents inside their own cloud; AgentTrace is cross-framework
+and cross-cloud, its job is evidence for a third party, and the
+wedge buyer (10–100-person agencies) is below the platforms' sales
+motion. The cryptography was never the claimed moat — the
+candidate moats are assessor acceptance of the evidence format,
+integration breadth, and a customer's witnessed anchor history,
+which cannot be re-created retroactively by a competitor. None of
+these exist yet at scale; all are buildable; none is a patent.</p>
+<p><strong>Q51. The EU AI Act doesn't require tamper-evidence. So why buy this?</strong>
+Correct on the law (Q38), and the pitch doesn't depend on it.
+AgentTrace is not sold as an EU compliance product. It is sold to
+vendors whose enterprise security reviews are <strong>already asking,
+today</strong>, whether agent logs can be altered — questionnaires, not
+regulations, are the forcing function. Regulation is the dated
+tailwind: when the 2027 duties land, "we log it" stops being the
+differentiator and "we can prove it" starts. The honest limit from
+the kit: if questionnaire pain turns out to be weaker than it
+looks — if vendors answer those questions with a PDF and a shrug
+and still close — the demand thesis fails; that is why the first
+test is a paid pilot with a pass bar, not a launch.</p>
+<p><strong>Q52. What if AgentTrace the company disappears?</strong>
+Everything an assessor needs survives the company: the software is
+MIT-licensed and public; the format is a published canonical
+specification (docs/FORMAT.md) with a conformance kit of golden
+vectors derived from a real record; <strong>three independent
+implementations</strong> verify the same contract (the Python reference,
+the standalone Rust verifier, and the clean-room TypeScript
+verifier written from the spec and kit alone); evidence packs are
+self-verifying in a browser with no install and nothing sent to a
+server; and Ed25519 anchors verify with no secret and no account.
+There is no hosted service to shut down — your record, your
+anchors, and your published witness log are files you already
+hold.</p>
+<p><strong>Q53. Is this proven in production, or a demo?</strong>
+It runs in production on the maintainer's own agent fleet: a
+record of 1,982 events (the PERFORMANCE.md baseline, 2026-12-16),
+signed and anchored daily, with every anchor recording a measured
+signer-isolation grade — honestly graded co-located for that
+same-user setup, in the anchor, under the signature. The nightly
+CI drill re-proves the stack from a fresh checkout (117 events,
+six producers, one trace ID). The suite is 1,113 tests, including
+the Rust-verifier agreement test and a fuzz battery of ~370
+adversarial probes across every verifier surface — malformed,
+truncated, type-confused, and signature-edge inputs — with <strong>0
+false VERIFIED</strong> verdicts. One production anchor is published to
+the public Rekor log (index 4430772253; Q19). What does <strong>not</strong>
+exist yet, stated in the readiness checklist: external validation
+— an assessor accepting a pack, a design partner running a real
+workload. That is what the pilot is for.</p>
+<p><strong>Q54. Who is behind it, and what happens if we need support?</strong>
+A solo founder (Andrew Hsu), pre-seed, with the state of play
+printed in the one-pager: revenue $0, paying customers 0 — "this
+page says what is true today and nothing more." The burn is near
+zero because the founder's agent fleet does the fleet work, which
+is also how the pilot can be priced at $2,500. The kit names the
+weak side plainly: distribution, not building. On support, the
+sources commit to little: the security policy (SECURITY.md) is a
+personal open-source project's — vulnerability reports via GitHub
+private vulnerability reporting, acknowledgement expected within
+7 days, no bug bounty — and no support SLA for pilot customers is
+documented anywhere in the sources; the factual status is stated
+at Q63. Employer
+IP / moonlighting was checked and resolved 2026-12-15: Athena
+Sciences terms are fine, so nothing on the commercial side is
+gated on that.</p>
+<p><strong>Q55. A record proves the log wasn't altered. It doesn't prove the agent actually did those things, does it?</strong>
+No — and the format spec says so in its "Honest limits" section,
+in terms: verification proves the events are byte-identical (after
+canonical re-serialization) to the events that were chained; the
+head at anchor time is the head the key holder signed; witnessed
+anchor digests match a published log the operator does not
+control. It does <strong>not</strong> prove the underlying actions happened,
+that payload contents are true, that capture was complete, or that
+an Ed25519 key holder is organizationally independent of the agent
+whose work is recorded — with same-user key custody, the agent
+could in principle reach the key (which is why signer-isolation
+grades are measured and published in the anchor, Q22). A producer
+that records false events produces a verifiably intact record of
+false events. Decision records carry more weight than narration —
+they are emitted by the code branch that made the decision, from
+the values that decided it — but which decision points are
+instrumented that way is a question to ask (Q44).</p>
+<p><em>Sources §4: <code>agent-trace/docs/FORMAT.md</code> §§3.1, 7.2, 8;
+<code>agent-trace/docs/CONCEPTS.md</code> (worked example, layer table);
+<code>agent-trace/docs/EVIDENCE.md</code> ("What a passing record proves —
+and what it does not"); <code>agent-trace/docs/FAQ.md</code> §§9–10;
+<code>agenttrace-pitch/OBJECTIONS.md</code> §§1–3, 9;
+<code>agenttrace-pitch/ONE_PAGER.md</code>; <code>agenttrace-pitch/READINESS.md</code>;
+<code>agent-trace/README.md</code> (production proof, fuzz battery);
+<code>agent-trace/SECURITY.md</code>.</em></p>
+<hr />
+<h2>5. Getting started</h2>
+<p><strong>Q56. How do I install it today, exactly?</strong>
+From GitHub: <code>pip install
+git+https://github.com/hsooligan95/agent-trace</code> (Python 3.10+).
+That installs two commands: <code>agenttrace</code> and <code>agenttrace-run</code>.
+Only the distribution name is <code>agenttrace-evidence</code>; the import
+(<code>import agenttrace</code>) and the commands are unchanged. Note: the
+PyPI project named <code>agenttrace</code> belongs to someone else — never
+install that expecting this product.</p>
+<p><strong>Q57. When will it be on PyPI?</strong>
+The <code>agenttrace-evidence</code> package is built and install-tested;
+the upload itself needs the maintainer's PyPI API token, which
+only the maintainer can supply (steps in the repo's PUBLISH.md).
+Until that upload happens, Q56's GitHub install is the route —
+stated here as a status, not a date, because no date has been
+committed anywhere.</p>
+<p><strong>Q58. What does <code>agenttrace setup</code> actually do?</strong>
+It asks a few plain-language questions — where the record lives,
+a name for this machine/setup, whether to turn on signed anchors
+— every one with a default (<code>--yes</code> accepts them all). It then:
+creates the signing key (mode 600, never printed) and an Ed25519
+keypair if the <code>cryptography</code> package is available; writes a
+4-event starter trace if the store is new; signs the current
+head; and saves the paths to <code>~/.agenttrace/config.json</code> so the
+everyday commands (<code>verify</code>, <code>anchor</code>, <code>witness</code>, <code>dashboard</code>)
+need no file arguments afterwards. Setup never overwrites an
+existing key file. Bare <code>agenttrace</code> with nothing after it prints
+a home screen in plain language — where your record lives and the
+everyday commands, or the two commands to start with.</p>
+<p><strong>Q59. I want to see it work before I wire anything up.</strong>
+<code>agenttrace demo</code> — a self-contained, narrated 60-second tour in
+a temporary directory: record 4 events, verify, flip one fact in
+event 2 and watch verification fail at exactly seq 2, sign the
+head, verify against the anchor. Nothing outside the temp
+directory is touched. The live site
+(hsooligan95.github.io/demos/) runs the same story in the
+browser, on the real production record.</p>
+<p><strong>Q60. What are the system requirements?</strong>
+Python 3.10+. The one optional dependency is the <code>cryptography</code>
+package, needed only for Ed25519 (public-key) anchors and
+crypto-shredded erasure: <code>pip install
+"agenttrace-evidence[signing]"</code> once the PyPI upload lands; from
+a GitHub install, add the package the same way. No database, no
+server, no account: the record is three JSONL files. The
+standalone <strong>Rust verifier</strong> checks the same records with no
+Python runtime at all, and the clean-room <strong>TypeScript verifier</strong>
+covers browser/Node environments.</p>
+<p><em>Sources §5: <code>agent-trace/docs/COMMANDS.md</code> (setup, demo, bare
+invocation); <code>agent-trace/PUBLISH.md</code>; <code>agent-trace/README.md</code>;
+<code>agent-trace/docs/FAQ.md</code> §1; <code>dev-site/demos/</code> (live suite).</em></p>
+<hr />
+<h2>6. Pricing &amp; the pilot</h2>
+<p><strong>Q61. What will it cost after the pilot?</strong>
+The truthful answer is that the figures do not exist yet, and
+that is deliberate. The readiness checklist states it in terms:
+"SaaS pricing is explicitly unset until a buyer pays; the $2,500
+pilot price is the test instrument." What is known and committed:
+the software itself is MIT-licensed and free to run yourself
+(Q5); the pilot is $2,500 fixed (Q6); and PILOT.md names the
+shape post-pilot pricing will take when it is set — per-store /
+per-seat, "set from what the pilot proved." Anyone quoting you a
+per-seat figure today would be inventing it; this project would
+rather print the gap. The figures themselves are listed in
+UNANSWERED until pilot 1 sets them.</p>
+<p><strong>Q62. Walk me through the four pilot weeks.</strong>
+From PILOT.md, verbatim in substance. <strong>Week 1 — Instrument:</strong>
+pick the workflow with you, wire capture (command wrapper,
+drop-file feed, or one-file emitter — no rewrite), first verified
+chain; you see your own runs in the record. <strong>Week 2 —
+Decisions:</strong> fenced decision records for the workflow's computed
+decision points (approvals, gates, checks), carrying the values
+that decided. <strong>Week 3 — Prove it:</strong> the tamper test against your
+data — edit an event, watch verification name it — and the anchor
+verification walkthrough, with your assessor on the call if you
+want. <strong>Week 4 — Evidence pack:</strong> the pack delivered, walked
+through with your assessor, pilot review, go/no-go. Success
+criteria are agreed before signature: runs verify end-to-end on
+demand; a deliberately edited event is caught at that exact
+event; the pack is delivered and walked through; you can answer
+the questionnaire section on agent logging with the pack
+attached. Out of scope, in writing: other workflows, your other
+tooling, and any change to how your agents behave — AgentTrace
+records; it does not control.</p>
+<p><strong>Q63. What support do we get — during the pilot, and after?</strong>
+No support SLA or response-time commitment is documented
+anywhere, and none is implied here. What is factual: the pilot is
+delivered personally by the founder (PILOT.md is a one-person
+offer — instrumenting, the tamper test, and both walkthroughs are
+his work, in your environment); the software is MIT-licensed and
+public, so nothing about running it depends on reaching him; and
+the one response commitment that does exist in writing is for
+<strong>security</strong> reports — SECURITY.md: vulnerability reports via
+GitHub private vulnerability reporting, acknowledgement expected
+within 7 days, no bug bounty. A pilot support SLA is a founder
+decision that belongs in the pilot terms when they are signed;
+until then, "no SLA" is the answer, not a euphemism.</p>
+<p><strong>Q64. What happens after the pilot ends?</strong>
+Nothing automatic — PILOT.md: "No auto-renewal, no conversion
+clause." If it worked: a conversation about full deployment
+(per-store / per-seat pricing set from what the pilot proved,
+retention and key management, remaining workflows). If it didn't:
+you keep the record, the pack, and the report, and the
+instrumentation is removable in an afternoon. If the assessor
+rejected the pack format, the second $1,250 was never owed (Q6).</p>
+<p><strong>Q65. Will there be a hosted version? When?</strong>
+The hosted evidence vault (retention, key management,
+multi-tenancy) is the one major build the readiness checklist
+marks OPEN, with its trigger stated: deliberately sequenced
+<strong>after pilot signal</strong> — "building it pre-signal is the trap the
+Critic memo names." So the honest form of the answer is a
+roadmap-with-trigger, not a date: the vault gets built when a
+paying pilot shows buyers want the record hosted rather than
+held. Until then the product is local files you hold (Q13), and
+nothing about today's records changes if a vault ships later —
+the format is the same files.</p>
+<p><strong>Q66. The questions only the founder can answer — what's their status?</strong>
+Two numbers do not exist yet, and this FAQ will not invent them.
+<strong>The pre-seed raise amount:</strong> DECK.md and ONE_PAGER.md both
+carry "[ANDREW TO SET]". <strong>The contracting entity and banking</strong>
+for accepting pilot payment: the readiness checklist lists
+"Entity + banking" as ANDREW-ONLY — needed before accepting pilot
+payments or investment, and explicitly <em>not</em> needed to build,
+evaluate, or demo the product. Both are set by the founder before
+the first pilot contract; neither changes anything a buyer or
+assessor can verify today.</p>
+<p><em>Sources §6: <code>agenttrace-pitch/PILOT.md</code> (scope, timeline,
+deliverables, terms, success criteria, "What happens after");
+<code>agenttrace-pitch/READINESS.md</code> (pricing validation, hosted
+vault, entity + banking, the ask); <code>agenttrace-pitch/DECK.md</code> and
+<code>ONE_PAGER.md</code> ([ANDREW TO SET]); <code>agent-trace/SECURITY.md</code>
+(7-day acknowledgement).</em></p>
+<hr />
+<h2>7. Deployment &amp; operations</h2>
+<p><strong>Q67. What do we back up, and how?</strong>
+Three JSONL files per record — the store, the anchor log, and
+the witness log — plus the key material (Q68). They are plain
+text, append-only, and copyable with any file tooling you already
+trust; there is no database to dump and no service to quiesce.
+Two operational notes from the format's shape: the <strong>witness log
+only does its job if it is published</strong> (or at least copied)
+somewhere the store's operator cannot quietly rewrite it — a
+backup on the same disk under the same admin is a backup, not a
+witness; and the anchor log must be backed up <em>with</em> the store,
+because anchored verification compares the two. Retiring old
+history is the pattern in Q30: anchor the head, witness it, start
+a new store.</p>
+<p><strong>Q68. Where do the keys live, and how are they protected?</strong>
+Setup creates the signing key at <code>~/.agenttrace/signing-key</code>
+(or under <code>$AGENTTRACE_HOME</code>), mode 600, never printed, and
+refuses to overwrite an existing key file. The HMAC key is read
+from <code>$AGENTTRACE_SIGNING_KEY</code> or that key file (minimum 16
+characters) and never appears in the store, the anchor log, or
+any output. Erasure subject keys live in a separate keyring file,
+operator-held, mode 600, outside the store (Q25). Ed25519
+verification needs no secret at all — the public key travels
+inside each anchor entry — so the key file's exposure surface is
+the machine that anchors, and only at anchor time.</p>
+<p><strong>Q69. What is a signer-isolation grade?</strong>
+A measurement, taken at anchor time and covered by the anchor's
+own signature, of how separated the signing key is from the thing
+being recorded: key class, key-file permissions, key owner vs.
+the anchoring process, and whether the key sits where the
+producing environment can reach it — graded by a published
+rubric. It exists because the honest limit in Q55 is real: with
+same-user key custody, the recorded agent could in principle
+reach the key. The grade makes the custody arrangement a signed,
+checkable fact instead of a claim — the maintainer's own
+same-user production setup grades <strong>co-located</strong>, printed in its
+anchors, under the signature. Ask any operator for their grade
+(Q44); a deployment that keeps the key on a separate machine or
+in an HSM grades accordingly.</p>
+<p><strong>Q70. How do we rotate a signing key?</strong>
+Rotation is an operational policy expressed in the format, not a
+format change (FORMAT.md §7.4, erratum E16). The procedure: mint
+the new keypair (move the old key file aside — setup will not
+overwrite it — and re-run setup); publish the new fingerprint
+out-of-band, where the old one was published; anchor the current
+head under the new key. Nothing is re-signed and nothing is
+removed: the anchor log holds both keys' entries in one chain.
+Verifiers express the rotation by passing <code>--require-key</code> once
+per acceptable key — every anchor in the checked log must be
+signed by a listed key — so an assessor can accept {old, new}
+across a planned rotation, or pin only the new key and get a
+distinguishable <code>Signer MISMATCH</code> (exit 4, not damage) on the old
+key's anchors. The fingerprint change is visible to anyone who
+pinned the old one: rotation cannot happen silently.</p>
+<p><strong>Q71. What is the key-compromise procedure?</strong>
+Documented in full in <code>docs/KEY_COMPROMISE.md</code>; the shape:
+<strong>(1)</strong> stop signing with the compromised key — delete nothing;
+<strong>(2)</strong> declare the compromise, dated, with the earliest
+suspected compromise time, in the same places the fingerprint
+was published — that publication is the revocation signal;
+<strong>(3)</strong> mint the replacement keypair and publish the new
+fingerprint out-of-band; <strong>(4)</strong> re-anchor the current head under
+the new key and witness it; <strong>(5)</strong> verify in two scopes — the
+anchor-log prefix corroborated by witness digests published
+<em>before</em> the compromise (required key: the old key) and the
+post-recovery log (required key: the new key) — with anchors
+inside the exposure window reported to assessors as
+unattributable, in writing; <strong>(6)</strong> notify holders of delivered
+evidence packs directly. HMAC deployments migrate to Ed25519
+instead of rotating in place (Q24, Q23). What has no mechanism,
+stated in the doc itself: no revocation list, no push channel,
+and no cryptographic attribution inside the exposure window —
+the window is bounded by the witness log's publication record,
+which is why witnessed history cannot be quietly rewritten even
+with the key.</p>
+<p><strong>Q72. How is retention operated day to day?</strong>
+Retention is a policy event <strong>in</strong> the record, not a mutable
+setting: <code>agenttrace retention set --days N</code> records the value
+through the policy mechanism (signed at the next anchor), and
+<code>retention show</code> folds the record's policy events into the
+effective value — days, the seq that set it, whether an anchor
+covers it, legal-hold state — compared against the EU AI Act
+Article 19 six-month floor for high-risk-system logs. <code>set</code> warns
+without blocking when a value is below that floor, or lower than
+a value an anchor already covers: an operator must not silently
+shrink a signed declaration. The assessor bundle's RETENTION.md
+derives from the same effective value. Enforcement of deletion
+on schedule remains an operator duty (Q30).</p>
+<p><strong>Q73. Can we see who has touched the evidence itself?</strong>
+Yes — evidence access is itself recorded. Whenever <code>evidence</code>,
+<code>bundle</code>, or <code>questionnaire</code> writes an artifact to a file, a
+receipt is appended to the record's <strong>access log</strong>
+(<code>&lt;store&gt;.access.jsonl</code>): a hash-chained sidecar naming the
+actor, the action, the artifact and its SHA-256, and the store
+head the artifact was generated from. <code>agenttrace access</code> lists
+the receipts and verifies the access log's own chain — an edited
+or deleted receipt fails verification, naming the seq. A record
+with no access log reports "no access log": absence is stated,
+not treated as corruption.</p>
+<p><em>Sources §7: <code>agent-trace/docs/COMMANDS.md</code> (retention, access,
+setup, dashboard); <code>agent-trace/docs/FORMAT.md</code> §7.4 + E16;
+<code>agent-trace/docs/SIGNER.md</code>; <code>agent-trace/docs/KEY_COMPROMISE.md</code>
+(compromise procedure, incl. its no-mechanism list);
+<code>agent-trace/docs/FAQ.md</code> §3; <code>agent-trace/docs/CONCEPTS.md</code>
+(signer-isolation rubric); <code>agent-trace/agenttrace/erasure.py</code>
+(keyring).</em></p>
+<hr />
+<h2>8. Comparisons</h2>
+<p>Feature presence only, as checked against primary sources in the
+project's competitor watch, <strong>2026-12-27</strong> — versions and claims
+move; each entry is dated by that check. No disparagement: two of
+these ship things AgentTrace does not, and the table says so.</p>
+<p><strong>Q74. Side by side — who has what?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>AgentTrace</th>
+<th>AgentProof</th>
+<th>ZizkaDB</th>
+<th>Signet</th>
+<th>SealedRun</th>
+<th>Tracekit</th>
+<th>Logsiegel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hash-chained record</td>
+<td>Yes</td>
+<td>Yes (Ed25519-signed chain)</td>
+<td>Yes (SHA-256, on Postgres)</td>
+<td>Yes (customer-owned ledger)</td>
+<td>Yes</td>
+<td>Yes (.tkb bundles)</td>
+<td>Receipts, not a chain store</td>
+</tr>
+<tr>
+<td>Signed chain / anchors</td>
+<td>Ed25519 + HMAC anchors, in the open core</td>
+<td>Ed25519 chain; manual self-published anchors</td>
+<td>Core chain <strong>unkeyed</strong>; Ed25519 checkpoints Enterprise-only</td>
+<td>Not published</td>
+<td>Ed25519 + ML-DSA-65 (hybrid)</td>
+<td>Cosigned checkpoint</td>
+<td>Log-signed inclusion receipts</td>
+</tr>
+<tr>
+<td>Published format spec</td>
+<td>Yes (FORMAT.md + conformance kit)</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes (spec dated 2026-09-29)</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Public witness / transparency anchoring</td>
+<td>Witness log + Rekor</td>
+<td>Bitcoin hourly anchoring claimed for log heads (2026-12-27)</td>
+<td>RFC 3161 head stamps (managed cloud)</td>
+<td>Not published</td>
+<td>Rekor / RFC 3161 anchors</td>
+<td>Public witness not deployed</td>
+<td>Transparency-log receipts</td>
+</tr>
+<tr>
+<td>Pre-execution policy gate</td>
+<td><strong>No — records, does not gate</strong></td>
+<td>No</td>
+<td>No</td>
+<td><strong>Yes — its core product</strong></td>
+<td>No</td>
+<td><strong>Yes</strong></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Erasure story</td>
+<td>Crypto-shredding + standalone erasure report</td>
+<td>None published</td>
+<td>GDPR tombstone erasure</td>
+<td>Not published</td>
+<td>Tombstone deletion</td>
+<td>Not published</td>
+<td>Not published</td>
+</tr>
+<tr>
+<td>Cost sealing</td>
+<td>Yes (per-customer sealed totals)</td>
+<td>No</td>
+<td>No</td>
+<td>Not published</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Evidence pack / questionnaire export</td>
+<td>AU-9 pack + CAIQ/SIG-style questionnaire from the record</td>
+<td>curriculum_export tool (2026-12-27)</td>
+<td>Offline evidence packs (hosted)</td>
+<td>Not published</td>
+<td>Example bundle</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Pricing published</td>
+<td>Software MIT-free; pilot $2,500 fixed</td>
+<td>Starter $29/mo, Team $99/mo (checked 2026-12-18)</td>
+<td>Pro €29/mo, Team €69/mo (checked 2026-12-22)</td>
+<td>None</td>
+<td>None published</td>
+<td>None published</td>
+<td>None published</td>
+</tr>
+</tbody>
+</table>
+<p>And the adjacent tool most teams already have: <strong>Langfuse</strong> (and
+LangSmith / Phoenix) — observability for debugging, not an
+evidence system; the full answer is Q4. The intended shape is
+both: debug in your tracing platform, prove from AgentTrace.</p>
+<p><strong>Q75. AgentProof?</strong>
+The closest open-source neighbour: an MIT Python lib/CLI with an
+Ed25519-signed chain, an MCP server (15 tools as of the
+2026-12-27 check; v0.3.0), published pricing, and — new at that
+check — notary tooling claiming Bitcoin hourly anchoring of log
+heads. As of the same check it publishes no format spec or
+conformance kit, no erasure story, and no cost sealing; AgentTrace
+verifies its own format only and makes no claim about AgentProof
+records either way.</p>
+<p><strong>Q76. ZizkaDB?</strong>
+A shipped product (1.0 stable, AGPL-3.0): per-agent SHA-256 chain
+on Postgres, causal lineage, replay, GDPR tombstone erasure, RFC
+3161 head stamps on its managed cloud, offline evidence packs,
+published pricing. Two structural differences, both from its own
+documentation: the core chain is <strong>unkeyed</strong> — no signing — per
+its own threat-model caveat (Ed25519 signed checkpoints are
+advertised on the Enterprise edition only, checked 2026-12-27),
+and it publishes no format spec. AgentTrace ships signed anchors
+in its open core and is a file, not a Postgres deployment —
+different operational shapes for different teams.</p>
+<p><strong>Q77. Signet?</strong>
+A commercial product on a different axis: a pre-execution
+<strong>mandate gate</strong> (it decides tool calls before they run — the
+thing AgentTrace deliberately is not, Q11) plus a customer-owned
+hash-chained ledger, launched 2026-12-16, patent pending on the
+gate half. As of 2026-12-27 it publishes no format spec, no
+signature scheme, no witness/anchoring, no erasure, no cost
+sealing, and no pricing; its site claims 26 agents and 43,179
+sealed decisions in production. If you need the gate, that is
+their product; the ledger half publishes too little to compare
+mechanism-by-mechanism.</p>
+<p><strong>Q78. SealedRun?</strong>
+On paper the closest spec-level match: a published spec (dated
+2026-09-29), hybrid Ed25519 + <strong>ML-DSA-65</strong> signatures — a
+post-quantum differentiator AgentTrace does not match — Rekor /
+RFC 3161 anchors, tombstone deletion, Python + TypeScript.
+Verified real: v0.10.1 on PyPI; its published example bundle
+verifies with its own verifier. AgentTrace's verifier returns a
+clean UNSUPPORTED (exit 3) on that bundle — the formats are not
+interoperable, and no SealedRun reader is built (a demand-gated
+decision, recorded in the project backlog).</p>
+<p><strong>Q79. Tracekit?</strong>
+Signed agent records as <code>.tkb</code> bundles (records, key timeline,
+cosigned checkpoint, inclusion proofs), plus a pre-execution
+policy gate AgentTrace does not ship. AgentTrace verifies
+Tracekit bundles against assessor-pinned keys (Q34) — features
+outside the verified subset report UNSUPPORTED, never a guessed
+pass. Release state at the 2026-12-27 check: v1.8.2, no release
+newer evidenced, and its public witness still not deployed.</p>
+<p><strong>Q80. Logsiegel?</strong>
+A transparency-log receipts system: AgentTrace verifies
+Logsiegel inclusion receipts against a pinned log key — the entry
+is in the tree the log signed, at the stated size and root (Q34).
+It is a receipts layer, not a record store: one inclusion proof
+covers one entry and proves nothing about the entry's truth or
+the log's completeness. PyPI 0.2.0 (2026-10-27) at the
+2026-12-27 check.</p>
+<p><em>Sources §8: project competitor watch, checked 2026-12-27
+(<code>agenttrace-improvements/BACKLOG.md</code>, competitor entries 2–6:
+Signet, ZizkaDB, SealedRun, AgentProof, Tracekit/Logsiegel —
+primary-source checks dated 2026-12-23 / 12-25 / 12-27);
+<code>agent-trace/docs/FAQ.md</code> §§9–10; <code>agent-trace/docs/CONCEPTS.md</code>;
+FAQ Q4, Q11, Q34 of this document.</em></p>
+<hr />
 <h2>UNANSWERED — questions the sources do not answer</h2>
-<p>Each item names the missing fact and who could supply it. This list feeds the product backlog.</p>
-<ol><li><strong>Why not Git (signed commits / signed tags) as the audit record?</strong> Missing: any sourced comparison of a signed Git history against AgentTrace's chain + anchors + witness log. No document in the repo, pitch kit, or site addresses it. Supplier: Andrew Hsu (product positioning), then it belongs in docs/FAQ.md.</li><li><strong>An explicit "why not a blockchain" design rationale.</strong> Missing: a documented position. The sources establish the facts (local files, no consensus layer, Rekor as the public witness) but never state the rationale as a decision. Supplier: Andrew Hsu; belongs in docs/FAQ.md or docs/CONCEPTS.md.</li><li><strong>Post-pilot pricing.</strong> Missing: per-store / per-seat figures. READINESS.md states SaaS pricing is explicitly unset until a buyer pays; the $2,500 pilot price is the test instrument. Supplier: Andrew Hsu, after pilot 1.</li><li><strong>A key-compromise response procedure.</strong> Missing: the documented playbook for a compromised signing key — revocation signalling, re-anchoring policy, assessor notification. The sources cover key <em>loss</em> (docs/FAQ.md §3), fingerprint pinning, and rotation as an operational policy (FORMAT.md E16), but no compromise procedure. Supplier: Andrew Hsu; belongs in a security policy document alongside SECURITY.md.</li><li><strong>Whether a NIST comment on SP 2400-101 or COSIS IR 8605/8605A has been, or will be, filed.</strong> Missing: any record of a filing or a decision to file. The deadlines (Feb 8, 2027 and Feb 12, 2027) are verified; the filing itself is not documented in the sources read. Supplier: Andrew Hsu.</li><li><strong>The pre-seed raise amount.</strong> Missing: the number. DECK.md and ONE_PAGER.md both carry "[ANDREW TO SET]". Supplier: Andrew Hsu, only.</li><li><strong>Performance beyond 50,000 events, or on customer hardware.</strong> Missing: measurements. PERFORMANCE.md explicitly does not extrapolate past the two measured sizes or off the development VM, and memory behaviour at larger sizes was not measured. Supplier: a future measurement run (maintainer), documented in PERFORMANCE.md's own method.</li><li><strong>A hosted evidence vault — availability or date.</strong> Missing: any commitment. READINESS.md lists it OPEN, deliberately sequenced after pilot signal. Supplier: Andrew Hsu, after pilot signal.</li><li><strong>A support SLA / response-time commitment for pilot customers.</strong> Missing: any documented commitment. SECURITY.md's 7-day acknowledgement covers vulnerability reports on a spare-time open-source project; no pilot support terms exist in PILOT.md or elsewhere in the sources. Supplier: Andrew Hsu; belongs in PILOT.md terms.</li><li><strong>Entity and banking for accepting pilot payment.</strong> Missing: the contracting entity. READINESS.md lists "Entity + banking" as ANDREW-ONLY, needed before accepting pilot payments; not needed to build or demo. Supplier: Andrew Hsu.</li></ol>
+<p>Each item names the missing fact and who could supply it. This
+list feeds the product backlog. (The previous edition of this
+FAQ listed ten items here; the 2026-12-29 expansion answered
+seven of them from sources that already existed — the design
+rationales at Q47/Q48, the compromise procedure at Q71, the
+filing status at Q39, and status answers for pricing, the hosted
+vault, and support at Q61/Q65/Q63. What remains is what no
+source can supply today.)</p>
+<ol>
+<li><strong>Performance beyond 50,000 events, or on customer hardware.</strong>
+   Missing: measurements. PERFORMANCE.md explicitly does not
+   extrapolate past the two measured sizes or off the development
+   VM, and memory behaviour at larger sizes was not measured.
+   Supplier: a future measurement run (maintainer), documented in
+   PERFORMANCE.md's own method.</li>
+<li><strong>Post-pilot price figures.</strong> The status is answered at Q61 —
+   deliberately unset, the pilot is the test instrument — but the
+   per-store / per-seat figures themselves do not exist until
+   pilot 1 sets them. Supplier: Andrew Hsu, after pilot 1.</li>
+<li><strong>The raise amount and the contracting entity.</strong> Status at
+   Q66: both are founder decisions, set before the first pilot
+   contract, and neither is needed to evaluate or demo the
+   product. The numbers themselves are Andrew Hsu's to set, only.</li>
+</ol>
   </div>
 </main>
 
