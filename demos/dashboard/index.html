@@ -393,6 +393,59 @@
     font-size:11.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
   .rv-changed{border:1px solid var(--bad);background:#2a0f0e;color:#f0b6b2;
     padding:8px 11px;font-size:12px;margin:8px 0}
+  /* guided walkthrough (backlog 63): spotlight ring + caption card.
+     The tour only ever drives the existing UI — it clicks nothing,
+     submits nothing, and writes nothing. */
+  #tour-spot{position:fixed;z-index:900;pointer-events:none;border:2px solid var(--amber);
+    border-radius:3px;box-shadow:0 0 0 9999px rgba(2,4,6,.62);
+    transition:top .25s,left .25s,width .25s,height .25s}
+  #tour-card{position:fixed;z-index:901;width:348px;max-width:calc(100vw - 24px);
+    max-height:calc(100vh - 24px);overflow-y:auto;
+    background:var(--panel);border:1px solid var(--amber);border-radius:3px;
+    box-shadow:0 10px 34px rgba(0,0,0,.55);padding:13px 15px 11px;font-size:12.5px}
+  #tour-card .tour-kick{display:flex;justify-content:space-between;gap:10px;
+    font-size:9.5px;letter-spacing:.22em;color:var(--faint)}
+  #tour-card .tour-kick .tv{color:var(--amber)}
+  #tour-card h3{margin:5px 0 6px;font-size:14.5px;color:#eceff3;letter-spacing:.02em}
+  #tour-card p{margin:0 0 7px;color:var(--ink)}
+  #tour-card p b{color:var(--amber);font-weight:700}
+  #tour-card .tour-task{border:1px solid var(--line2);border-left:3px solid var(--amber);
+    background:var(--panel2);padding:8px 10px;margin:9px 0 4px}
+  #tour-card .tour-task .th{font-size:9.5px;letter-spacing:.22em;color:var(--amber);
+    font-weight:700;margin-bottom:3px}
+  #tour-card .tour-task .ts{color:var(--dim);font-size:11.5px;margin-top:4px}
+  #tour-card .tour-task .ts.done{color:var(--ok)}
+  #tour-card .tour-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  #tour-card .tour-btns button{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    background:var(--panel2);color:var(--dim);border:1px solid var(--line2);
+    padding:5px 11px;cursor:pointer;border-radius:2px}
+  #tour-card .tour-btns button:hover{color:var(--ink);border-color:var(--amber)}
+  #tour-card .tour-btns button.primary{color:#0a0c0f;background:var(--amber);
+    border-color:var(--amber);font-weight:700}
+  #tour-card .tour-btns button:disabled{opacity:.38;cursor:default}
+  #tour-card .tour-btns button:disabled:hover{color:var(--dim);border-color:var(--line2)}
+  #tour-card .tour-btns .sp{flex:1}
+  #tour-list{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;
+    max-height:220px;overflow-y:auto}
+  #tour-list .tl-row{display:flex;gap:8px;padding:3px 4px;font-size:12px;cursor:pointer;
+    color:var(--dim);align-items:baseline}
+  #tour-list .tl-row:hover{background:#12161d;color:var(--ink)}
+  #tour-list .tl-row.cur{color:var(--amber)}
+  #tour-list .tl-row .n{color:var(--faint);min-width:20px;text-align:right}
+  #tour-list .tl-row .done{color:var(--ok)}
+  @media (max-width:640px){
+    #tour-card{left:12px !important;right:12px;top:auto !important;bottom:12px;width:auto}
+  }
+  /* narrow screens: the card is a bottom sheet and would cover the
+     very controls a hands-on step teaches — MINIMIZE tucks it to a
+     slim bar (title + task state + NEXT) while the visitor works */
+  #tour-min{display:none}
+  @media (max-width:640px){ #tour-min{display:inline-block} }
+  #tour-card.collapsed #tour-body, #tour-card.collapsed #tour-task,
+  #tour-card.collapsed #tour-list{display:none}
+  #tour-card.collapsed .tour-btns button{display:none}
+  #tour-card.collapsed .tour-btns #tour-min,
+  #tour-card.collapsed .tour-btns #tour-next{display:inline-block}
 </style>
 </head>
 <body>
@@ -414,6 +467,7 @@
   <button id="nav-review" type="button">REVIEW</button>
   <button id="nav-integrity" type="button">INTEGRITY</button>
   <button id="nav-completeness" type="button">COMPLETENESS</button>
+  <button id="nav-guide" type="button">GUIDE — WALKTHROUGH</button>
   <span class="where" id="nav-agent"></span>
   <span class="store" id="nav-store"></span>
 </nav>
@@ -700,6 +754,7 @@
     </div>
     <div class="inc-note">Integrity is not completeness: the chain proves no recorded event was altered; it cannot prove every event that happened was recorded. NOT ATTESTED is a distinct state — no capture markers in the record — never a silent pass.</div>
     <div id="cp-problems"></div>
+    <div id="cp-seams"></div>
   </section>
 </div>
 
@@ -787,6 +842,28 @@
 <footer id="pagefoot">READ-ONLY VIEW — every element on this page, the graph included, is rendered from
   chained events in the AgentTrace store, through the same query layer as the CLI.
   This page has no controls that change anything, no accounts, and no state of its own, by design.</footer>
+
+<div id="tour-spot" hidden></div>
+<div id="tour-card" hidden role="dialog" aria-label="Dashboard walkthrough">
+  <div class="tour-kick"><span id="tour-step-n">STEP 1</span><span class="tv" id="tour-view-name"></span></div>
+  <h3 id="tour-title"></h3>
+  <div id="tour-body"></div>
+  <div class="tour-task" id="tour-task" hidden>
+    <div class="th">TRY IT — HANDS ON</div>
+    <div id="tour-task-text"></div>
+    <div class="ts" id="tour-task-status"></div>
+  </div>
+  <div class="tour-btns">
+    <button id="tour-list-btn" type="button">STEPS ☰</button>
+    <button id="tour-min" type="button">MINIMIZE —</button>
+    <button id="tour-back" type="button">← BACK</button>
+    <span class="sp"></span>
+    <button id="tour-skip" type="button" hidden>SKIP TASK</button>
+    <button id="tour-next" class="primary" type="button">NEXT →</button>
+    <button id="tour-exit" type="button">EXIT ✕</button>
+  </div>
+  <div id="tour-list" hidden></div>
+</div>
 
 <script src="data.js"></script>
 
@@ -948,6 +1025,7 @@
   };
 })();
 </script>
+
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -2279,6 +2357,20 @@ async function loadCompleteness(){
     probs.push('<div class="cmp-row"><span class="k">INCOMPLETE</span><span class="d">'
       + esc(trunc(r.run_id, 30)) + ' — ' + esc(p) + '</span></div>')));
   $("cp-problems").innerHTML = probs.join("");
+  const sm = d.seams;
+  if (sm){
+    let sh = '<h2 style="margin-top:14px">SEAMS — RUN CONTINUATIONS <span class="sub">— '
+      + 'a run that crossed a framework, a queue, a subprocess, or a human pause declares its joint; every joint is re-checked here</span></h2>';
+    if (!sm.seams || !sm.seams.length)
+      sh += '<div class="empty-note">No run_continued events in this record — no seams to judge. A single-segment record needs none.</div>';
+    else
+      sh += '<div class="inc-meta" style="margin:0 0 6px">seam state: ' + esc(sm.state) + '</div>'
+        + sm.seams.map(s => '<div class="cmp-row"><span class="k">' + esc(s.verdict) + '</span>'
+          + '<span class="d">#' + s.seq + ' · ' + esc(s.seam) + ' · ' + esc(trunc(s.trace_id, 30))
+          + (s.detail ? ' — ' + esc(s.detail) : '') + '</span></div>').join("")
+        + (sm.problems || []).map(p => '<div class="cmp-row"><span class="k">PROBLEM</span><span class="d">' + esc(p) + '</span></div>').join("");
+    $("cp-seams").innerHTML = sh;
+  }
 }
 
 /* ---- slice 5: waterfall + review ---- */
@@ -2591,6 +2683,360 @@ $("ag-back").addEventListener("click", () => { location.hash = "#/"; });
 window.addEventListener("hashchange", route);
 route();
 /* static snapshot: no polling */
+
+/* ---- guided walkthrough (backlog 63) ----
+   A hands-on tour of all eight views. It navigates with the same
+   hash routes a visitor uses, spotlights the region each step
+   explains, and — on the marked steps — watches the real UI until
+   the visitor has actually done the thing: searched, filtered,
+   opened. It never clicks, submits, or writes on the visitor's
+   behalf; every control it teaches is operated by hand, and the
+   console stays read-only throughout. */
+let tourIdx = -1, tourActive = false, tourTimer = null;
+let tourDone = {}, tourProbe = null, tourTask = null;
+
+const TOUR_STEPS = [
+  {id: "welcome", view: "START", hash: null, target: "#viewnav",
+   title: "The walkthrough",
+   body: "<p><b>What this console is.</b> A read-only lens on one AgentTrace record. Every number on every page is recomputed from the stored events when the page loads, through the same code the CLI verifies with — nothing is cached, narrated, or editable.</p>"
+       + "<p>This tour walks all eight views. Three stops are hands-on: you will run a search, apply a filter, and open a review item yourself. Any step can be skipped, the tour can be left at any point (EXIT, or Esc), the STEPS list jumps anywhere, and ← / → move between steps. On a narrow screen, MINIMIZE tucks this card into a slim bar while you operate a control.</p>"},
+  {id: "chain", view: "OVERVIEW", hash: "#/", target: "#chain",
+   title: "Start with the verdict: the CHAIN pill",
+   body: "<p><b>How to read it.</b> CHAIN VERIFIED — N EVENTS means the server just re-walked the hash chain over the store it was given: every event's hash recomputed and checked against the link the next event carries.</p>"
+       + "<p>If one stored byte had been altered after the fact, this pill would read CHAIN BROKEN @ SEQ n, naming the first event that no longer recomputes. The ANCHOR pill beside it reports the newest signed checkpoint over the same events. The verdict is re-derived on every load — a stored 'verified' flag would prove nothing; the recomputation is the evidence.</p>"},
+  {id: "overview", view: "OVERVIEW", hash: "#/", target: "#ov-stats",
+   title: "Overview — the whole record at a glance",
+   body: "<p><b>What it is.</b> The record in one strip: event and trace counts, decision records (computed from the events, never written by hand), the allow · block · rollback split, sealed cost, and the time window.</p>"
+       + "<p><b>How to read the rest of the page.</b> NEEDS ATTENTION lists the record's blocks and rollbacks — click one to walk its causal window. The FLEET table gives one row per agent type with a categorical status dot; click a row for that agent's own page. Every figure here is a claim about the events beneath it, and each can be traced back to them.</p>"},
+  {id: "topology", view: "TOPOLOGY", hash: "#/topology", target: "#diagram",
+   title: "Topology — who ran, and how the fleet hangs together",
+   body: "<p><b>What it is.</b> One node per agent, the store as the hub. Dashed lines show the order agents ran in; solid amber lines are events emitted into the store.</p>"
+       + "<p><b>How to read it.</b> A node's border is its status, and the counts on a node are that agent's events in the ACTIVE TRACE named in the strip above — the whole view is scoped to that one trace. The hub restates the chain verdict for it. Below the graph: the trace ribbon (the run's beats in time order), the incidents list, the span tree, decision records, the event stream, and the cost breakdown.</p>"
+       + "<p><b>Operate.</b> Click a node to open that agent's page; click an incident to walk its causal window step by step.</p>"},
+  {id: "explore-intro", view: "EXPLORE", hash: "#/explore", target: "#view-explore .inc-block",
+   title: "Explore — search the whole record",
+   body: "<p><b>What it is.</b> The Splunk-style face of the record: faceted filters plus full-text search over every event — payloads included, not just the one-line summaries.</p>"
+       + "<p><b>How to read it.</b> Results are newest first and capped for display, but the matched total is always shown — 'showing X of Y'. A cap is never silent, so a search that matched 2 events and one that matched 2,000 never look alike.</p>"
+       + "<p><b>Operate.</b> Combine freely: a word in the search box, an ACTOR, a TOOL, a TYPE, a FROM/TO time range (compared against the stored ISO timestamps). Click any result row to unfold its full payload. The next two steps are hands-on.</p>"},
+  {id: "explore-search", view: "EXPLORE", hash: "#/explore", target: "#ex-q",
+   title: "Try it: run a search",
+   task: "search",
+   body: "<p>The search box scans full payloads. A word that appears inside one event's payload — in a reason, a finding, a tool result — finds that event even when its summary never mentions the word.</p>"},
+  {id: "explore-facet", view: "EXPLORE", hash: "#/explore", target: "#ex-actor",
+   title: "Try it: narrow by actor",
+   task: "facet",
+   body: "<p>Facets narrow by who or what. Notice the dropdown itself before you choose: every option carries its whole-record count, so you can see the size of a slice before you take it. Facets and text search compose — actor plus word plus time range is one query.</p>"},
+  {id: "waterfall", view: "WATERFALL", hash: "#/waterfall", target: "#wf-chart",
+   title: "Waterfall — one run on a time axis",
+   task: "waterfall",
+   body: "<p><b>What it is.</b> One trace as a Gantt: every event a bar, placed by its stored timestamp, rows in store order, indentation showing OTel span parentage where the record carries it. Colour is the anomaly palette — gold for decision records, red for blocks and failed checks, orange rollbacks, purple silent failures, teal cost-bearing steps.</p>"
+       + "<p><b>How to read a bar.</b> A bar's width is never decoration. It is one of three things: the event's own recorded duration, the interval to the next event, or a point marker when no duration exists (a shared timestamp makes a zero-width bar — that is the data, drawn honestly). If a trace's timestamps carry no time at all, the view switches to a sequence axis and states that the widths are NOT durations.</p>"},
+  {id: "replay", view: "REPLAY", hash: "#/replay", target: "#rp-steps",
+   title: "Replay — walk a run step by step",
+   body: "<p><b>What it is.</b> One trace walked in store order, one event at a time. There is no autoplay, by design: an audit is read at reading speed.</p>"
+       + "<p><b>How to read a step.</b> The panel shows the reconstructed STATE AFTER THIS STEP (the TraceReplay state at that point), the event's payload, and a DIFF VS PREVIOUS STEP table — before → after for every key that changed. An empty diff means the payload was identical to the step before; the first step in scope has nothing to diff against and says so.</p>"
+       + "<p><b>Operate.</b> Scope the walk with the trace picker and the FROM/TO seq window; step with FIRST / PREV / NEXT, or jump with NEXT DECISION / NEXT ANOMALY. If an event fails its hash-consistency check, the walk pauses there and says why — later steps are not presented as trusted. Try the NEXT button now, if you like; this step doesn't gate on it.</p>"},
+  {id: "integrity", view: "INTEGRITY", hash: "#/integrity", target: "#int-track",
+   title: "Integrity — the chain, drawn",
+   body: "<p><b>What it is.</b> The whole record on one seq axis: a tick for every chained event, ◆ for an anchor — a signed checkpoint of the chain's head at an event count — and ■ for a witness, a published digest of an anchor.</p>"
+       + "<p><b>How to read it.</b> Density is information: a long run of ticks with no diamond is a stretch nobody checkpointed. And absence is drawn as absence — if the server was given no anchor or witness log, the strip shows none and the line above it says so. This view never fills a gap in. The list below the strip gives each anchor and witness its own entry.</p>"},
+  {id: "completeness", view: "COMPLETENESS", hash: "#/completeness", target: "#view-completeness .inc-block",
+   title: "Completeness — was everything captured?",
+   body: "<p><b>What it is.</b> Integrity proves nothing recorded was altered; it cannot prove everything that happened was recorded. This matrix asks the second question: for each run, are the required capture event types present — capture start, capture finish, and any declared capture_gap holes?</p>"
+       + "<p><b>How to read it.</b> ✓ present, ✗ absent, and a declared gap shown as its count — a declared hole is honest data, not a failure hidden. A run with no capture markers at all reads NOT ATTESTED: a distinct state, never a silent pass. The line above the table gives the record's overall state.</p>"
+       + "<p><b>Seams.</b> Below the matrix, SEAMS re-checks run continuations: when a run crossed a framework, a queue, a subprocess, or a human pause, its first event in the new segment declares the joint, and each joint carries a verdict here — VERIFIED, BROKEN, or UNPROVEN. A record with no continuations has no seam entries, and the section says that too.</p>"},
+  {id: "review-intro", view: "REVIEW", hash: "#/review", target: "#rv-list",
+   title: "Review — decisions with their context",
+   body: "<p><b>What it is.</b> The queue of things a human still owes a decision on: gated actions with no bound approval (PENDING), approvals that were rejected, actions changed after they were approved, and incidents — each badged with its status.</p>"
+       + "<p><b>How to read it.</b> The line above the queue states the arithmetic: gated actions, how many carry a bound approval (approved actions are counted, never queued), traces and events scanned. An empty queue here is a computed result, not a missing page. And the banner above the queue is load-bearing: this console is display-only — approvals are recorded at the producer and appear here once chained; nothing on this page can approve or reject.</p>"},
+  {id: "review-open", view: "REVIEW", hash: "#/review", target: "#rv-list",
+   title: "Try it: open an item in its session",
+   task: "review",
+   body: "<p>An item never opens alone. Opening one shows the whole trace it sits in, the item highlighted in place, the reconstructed state before and after it, and — for an approval — the exact action payload, whose hash a real approval must match.</p>"
+       + "<p>That is the point of this view: a decision is judged in its full session context, never from a lone row in a list.</p>"},
+  {id: "finish", view: "WRAP-UP", hash: null, target: "#nav-guide",
+   title: "That's the console",
+   body: "<p>Overview for the verdict, Topology for the fleet, Explore to search, Waterfall for time, Replay for the walk, Integrity for the chain, Completeness for capture, Review for decisions in context.</p>"
+       + "<p>Reopen this tour any time with the GUIDE — WALKTHROUGH button. Everything it showed you was recomputed from the record while you watched; with the tour closed, the same pages keep doing exactly that.</p>"},
+];
+
+function tourParseTotal(){
+  const m = ($("ex-meta").textContent || "").match(/·\s*([\d,]+)\s+event/);
+  return m ? parseInt(m[1].replace(/,/g, ""), 10) : null;
+}
+
+/* Resolve this record's hands-on targets through the same API the
+   UI uses, so the numbers the tour quotes are this record's own:
+   a search term that matches a strict subset, and an actor whose
+   slice is a strict subset. On the drill record that is "poison"
+   (2 of 117) and agent-chaos (13); on any other record the tour
+   finds its own values — and if none exist, the step degrades to
+   a demonstration the visitor can still perform freely. */
+async function tourResolveExplore(){
+  if (tourProbe) return tourProbe;
+  const probe = {full: null, term: null, termTotal: null,
+                 actor: null, actorTotal: null};
+  try {
+    const base = await (await fetch("/api/explore", {cache: "no-store"})).json();
+    probe.full = base.total;
+    for (const cand of ["poison", "error", "decision", "cost", "block"]){
+      const d = await (await fetch("/api/explore?q=" + encodeURIComponent(cand),
+                                    {cache: "no-store"})).json();
+      if (d.total > 0 && d.total < probe.full){
+        probe.term = cand; probe.termTotal = d.total; break;
+      }
+    }
+    const counts = Object.assign({}, base.facets.actor, base.facets.agent);
+    const keys = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    const cands = ["agent-chaos"].concat(keys).filter(
+      (v, i, a) => a.indexOf(v) === i && counts[v] > 0);
+    for (const key of cands.slice(0, 5)){
+      const d = await (await fetch("/api/explore?actor=" + encodeURIComponent(key),
+                                    {cache: "no-store"})).json();
+      if (d.total > 0 && d.total < probe.full){
+        probe.actor = key; probe.actorTotal = d.total; break;
+      }
+    }
+  } catch(e) { /* unresolved: task steps fall back, never block */ }
+  tourProbe = probe;
+  if (tourActive && TOUR_STEPS[tourIdx] && TOUR_STEPS[tourIdx].task)
+    renderTourCard();
+  return probe;
+}
+
+function tourTaskText(step){
+  const p = tourProbe;
+  if (step.task === "search"){
+    if (p && p.term)
+      return "Type <b>" + esc(p.term) + "</b> in the search box and press SEARCH (or Enter). "
+        + "On this record that word lives inside exactly <b>" + p.termTotal + "</b> of the "
+        + p.full + " events — watch the total above the list drop to " + p.termTotal + ".";
+    return "Type any word in the search box and press SEARCH (or Enter) — the matched total "
+      + "above the list is the search working.";
+  }
+  if (step.task === "facet"){
+    if (p && p.actor)
+      return "Click CLEAR to reset, choose <b>" + esc(p.actor) + "</b> in the ACTOR dropdown, "
+        + "and press SEARCH. The list narrows to that actor's <b>" + p.actorTotal + "</b> events.";
+    return "Choose any value in the ACTOR dropdown and press SEARCH — the list narrows to "
+      + "that actor's events, and the total says how many.";
+  }
+  if (step.task === "waterfall")
+    return "Click any bar in the chart. The panel below it opens with the event's payload and a "
+      + "<b>bar:</b> line — read which basis your bar's width stands on: its own recorded "
+      + "duration, the interval to the next event, or a point marker.";
+  if (step.task === "review"){
+    if (rvData && !rvData.items.length)
+      return "This record's queue is empty — every gated action carries a bound approval, and "
+        + "the line above the queue shows the arithmetic that proves it. There is no item to "
+        + "open on this record; the step is complete as a reading.";
+    return "Click the first item in the queue. It opens onto its whole trace — find the item "
+      + "highlighted in the step list, then read the state before/after and the payload a "
+      + "decision would bind to.";
+  }
+  return "";
+}
+
+function tourTaskDone(step){
+  if (!step.task || !tourTask) return true;
+  if (tourTask.done) return true;
+  if (step.task === "search"){
+    if (tourProbe && tourProbe.term)
+      return $("ex-q").value.trim().toLowerCase() === tourProbe.term
+        && tourParseTotal() === tourProbe.termTotal;
+    if (tourTask.metaAtEntry == null && currentView === "explore")
+      tourTask.metaAtEntry = $("ex-meta").textContent;
+    return $("ex-q").value.trim() !== ""
+      && tourTask.metaAtEntry != null
+      && $("ex-meta").textContent !== tourTask.metaAtEntry;
+  }
+  if (step.task === "facet"){
+    if (!tourProbe || !tourProbe.actor) return true;
+    return $("ex-actor").value === tourProbe.actor
+      && $("ex-q").value.trim() === ""
+      && tourParseTotal() === tourProbe.actorTotal;
+  }
+  if (step.task === "waterfall")
+    return typeof wfSel !== "undefined" && wfSel >= 0
+      && $("wf-detail-sec").style.display !== "none";
+  if (step.task === "review"){
+    if (rvData && !rvData.items.length) return true;
+    return !!rvItemData && $("rv-detail-sec").style.display !== "none";
+  }
+  return true;
+}
+
+function renderTourCard(){
+  const step = TOUR_STEPS[tourIdx];
+  if (!step) return;
+  $("tour-step-n").textContent = "STEP " + (tourIdx + 1) + " OF " + TOUR_STEPS.length;
+  $("tour-view-name").textContent = step.view;
+  $("tour-title").textContent = step.title;
+  $("tour-body").innerHTML = step.body;
+  const taskBox = $("tour-task");
+  if (step.task){
+    taskBox.hidden = false;
+    $("tour-task-text").innerHTML = tourTaskText(step);
+    const done = tourTaskDone(step);
+    const st = $("tour-task-status");
+    if (done){
+      st.textContent = tourTask && tourTask.skipped
+        ? "Skipped — the step stays available in the STEPS list."
+        : "✓ Done — that's the control working, not a simulation.";
+      st.className = "ts done";
+    } else {
+      st.textContent = "The tour advances when you've done it — or skip the task.";
+      st.className = "ts";
+    }
+    $("tour-next").disabled = !done;
+    $("tour-skip").hidden = done;
+  } else {
+    taskBox.hidden = true;
+    $("tour-next").disabled = false;
+    $("tour-skip").hidden = true;
+  }
+  $("tour-back").disabled = tourIdx === 0;
+  $("tour-next").textContent = tourIdx === TOUR_STEPS.length - 1 ? "DONE ✓" : "NEXT →";
+  if (!$("tour-list").hidden) renderTourList();
+}
+
+function renderTourList(){
+  $("tour-list").innerHTML = TOUR_STEPS.map((s, i) =>
+    '<div class="tl-row' + (i === tourIdx ? " cur" : "") + '" data-i="' + i + '">'
+    + '<span class="n">' + (i + 1) + '</span><span>' + esc(s.title) + '</span>'
+    + (tourDone[s.id] ? '<span class="done">✓</span>' : '') + '</div>').join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#tour-list .tl-row"), row =>
+    row.addEventListener("click", () => tourShow(Number(row.getAttribute("data-i")))));
+}
+
+function tourPosition(){
+  const step = TOUR_STEPS[tourIdx];
+  if (!step || !step.target) return;
+  const el = document.querySelector(step.target);
+  const spot = $("tour-spot"), card = $("tour-card");
+  if (!el){ spot.hidden = true; return; }
+  const r = el.getBoundingClientRect();
+  if (!r.width && !r.height){ spot.hidden = true; return; }
+  spot.hidden = false;
+  spot.style.left = (r.left - 6) + "px";
+  spot.style.top = (r.top - 6) + "px";
+  spot.style.width = (r.width + 12) + "px";
+  spot.style.height = (r.height + 12) + "px";
+  if (window.innerWidth > 640){
+    const cw = card.offsetWidth || 348, ch = card.offsetHeight || 260;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    // Candidate placements: below the target, above it, and the two
+    // right-hand corners. Score each by how much of the target's
+    // VISIBLE region it would cover, and take the least cover —
+    // a tall target (the waterfall chart) leaves no adjacent slot
+    // free, and there the bottom corner wins ties so the top of
+    // the target, where reading starts, stays uncovered.
+    const vis = {left: Math.max(0, r.left), top: Math.max(0, r.top),
+                 right: Math.min(vw, r.right), bottom: Math.min(vh, r.bottom)};
+    const clampL = left => Math.min(Math.max(12, left), vw - cw - 12);
+    const cands = [
+      {left: clampL(r.left), top: r.bottom + 18},
+      {left: clampL(r.left), top: r.top - ch - 18},
+      {left: vw - cw - 12, top: 12},
+      {left: vw - cw - 12, top: vh - ch - 12},
+    ];
+    let best = null, bestCover = Infinity;
+    cands.forEach(c => {
+      if (c.top < 8 || c.top + ch > vh - 4) return;
+      const ox = Math.max(0, Math.min(c.left + cw, vis.right)
+                            - Math.max(c.left, vis.left));
+      const oy = Math.max(0, Math.min(c.top + ch, vis.bottom)
+                            - Math.max(c.top, vis.top));
+      const cover = ox * oy;
+      if (cover <= bestCover){ bestCover = cover; best = c; }
+    });
+    if (!best) best = {left: vw - cw - 12, top: Math.max(8, vh - ch - 12)};
+    card.style.left = best.left + "px";
+    card.style.top = best.top + "px";
+  }
+}
+
+function tourTick(){
+  if (!tourActive) return;
+  const step = TOUR_STEPS[tourIdx];
+  if (step && step.task && tourTask && !tourTask.done && tourTaskDone(step)){
+    tourTask.done = true;
+    tourDone[step.id] = true;
+    renderTourCard();
+  }
+  tourPosition();
+}
+
+function tourShow(i){
+  tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, i));
+  const step = TOUR_STEPS[tourIdx];
+  tourTask = {done: !!tourDone[step.id], skipped: false, metaAtEntry: null};
+  if (step.hash && location.hash !== step.hash) location.hash = step.hash;
+  if (step.task === "search" || step.task === "facet") tourResolveExplore();
+  $("tour-card").classList.remove("collapsed");
+  $("tour-min").textContent = "MINIMIZE —";
+  renderTourCard();
+  setTimeout(() => {
+    const el = step.target && document.querySelector(step.target);
+    if (el) el.scrollIntoView({block: "nearest"});
+    tourPosition();
+  }, 420);
+  tourPosition();
+}
+
+function tourNext(){
+  const step = TOUR_STEPS[tourIdx];
+  if (step && step.task && tourTask && !tourTask.done) return;
+  if (tourIdx >= TOUR_STEPS.length - 1){ tourExit(); return; }
+  tourShow(tourIdx + 1);
+}
+
+function tourStart(){
+  tourActive = true;
+  $("tour-card").hidden = false;
+  tourResolveExplore();
+  tourShow(0);
+  tourTimer = setInterval(tourTick, 350);
+}
+
+function tourExit(){
+  tourActive = false;
+  $("tour-card").hidden = true;
+  $("tour-spot").hidden = true;
+  if (tourTimer) clearInterval(tourTimer);
+  tourTimer = null;
+}
+
+$("nav-guide").addEventListener("click", () => { tourActive ? tourExit() : tourStart(); });
+$("tour-exit").addEventListener("click", tourExit);
+$("tour-next").addEventListener("click", tourNext);
+$("tour-back").addEventListener("click", () => { if (tourIdx > 0) tourShow(tourIdx - 1); });
+$("tour-skip").addEventListener("click", () => {
+  const step = TOUR_STEPS[tourIdx];
+  if (tourTask){ tourTask.done = true; tourTask.skipped = true; }
+  if (step) tourDone[step.id] = true;
+  renderTourCard();
+});
+$("tour-list-btn").addEventListener("click", () => {
+  const list = $("tour-list");
+  list.hidden = !list.hidden;
+  if (!list.hidden) renderTourList();
+});
+$("tour-min").addEventListener("click", () => {
+  const card = $("tour-card");
+  const collapsed = card.classList.toggle("collapsed");
+  $("tour-min").textContent = collapsed ? "EXPAND +" : "MINIMIZE —";
+  tourPosition();
+});
+document.addEventListener("keydown", e => {
+  if (!tourActive) return;
+  if (e.key === "Escape"){ tourExit(); return; }
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+  if (e.key === "ArrowRight" && !$("tour-next").disabled) tourNext();
+  else if (e.key === "ArrowLeft" && tourIdx > 0) tourShow(tourIdx - 1);
+});
+window.addEventListener("resize", () => { if (tourActive) tourPosition(); });
 </script>
 </body>
 </html>
